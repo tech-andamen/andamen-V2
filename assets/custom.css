@@ -22,14 +22,14 @@
   }
 }
 
-.container {
+.page-width {
   width: 100%;
   max-width: var(--container-width);
   margin: 0 auto;
 }
 
 @media (max-width: 767px) {
-  .container {
+  .page-width {
     padding: 0 var(--side-margin);
   }
 }
