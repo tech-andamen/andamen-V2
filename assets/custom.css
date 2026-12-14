@@ -1,0 +1,42 @@
+:root {
+  --container-width: 1350px;
+  --section-gap: 40px;
+  --inner-gap: 24px;
+  --side-margin: 16px;
+
+  --fs-section-heading: 32px;
+  --fs-heading: 16px;
+  --fs-subheading: 14px;
+  --fs-paragraph: 12px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --section-gap: 20px;
+    --inner-gap: 16px;
+
+    --fs-section-heading: 18px;
+    --fs-heading: 14px;
+    --fs-subheading: 12px;
+    --fs-paragraph: 12px;
+  }
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin: 0 auto;
+}
+
+@media (max-width: 767px) {
+  .container {
+    padding: 0 var(--side-margin);
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--inner-gap);
+  margin-bottom: var(--section-gap);
+}
