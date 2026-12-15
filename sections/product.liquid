@@ -1,14 +1,8 @@
 <div class="page-width">
-{%- liquid
-  assign gallery_id = 'ProductGallery-' | append: section.id
-  assign media_count = 0
-
-  for media in product.media
-    if media.media_type == 'image' or media.media_type == 'video' or media.media_type == 'external_video'
-      assign media_count = media_count | plus: 1
-    endif
-  endfor
--%}
+{% render 'product-gallery',
+  product: product,
+  section: section
+%}
 </div>
 
 {% schema %}
