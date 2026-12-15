@@ -244,12 +244,33 @@ class ProductGallery extends HTMLElement {
 
     // Mobile slider pagination
     if (this.slider) {
-      this.slider.addEventListener(
-        'scroll',
-        () => this.updateMobilePagination(),
-        { passive: true }
-      );
-    }
+        this.slider.addEventListener(
+            'scroll',
+            () => this.updateMobilePagination(),
+            { passive: true }
+        );
+
+        this.querySelector('[data-pg-mobile-prev]')?.addEventListener(
+            'click',
+            event => {
+            event.preventDefault();
+            event.stopPropagation();
+            this.navigateMobile(-1);
+            }
+        );
+
+        this.querySelector('[data-pg-mobile-next]')?.addEventListener(
+            'click',
+            event => {
+            event.preventDefault();
+            event.stopPropagation();
+            this.navigateMobile(1);
+            }
+        );
+
+        // Set initial navigation state
+        this.updateMobilePagination();
+        }
   }
 
   /* =====================================
