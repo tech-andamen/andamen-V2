@@ -601,8 +601,8 @@ body.pg-lock-scroll {
 }
 
 .pg-lightbox-close svg {
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   stroke-width: 1.5;
 }
 
@@ -620,7 +620,7 @@ body.pg-lock-scroll {
   }
 
   .pg-lightbox-close {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 }
