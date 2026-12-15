@@ -691,19 +691,37 @@ class ProductGallery extends HTMLElement {
     }
 
     this.sliderFrame = requestAnimationFrame(() => {
-        const slideWidth = this.slider.clientWidth;
+        const slides = this.slider.querySelectorAll('.pg-mobile-slide');
 
-        if (!slideWidth) return;
+        const sliderRect = this.slider.getBoundingClientRect();
+        const sliderCenter = sliderRect.left + sliderRect.width / 2;
 
-        const index = Math.round(
-        this.slider.scrollLeft / slideWidth
-        );
+        let currentIndex = 0;
+        let closestDistance = Infinity;
+
+        slides.forEach((slide, index) => {
+        const rect = slide.getBoundingClientRect();
+        const slideCenter = rect.left + rect.width / 2;
+        const distance = Math.abs(slideCenter - sliderCenter);
+
+        if (distance < closestDistance) {
+            closestDistance = distance;
+            currentIndex = index;
+        }
+        });
 
         const previous = this.querySelector('[data-pg-mobile-prev]');
         const next = this.querySelector('[data-pg-mobile-next]');
 
-        if (previous) previous.disabled = index <= 0;
-        if (next) next.disabled = index >= this.slider.children.length - 1;
+        if (previous) {
+        previous.disabled = currentIndex === 0;
+        previous.hidden = slides.length <= 1;
+        }
+
+        if (next) {
+        next.disabled = currentIndex >= slides.length - 1;
+        next.hidden = slides.length <= 1;
+        }
     });
     }
 
