@@ -467,7 +467,7 @@ body.pg-lock-scroll {
 
   .pg-nav {
     top: auto;
-    bottom: 8px;
+    bottom: auto;
     width: 38px;
     height: 38px;
     transform: none;
