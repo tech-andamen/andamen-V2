@@ -484,7 +484,7 @@ body.pg-lock-scroll {
 
   .pg-zoom-controls {
     right: 5px;
-    bottom: 55px;
+    bottom: 60px;
   }
 
   .pg-stage-content img {
@@ -493,9 +493,7 @@ body.pg-lock-scroll {
   }
 
   .pg-thumb {
-    flex-basis: 55px;
-    width: 55px;
-    height: 65px;
+    flex-basis: 60px;
   }
 
   .pg-thumbnail-wrapper {
