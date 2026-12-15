@@ -1,7 +1,4 @@
 
-{{ 'product-gallery.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'product-gallery.js' | asset_url }}" defer></script>
-
 {%- liquid
   assign gallery_id = 'ProductGallery-' | append: section.id
   assign media_count = product.media.size
