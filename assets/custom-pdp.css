@@ -401,6 +401,7 @@
   opacity: 1;
   cursor: pointer;
   transition: opacity 0.2s ease, border-color 0.2s ease;
+  border-radius: 4px;
 }
 
 .pg-thumb.is-active {
