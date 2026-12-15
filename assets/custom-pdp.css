@@ -378,7 +378,7 @@
 
 .pg-thumbnails {
   display: flex;
-  gap: 2px;
+  gap: 4px;
   max-width: 100%;
   padding: 4px 3px 8px;
   overflow-x: auto;
