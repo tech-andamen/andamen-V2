@@ -396,7 +396,7 @@
   height: 76px;
   padding: 0;
   overflow: hidden;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   background: #222;
   opacity: 0.55;
   cursor: pointer;
