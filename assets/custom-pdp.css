@@ -190,7 +190,7 @@
   justify-content: space-between;
   align-items: center;
   min-height: 44px;
-  color: #111;
+  color: var(--text-color);
 }
 
 .pg-lightbox-counter {
@@ -208,7 +208,7 @@
   height: 42px;
   padding: 10px;
   border: 0;
-  color: #111;
+  color: var(--text-color);
   background: transparent;
   cursor: pointer;
 }
