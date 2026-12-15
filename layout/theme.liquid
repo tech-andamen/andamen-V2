@@ -312,6 +312,9 @@
       }
     </script>
 
+    {{ 'custom.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'custom.js' | asset_url }}" defer></script>
+
     {%- if template == 'product' -%}
       {{ 'custom-pdp.css' | asset_url | stylesheet_tag }}
       <script src="{{ 'custom-pdp.js' | asset_url }}" defer></script>
