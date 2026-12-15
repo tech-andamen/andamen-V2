@@ -658,25 +658,8 @@ body.pg-lock-scroll {
 }
 
 @media screen and (max-width: 749px) {
-  .product__media-wrapper .page-width:has(.product-gallery) {
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  .product-gallery {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .pg-mobile {
-    width: 100%;
-  }
-
-  .pg-mobile-track {
-    width: 100%;
-  }
-
-  .pg-mobile-slide {
-    width: 100%;
+  .product-gallery-page-width {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 }
