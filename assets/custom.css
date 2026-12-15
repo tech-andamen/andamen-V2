@@ -8,6 +8,8 @@
   --fs-heading: 16px;
   --fs-subheading: 14px;
   --fs-paragraph: 12px;
+
+  --text-color: #111;
 }
 
 @media (max-width: 767px) {
