@@ -378,7 +378,7 @@
 
 .pg-thumbnails {
   display: flex;
-  gap: 9px;
+  gap: 5px;
   max-width: 100%;
   padding: 4px 3px 8px;
   overflow-x: auto;
@@ -398,7 +398,7 @@
   overflow: hidden;
   border: 2px solid transparent;
   background: transparent;
-  opacity: 0.55;
+  opacity: 1;
   cursor: pointer;
   transition: opacity 0.2s ease, border-color 0.2s ease;
 }
