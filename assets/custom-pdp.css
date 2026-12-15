@@ -1,0 +1,515 @@
+
+/* =========================================
+   PRODUCT GALLERY
+========================================= */
+
+.product-gallery {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.product-gallery *,
+.product-gallery *::before,
+.product-gallery *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   DESKTOP GRID
+========================================= */
+
+.pg-desktop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.pg-grid-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.74;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #f5f5f3;
+  cursor: zoom-in;
+}
+
+.pg-grid-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+@media (hover: hover) {
+  .pg-grid-item:hover img {
+    transform: scale(1.025);
+  }
+}
+
+/* =========================================
+   VIDEO INDICATOR
+========================================= */
+
+.pg-video-indicator {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.48);
+  pointer-events: none;
+}
+
+.pg-video-indicator svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* =========================================
+   MOBILE SLIDER
+========================================= */
+
+.pg-mobile {
+  display: none;
+}
+
+.pg-mobile-track {
+  display: flex;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pg-mobile-track::-webkit-scrollbar {
+  display: none;
+}
+
+.pg-mobile-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 0.74;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #f5f5f3;
+  scroll-snap-align: start;
+  cursor: zoom-in;
+}
+
+.pg-mobile-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pg-mobile-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #555;
+}
+
+.pg-pagination-divider {
+  color: #aaa;
+}
+
+/* =========================================
+   LIGHTBOX
+========================================= */
+
+.pg-lightbox[hidden] {
+  display: none !important;
+}
+
+.pg-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pg-lightbox-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.94);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pg-lightbox.is-open .pg-lightbox-overlay {
+  opacity: 1;
+}
+
+.pg-lightbox-container {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 20px 30px 24px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.pg-lightbox.is-open .pg-lightbox-container {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* HEADER */
+
+.pg-lightbox-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  color: #fff;
+}
+
+.pg-lightbox-counter {
+  display: flex;
+  gap: 7px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.pg-lightbox-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border: 0;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pg-lightbox-close svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* =========================================
+   VIEWER
+========================================= */
+
+.pg-viewer {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 15px 70px;
+}
+
+.pg-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.pg-stage-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.pg-stage-content img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center center;
+  transition: transform 0.25s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pg-stage-content video,
+.pg-stage-content iframe {
+  display: block;
+  width: 100%;
+  max-width: 1000px;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 0;
+}
+
+.pg-stage-content iframe {
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+
+.pg-stage.is-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.pg-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.pg-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.pg-nav:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.pg-nav svg {
+  width: 22px;
+  height: 22px;
+}
+
+.pg-prev {
+  left: 0;
+}
+
+.pg-next {
+  right: 0;
+}
+
+/* =========================================
+   ZOOM
+========================================= */
+
+.pg-zoom-controls {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pg-zoom-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.pg-zoom-controls svg {
+  width: 18px;
+  height: 18px;
+}
+
+.pg-zoom-controls.is-hidden {
+  display: none;
+}
+
+/* =========================================
+   THUMBNAILS
+========================================= */
+
+.pg-thumbnail-wrapper {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 100%;
+  padding-top: 14px;
+}
+
+.pg-thumbnails {
+  display: flex;
+  gap: 9px;
+  max-width: 100%;
+  padding: 4px 3px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pg-thumbnails::-webkit-scrollbar {
+  display: none;
+}
+
+.pg-thumb {
+  position: relative;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 76px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  background: #222;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.pg-thumb.is-active {
+  border-color: #fff;
+  opacity: 1;
+}
+
+.pg-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.35);
+}
+
+.pg-thumb-video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.65);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pg-thumb-video svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* =========================================
+   BODY SCROLL LOCK
+========================================= */
+
+body.pg-lock-scroll {
+  overflow: hidden;
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media screen and (max-width: 749px) {
+  .pg-desktop-grid {
+    display: none;
+  }
+
+  .pg-mobile {
+    display: block;
+    width: 100%;
+  }
+
+  .pg-lightbox-container {
+    padding: 12px 12px 16px;
+  }
+
+  .pg-viewer {
+    padding: 10px 0;
+  }
+
+  .pg-nav {
+    top: auto;
+    bottom: 8px;
+    width: 38px;
+    height: 38px;
+    transform: none;
+    background: rgba(0, 0, 0, 0.45);
+  }
+
+  .pg-prev {
+    left: 5px;
+  }
+
+  .pg-next {
+    right: 5px;
+  }
+
+  .pg-zoom-controls {
+    right: 5px;
+    bottom: 55px;
+  }
+
+  .pg-stage-content img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+
+  .pg-thumb {
+    flex-basis: 55px;
+    width: 55px;
+    height: 65px;
+  }
+
+  .pg-thumbnail-wrapper {
+    padding-top: 10px;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .product-gallery *,
+  .product-gallery *::before,
+  .product-gallery *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
