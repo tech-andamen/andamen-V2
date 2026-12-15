@@ -514,6 +514,13 @@ body.pg-lock-scroll {
   }
 }
 
+@media screen and (max-width: 768px){
+    .product-gallery{
+        margin-left: -16px;
+        margin-right: -16px;
+    }
+}
+
 
 
 /* LIGHTBOX IMAGE SLIDE ANIMATION */
