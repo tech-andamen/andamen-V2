@@ -1,9 +1,4 @@
 
-/* =========================================
-   ANDAMEN PRODUCT GALLERY
-   Vanilla JavaScript - No Dependencies
-========================================= */
-
 class ProductGallery extends HTMLElement {
   constructor() {
     super();
@@ -14,14 +9,12 @@ class ProductGallery extends HTMLElement {
     this.maxScale = 4;
     this.translateX = 0;
     this.translateY = 0;
-
     this.startX = 0;
     this.startY = 0;
     this.lastX = 0;
     this.lastY = 0;
     this.isDragging = false;
     this.pointerId = null;
-
     this.isOpen = false;
     this.previousFocus = null;
     this.transitionDirection = 1;
@@ -32,9 +25,7 @@ class ProductGallery extends HTMLElement {
     if (this.initialized) return;
     this.initialized = true;
 
-    this.sources = Array.from(
-      this.querySelectorAll('.pg-source-item')
-    ).map(item => ({
+    this.sources = Array.from(this.querySelectorAll('.pg-source-item')).map(item => ({
       index: Number(item.dataset.index),
       type: item.dataset.type,
       full: item.dataset.full,
@@ -49,321 +40,193 @@ class ProductGallery extends HTMLElement {
     this.stage = this.querySelector('[data-pg-stage]');
     this.content = this.querySelector('[data-pg-content]');
     this.thumbnails = this.querySelector('[data-pg-thumbnails]');
-
-    this.currentCounter = this.querySelector(
-      '[data-pg-lightbox-current]'
-    );
-
-    this.mobileCounter = this.querySelector(
-      '[data-pg-current]'
-    );
-
+    this.currentCounter = this.querySelector('[data-pg-lightbox-current]');
     this.slider = this.querySelector('[data-pg-slider]');
+    this.zoomControls = this.querySelector('[data-pg-zoom-controls]');
 
-    this.zoomControls = this.querySelector(
-      '[data-pg-zoom-controls]'
-    );
+    if (!this.lightbox || !this.stage || !this.content) return;
 
     this.buildThumbnails();
     this.bindEvents();
   }
 
-  /* =====================================
-     THUMBNAILS
-  ===================================== */
-
   buildThumbnails() {
+    if (!this.thumbnails) return;
+
     const fragment = document.createDocumentFragment();
 
     this.sources.forEach((media, index) => {
       const button = document.createElement('button');
-
       button.type = 'button';
       button.className = 'pg-thumb';
       button.dataset.index = index;
-      button.setAttribute(
-        'aria-label',
-        `View media ${index + 1}`
-      );
+      button.setAttribute('aria-label', `View media ${index + 1}`);
 
       const img = document.createElement('img');
-
-      img.src = media.thumb || media.poster;
+      img.src = media.thumb || media.poster || '';
       img.alt = media.alt || '';
       img.loading = 'lazy';
 
       button.appendChild(img);
 
-      if (
-        media.type === 'video' ||
-        media.type === 'external_video'
-      ) {
+      if (media.type === 'video' || media.type === 'external_video') {
         const indicator = document.createElement('span');
-
         indicator.className = 'pg-thumb-video';
-        indicator.innerHTML = `
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M9 5.5L19 12L9 18.5V5.5Z"
-              fill="currentColor"/>
-          </svg>
-        `;
-
+        indicator.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5L19 12L9 18.5V5.5Z" fill="currentColor"/></svg>';
         button.appendChild(indicator);
       }
 
       fragment.appendChild(button);
     });
 
-    this.thumbnails.appendChild(fragment);
+    this.thumbnails.replaceChildren(fragment);
   }
 
-  /* =====================================
-     EVENTS
-  ===================================== */
-
   bindEvents() {
-    // Open lightbox
     this.addEventListener('click', event => {
       const trigger = event.target.closest('[data-pg-open]');
 
-      if (!trigger) return;
+      if (!trigger || !this.contains(trigger)) return;
 
       event.preventDefault();
-
-      this.openLightbox(
-        Number(trigger.dataset.pgOpen),
-        trigger
-      );
+      this.openLightbox(Number(trigger.dataset.pgOpen), trigger);
     });
 
-    // Close lightbox
     this.lightbox.addEventListener('click', event => {
       if (event.target.closest('[data-pg-close]')) {
         this.closeLightbox();
       }
     });
 
-    // Previous / next
-    this.querySelector('[data-pg-prev]').addEventListener(
-      'click',
-      () => this.navigate(-1)
-    );
+    this.querySelector('[data-pg-prev]')?.addEventListener('click', () => this.navigate(-1));
+    this.querySelector('[data-pg-next]')?.addEventListener('click', () => this.navigate(1));
 
-    this.querySelector('[data-pg-next]').addEventListener(
-      'click',
-      () => this.navigate(1)
-    );
-
-    // Thumbnail navigation
-    this.thumbnails.addEventListener('click', event => {
+    this.thumbnails?.addEventListener('click', event => {
       const thumb = event.target.closest('.pg-thumb');
 
-      if (!thumb) return;
-
-      this.showMedia(Number(thumb.dataset.index), 1);
+      if (thumb) this.showMedia(Number(thumb.dataset.index));
     });
 
-    // Zoom
-    this.querySelector('[data-pg-zoom-in]').addEventListener(
-      'click',
-      () => this.zoom(0.5)
-    );
+    this.querySelector('[data-pg-zoom-in]')?.addEventListener('click', () => this.zoom(0.5));
+    this.querySelector('[data-pg-zoom-out]')?.addEventListener('click', () => this.zoom(-0.5));
 
-    this.querySelector('[data-pg-zoom-out]').addEventListener(
-      'click',
-      () => this.zoom(-0.5)
-    );
-
-    // Keyboard controls
     this.handleKeydown = event => {
       if (!this.isOpen) return;
 
-      if (event.key === 'Escape') {
-        this.closeLightbox();
-      }
-
-      if (event.key === 'ArrowRight') {
-        this.navigate(1);
-      }
-
-      if (event.key === 'ArrowLeft') {
-        this.navigate(-1);
-      }
-
-      if (event.key === '+' || event.key === '=') {
-        this.zoom(0.5);
-      }
-
-      if (event.key === '-') {
-        this.zoom(-0.5);
+      switch (event.key) {
+        case 'Escape':
+          this.closeLightbox();
+          break;
+        case 'ArrowRight':
+          this.navigate(1);
+          break;
+        case 'ArrowLeft':
+          this.navigate(-1);
+          break;
+        case '+':
+        case '=':
+          this.zoom(0.5);
+          break;
+        case '-':
+          this.zoom(-0.5);
+          break;
       }
     };
 
     document.addEventListener('keydown', this.handleKeydown);
 
-    // Mouse wheel zoom
-    this.stage.addEventListener(
-      'wheel',
-      event => {
-        if (!this.isImage()) return;
+    this.stage.addEventListener('wheel', event => {
+      if (!this.isOpen || !this.isImage()) return;
 
-        event.preventDefault();
+      event.preventDefault();
+      this.zoom(event.deltaY < 0 ? 0.25 : -0.25);
+    }, { passive: false });
 
-        this.zoom(event.deltaY < 0 ? 0.25 : -0.25);
-      },
-      { passive: false }
-    );
-
-    // Double click zoom
     this.stage.addEventListener('dblclick', () => {
-      if (!this.isImage()) return;
-
-      this.zoom(this.scale > 1 ? -3 : 1);
+      if (this.isImage()) this.zoom(this.scale > 1 ? -3 : 1);
     });
 
-    // Pointer interactions
-    this.stage.addEventListener(
-      'pointerdown',
-      event => this.onPointerDown(event)
-    );
+    this.stage.addEventListener('pointerdown', event => this.onPointerDown(event));
+    this.stage.addEventListener('pointermove', event => this.onPointerMove(event));
+    this.stage.addEventListener('pointerup', event => this.onPointerUp(event));
+    this.stage.addEventListener('pointercancel', event => this.onPointerUp(event));
 
-    this.stage.addEventListener(
-      'pointermove',
-      event => this.onPointerMove(event)
-    );
-
-    this.stage.addEventListener(
-      'pointerup',
-      event => this.onPointerUp(event)
-    );
-
-    this.stage.addEventListener(
-      'pointercancel',
-      event => this.onPointerUp(event)
-    );
-
-    // Mobile slider pagination
     if (this.slider) {
-        this.slider.addEventListener(
-            'scroll',
-            () => this.updateMobilePagination(),
-            { passive: true }
-        );
+      this.slider.addEventListener('scroll', () => this.updateMobilePagination(), { passive: true });
 
-        this.querySelector('[data-pg-mobile-prev]')?.addEventListener(
-            'click',
-            event => {
-            event.preventDefault();
-            event.stopPropagation();
-            this.navigateMobile(-1);
-            }
-        );
+      this.querySelector('[data-pg-mobile-prev]')?.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.navigateMobile(-1);
+      });
 
-        this.querySelector('[data-pg-mobile-next]')?.addEventListener(
-            'click',
-            event => {
-            event.preventDefault();
-            event.stopPropagation();
-            this.navigateMobile(1);
-            }
-        );
+      this.querySelector('[data-pg-mobile-next]')?.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        this.navigateMobile(1);
+      });
 
-        // Set initial navigation state
-        this.updateMobilePagination();
+      window.addEventListener('resize', this.handleSliderResize = () => this.updateMobilePagination());
+
+      this.updateMobilePagination();
     }
   }
 
-  /* =====================================
-     OPEN LIGHTBOX
-  ===================================== */
-
   openLightbox(index, trigger) {
-    if (this.isOpen) return;
+    if (this.isOpen || !this.sources[index]) return;
 
     this.isOpen = true;
     this.previousFocus = trigger || document.activeElement;
-
-    this.currentIndex = index;
-
     this.lightbox.hidden = false;
     this.lightbox.setAttribute('aria-hidden', 'false');
 
     document.body.classList.add('pg-lock-scroll');
 
-    this.showMedia(index, 1);
+    this.showMedia(index);
 
     requestAnimationFrame(() => {
       this.lightbox.classList.add('is-open');
-
-      this.querySelector('[data-pg-close]')?.focus({
-        preventScroll: true
-      });
+      this.querySelector('[data-pg-close]')?.focus({ preventScroll: true });
     });
   }
-
-  /* =====================================
-     CLOSE LIGHTBOX
-  ===================================== */
 
   closeLightbox() {
     if (!this.isOpen) return;
 
     this.isOpen = false;
-
     this.lightbox.classList.remove('is-open');
     this.lightbox.setAttribute('aria-hidden', 'true');
 
     this.resetMedia();
-
     document.body.classList.remove('pg-lock-scroll');
 
     const focusTarget = this.previousFocus;
-
     this.previousFocus = null;
 
     window.setTimeout(() => {
-      if (!this.isOpen) {
-        this.lightbox.hidden = true;
-      }
-
-      if (focusTarget?.isConnected) {
-        focusTarget.focus({ preventScroll: true });
-      }
+      if (!this.isOpen) this.lightbox.hidden = true;
+      if (focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
     }, 300);
   }
 
-  /* =====================================
-     MEDIA NAVIGATION
-  ===================================== */
-
   navigate(direction) {
-    if (!this.sources.length) return;
+    const total = this.sources.length;
+    if (!total) return;
 
-    let nextIndex = this.currentIndex + direction;
-
-    if (nextIndex < 0) {
-      nextIndex = this.sources.length - 1;
-    }
-
-    if (nextIndex >= this.sources.length) {
-      nextIndex = 0;
-    }
-
+    const nextIndex = (this.currentIndex + direction + total) % total;
     this.showMedia(nextIndex, direction);
   }
 
   showMedia(index, direction = 1) {
-    if (!this.sources[index]) return;
+    const media = this.sources[index];
+    if (!media) return;
 
     this.currentIndex = index;
     this.transitionDirection = direction;
 
     this.resetZoom();
     this.stopCurrentMedia();
-
     this.content.replaceChildren();
-
-    const media = this.sources[index];
 
     if (media.type === 'image') {
       this.renderImage(media);
@@ -378,10 +241,6 @@ class ProductGallery extends HTMLElement {
     this.updateCounter();
   }
 
-  /* =====================================
-     IMAGE RENDERING
-  ===================================== */
-
   renderImage(media) {
     const image = document.createElement('img');
 
@@ -393,7 +252,6 @@ class ProductGallery extends HTMLElement {
 
     image.addEventListener('load', () => {
       this.content.classList.remove('pg-media-enter');
-
       void this.content.offsetWidth;
 
       this.content.style.setProperty(
@@ -409,15 +267,10 @@ class ProductGallery extends HTMLElement {
     });
 
     this.content.appendChild(image);
-
-    this.zoomControls.classList.remove('is-hidden');
+    this.zoomControls?.classList.remove('is-hidden');
 
     this.preloadNextImage();
   }
-
-  /* =====================================
-     SHOPIFY VIDEO
-  ===================================== */
 
   renderVideo(media) {
     if (!media.video) {
@@ -428,27 +281,18 @@ class ProductGallery extends HTMLElement {
     const video = document.createElement('video');
 
     video.src = media.video;
-    video.poster = media.poster;
-    video.controls = true;
+    video.poster = media.poster || '';
     video.autoplay = true;
+    video.muted = true;
+    video.loop = true;
     video.playsInline = true;
     video.preload = 'auto';
 
-    video.setAttribute('controlsList', 'nodownload');
-
     this.content.appendChild(video);
+    this.zoomControls?.classList.add('is-hidden');
 
-    this.zoomControls.classList.add('is-hidden');
-
-    video.play().catch(() => {
-      // Browser autoplay restrictions:
-      // user can start playback using native controls.
-    });
+    video.play().catch(() => {});
   }
-
-  /* =====================================
-     EXTERNAL VIDEO
-  ===================================== */
 
   renderExternalVideo(media) {
     if (!media.external) {
@@ -460,55 +304,46 @@ class ProductGallery extends HTMLElement {
       const url = new URL(media.external);
 
       url.searchParams.set('autoplay', '1');
+      url.searchParams.set('mute', '1');
       url.searchParams.set('playsinline', '1');
+      url.searchParams.set('controls', '0');
 
       const iframe = document.createElement('iframe');
 
       iframe.src = url.toString();
       iframe.title = media.alt || 'Product video';
-      iframe.allow =
-        'autoplay; encrypted-media; picture-in-picture; fullscreen';
-
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
       iframe.loading = 'eager';
 
       this.content.appendChild(iframe);
-    } catch (error) {
+    } catch {
       this.renderImageFallback(media);
     }
 
-    this.zoomControls.classList.add('is-hidden');
+    this.zoomControls?.classList.add('is-hidden');
   }
 
   renderImageFallback(media) {
     const image = document.createElement('img');
 
-    image.src = media.poster;
+    image.src = media.poster || media.full || '';
     image.alt = media.alt || '';
 
     this.content.appendChild(image);
-
-    this.zoomControls.classList.remove('is-hidden');
+    this.zoomControls?.classList.remove('is-hidden');
   }
 
-  /* =====================================
-     VIDEO CLEANUP
-  ===================================== */
-
   stopCurrentMedia() {
-    const video = this.content.querySelector('video');
-
-    if (video) {
+    this.content.querySelectorAll('video').forEach(video => {
       video.pause();
       video.removeAttribute('src');
       video.load();
-    }
+    });
 
-    const iframe = this.content.querySelector('iframe');
-
-    if (iframe) {
+    this.content.querySelectorAll('iframe').forEach(iframe => {
       iframe.src = 'about:blank';
-    }
+    });
   }
 
   resetMedia() {
@@ -517,10 +352,6 @@ class ProductGallery extends HTMLElement {
     this.resetZoom();
   }
 
-  /* =====================================
-     ZOOM
-  ===================================== */
-
   isImage() {
     return this.content.querySelector('img') !== null;
   }
@@ -528,10 +359,7 @@ class ProductGallery extends HTMLElement {
   zoom(amount) {
     if (!this.isImage()) return;
 
-    this.scale = Math.max(
-      this.minScale,
-      Math.min(this.maxScale, this.scale + amount)
-    );
+    this.scale = Math.max(this.minScale, Math.min(this.maxScale, this.scale + amount));
 
     if (this.scale === 1) {
       this.translateX = 0;
@@ -543,64 +371,38 @@ class ProductGallery extends HTMLElement {
 
   applyZoom() {
     const image = this.content.querySelector('img');
-
     if (!image) return;
 
-    image.style.transform = `
-      translate(${this.translateX}px, ${this.translateY}px)
-      scale(${this.scale})
-    `;
-
-    this.stage.classList.toggle(
-      'is-zoomed',
-      this.scale > 1
-    );
+    image.style.transform = `translate(${this.translateX}px, ${this.translateY}px) scale(${this.scale})`;
+    this.stage.classList.toggle('is-zoomed', this.scale > 1);
   }
 
   resetZoom() {
     this.scale = 1;
     this.translateX = 0;
     this.translateY = 0;
-
     this.isDragging = false;
     this.pointerId = null;
 
     this.applyZoom();
   }
 
-  /* =====================================
-     POINTER / DRAG / SWIPE
-  ===================================== */
-
   onPointerDown(event) {
-    if (!this.isOpen) return;
+    if (!this.isOpen || event.target.closest('video, iframe, button')) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-    if (event.target.closest('video, iframe, button')) return;
-
-    if (event.pointerType === 'mouse' && event.button !== 0) {
-      return;
-    }
-
-    this.startX = event.clientX;
-    this.startY = event.clientY;
-
-    this.lastX = event.clientX;
-    this.lastY = event.clientY;
-
+    this.startX = this.lastX = event.clientX;
+    this.startY = this.lastY = event.clientY;
     this.pointerId = event.pointerId;
     this.isDragging = true;
 
     this.stage.setPointerCapture(event.pointerId);
 
-    if (this.scale > 1) {
-      this.stage.classList.add('is-dragging');
-    }
+    if (this.scale > 1) this.stage.classList.add('is-dragging');
   }
 
   onPointerMove(event) {
-    if (!this.isDragging) return;
-
-    if (this.pointerId !== event.pointerId) return;
+    if (!this.isDragging || this.pointerId !== event.pointerId) return;
 
     const deltaX = event.clientX - this.lastX;
     const deltaY = event.clientY - this.lastY;
@@ -608,7 +410,6 @@ class ProductGallery extends HTMLElement {
     if (this.scale > 1) {
       this.translateX += deltaX;
       this.translateY += deltaY;
-
       this.applyZoom();
     }
 
@@ -617,9 +418,7 @@ class ProductGallery extends HTMLElement {
   }
 
   onPointerUp(event) {
-    if (!this.isDragging) return;
-
-    if (this.pointerId !== event.pointerId) return;
+    if (!this.isDragging || this.pointerId !== event.pointerId) return;
 
     const deltaX = event.clientX - this.startX;
     const deltaY = event.clientY - this.startY;
@@ -631,28 +430,19 @@ class ProductGallery extends HTMLElement {
 
     if (this.scale > 1) return;
 
-    if (Math.abs(deltaX) > 55 &&
-        Math.abs(deltaX) > Math.abs(deltaY)) {
+    if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY)) {
       this.navigate(deltaX < 0 ? 1 : -1);
     }
   }
 
-  /* =====================================
-     THUMBNAILS
-  ===================================== */
-
   updateThumbnail() {
-    const thumbs = this.thumbnails.querySelectorAll('.pg-thumb');
+    if (!this.thumbnails) return;
 
-    thumbs.forEach((thumb, index) => {
+    this.thumbnails.querySelectorAll('.pg-thumb').forEach((thumb, index) => {
       const active = index === this.currentIndex;
 
       thumb.classList.toggle('is-active', active);
-
-      thumb.setAttribute(
-        'aria-current',
-        active ? 'true' : 'false'
-      );
+      thumb.setAttribute('aria-current', active ? 'true' : 'false');
 
       if (active) {
         thumb.scrollIntoView({
@@ -664,135 +454,121 @@ class ProductGallery extends HTMLElement {
     });
   }
 
-  /* =====================================
-     COUNTER / NAVIGATION
-  ===================================== */
-
   updateCounter() {
-    this.currentCounter.textContent =
-      this.currentIndex + 1;
+    if (this.currentCounter) {
+      this.currentCounter.textContent = this.currentIndex + 1;
+    }
   }
 
   updateNavigation() {
+    const hasMultiple = this.sources.length > 1;
+
     const previous = this.querySelector('[data-pg-prev]');
     const next = this.querySelector('[data-pg-next]');
 
-    const hasMultiple = this.sources.length > 1;
+    if (previous) previous.hidden = !hasMultiple;
+    if (next) next.hidden = !hasMultiple;
+  }
 
-    previous.hidden = !hasMultiple;
-    next.hidden = !hasMultiple;
+  navigateMobile(direction) {
+    if (!this.slider) return;
+
+    const slides = Array.from(this.slider.querySelectorAll('.pg-mobile-slide'));
+    if (slides.length <= 1) return;
+
+    const sliderRect = this.slider.getBoundingClientRect();
+    const sliderCenter = sliderRect.left + sliderRect.width / 2;
+
+    let currentIndex = 0;
+    let closestDistance = Infinity;
+
+    slides.forEach((slide, index) => {
+      const rect = slide.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - sliderCenter);
+
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        currentIndex = index;
+      }
+    });
+
+    const nextIndex = Math.max(0, Math.min(slides.length - 1, currentIndex + direction));
+    const targetSlide = slides[nextIndex];
+
+    const targetLeft = this.slider.scrollLeft +
+      targetSlide.getBoundingClientRect().left -
+      sliderRect.left;
+
+    this.slider.scrollTo({
+      left: targetLeft,
+      behavior: 'smooth'
+    });
   }
 
   updateMobilePagination() {
     if (!this.slider) return;
 
-    if (this.sliderFrame) {
-        cancelAnimationFrame(this.sliderFrame);
-    }
+    cancelAnimationFrame(this.sliderFrame);
 
     this.sliderFrame = requestAnimationFrame(() => {
-        const slides = this.slider.querySelectorAll('.pg-mobile-slide');
+      const slides = Array.from(this.slider.querySelectorAll('.pg-mobile-slide'));
+      if (!slides.length) return;
 
-        const sliderRect = this.slider.getBoundingClientRect();
-        const sliderCenter = sliderRect.left + sliderRect.width / 2;
+      const sliderRect = this.slider.getBoundingClientRect();
+      const sliderCenter = sliderRect.left + sliderRect.width / 2;
 
-        let currentIndex = 0;
-        let closestDistance = Infinity;
+      let currentIndex = 0;
+      let closestDistance = Infinity;
 
-        slides.forEach((slide, index) => {
+      slides.forEach((slide, index) => {
         const rect = slide.getBoundingClientRect();
-        const slideCenter = rect.left + rect.width / 2;
-        const distance = Math.abs(slideCenter - sliderCenter);
+        const distance = Math.abs(rect.left + rect.width / 2 - sliderCenter);
 
         if (distance < closestDistance) {
-            closestDistance = distance;
-            currentIndex = index;
+          closestDistance = distance;
+          currentIndex = index;
         }
-        });
+      });
 
-        const previous = this.querySelector('[data-pg-mobile-prev]');
-        const next = this.querySelector('[data-pg-mobile-next]');
+      const previous = this.querySelector('[data-pg-mobile-prev]');
+      const next = this.querySelector('[data-pg-mobile-next]');
 
-        if (previous) {
+      if (previous) {
         previous.disabled = currentIndex === 0;
         previous.hidden = slides.length <= 1;
-        }
+      }
 
-        if (next) {
-        next.disabled = currentIndex >= slides.length - 1;
+      if (next) {
+        next.disabled = currentIndex === slides.length - 1;
         next.hidden = slides.length <= 1;
-        }
+      }
     });
-    }
-
-  /* =====================================
-     PRELOAD NEXT IMAGE
-  ===================================== */
+  }
 
   preloadNextImage() {
-    const nextIndex =
-      (this.currentIndex + 1) % this.sources.length;
+    if (!this.sources.length) return;
 
+    const nextIndex = (this.currentIndex + 1) % this.sources.length;
     const nextMedia = this.sources[nextIndex];
 
-    if (!nextMedia || nextMedia.type !== 'image') return;
+    if (nextMedia?.type === 'image' && nextMedia.full) {
+      const preload = new Image();
+      preload.src = nextMedia.full;
+    }
+  }
 
-    const preload = new Image();
+  disconnectedCallback() {
+    document.removeEventListener('keydown', this.handleKeydown);
 
-    preload.src = nextMedia.full;
+    if (this.handleSliderResize) {
+      window.removeEventListener('resize', this.handleSliderResize);
+    }
+
+    cancelAnimationFrame(this.sliderFrame);
+    document.body.classList.remove('pg-lock-scroll');
   }
 }
 
-/* =========================================
-   CUSTOM ELEMENT REGISTRATION
-========================================= */
-
 if (!customElements.get('product-gallery')) {
   customElements.define('product-gallery', ProductGallery);
-}
-
-
-navigateMobile(direction) {
-  if (!this.slider) return;
-
-  const slides = Array.from(
-    this.slider.querySelectorAll('.pg-mobile-slide')
-  );
-
-  if (!slides.length) return;
-
-  const sliderRect = this.slider.getBoundingClientRect();
-  const sliderCenter = sliderRect.left + sliderRect.width / 2;
-
-  // Find the slide currently closest to the slider center
-  let currentIndex = 0;
-  let closestDistance = Infinity;
-
-  slides.forEach((slide, index) => {
-    const rect = slide.getBoundingClientRect();
-    const slideCenter = rect.left + rect.width / 2;
-    const distance = Math.abs(slideCenter - sliderCenter);
-
-    if (distance < closestDistance) {
-      closestDistance = distance;
-      currentIndex = index;
-    }
-  });
-
-  const nextIndex = Math.max(
-    0,
-    Math.min(slides.length - 1, currentIndex + direction)
-  );
-
-  const targetSlide = slides[nextIndex];
-
-  const targetLeft =
-    this.slider.scrollLeft +
-    targetSlide.getBoundingClientRect().left -
-    sliderRect.left;
-
-  this.slider.scrollTo({
-    left: targetLeft,
-    behavior: 'smooth'
-  });
 }
