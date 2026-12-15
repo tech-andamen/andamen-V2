@@ -513,3 +513,31 @@ body.pg-lock-scroll {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+
+/* LIGHTBOX IMAGE SLIDE ANIMATION */
+
+.pg-media-enter {
+  animation: pg-image-enter 0.3s ease both;
+}
+
+@keyframes pg-image-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--pg-slide-direction, 18px));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.pg-stage-content img {
+  cursor: zoom-in;
+}
+
+.pg-stage.is-zoomed .pg-stage-content img {
+  cursor: grab;
+}
