@@ -1,0 +1,242 @@
+
+{{ 'product-gallery.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-gallery.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign gallery_id = 'ProductGallery-' | append: section.id
+  assign media_count = product.media.size
+-%}
+
+{%- if media_count > 0 -%}
+  <product-gallery
+    id="{{ gallery_id }}"
+    class="product-gallery"
+    data-gallery-id="{{ gallery_id }}"
+  >
+    <!-- MEDIA SOURCE DATA -->
+    <div class="pg-source" hidden>
+      {%- for media in product.media -%}
+        {%- liquid
+          assign preview = media.preview_image
+          assign alt_text = preview.alt | default: product.title
+          assign full_image = blank
+          assign video_url = blank
+          assign external_url = blank
+
+          if media.media_type == 'image'
+            assign full_image = media | image_url: width: 3000
+          elsif media.media_type == 'video'
+            assign best_source = blank
+
+            for source in media.sources
+              if source.format == 'mp4'
+                if best_source == blank
+                  assign best_source = source
+                elsif source.width > best_source.width
+                  assign best_source = source
+                endif
+              endif
+            endfor
+
+            if best_source != blank
+              assign video_url = best_source.url
+            endif
+          elsif media.media_type == 'external_video'
+            assign external_url = media | external_video_url
+          endif
+        -%}
+
+        <div
+          class="pg-source-item"
+          data-index="{{ forloop.index0 }}"
+          data-type="{{ media.media_type }}"
+          data-full="{{ full_image }}"
+          data-video="{{ video_url }}"
+          data-external="{{ external_url }}"
+          data-poster="{{ preview | image_url: width: 1200 }}"
+          data-thumb="{{ preview | image_url: width: 180 }}"
+          data-alt="{{ alt_text | escape }}"
+        ></div>
+      {%- endfor -%}
+    </div>
+
+    <!-- DESKTOP GRID -->
+    <div class="pg-desktop-grid">
+      {%- for media in product.media -%}
+        {%- assign preview = media.preview_image -%}
+
+        <button
+          type="button"
+          class="pg-grid-item"
+          data-pg-open="{{ forloop.index0 }}"
+          aria-label="View product media {{ forloop.index }}"
+        >
+          {%- if preview != blank -%}
+            <img
+              src="{{ preview | image_url: width: 750 }}"
+              srcset="
+                {{ preview | image_url: width: 400 }} 400w,
+                {{ preview | image_url: width: 550 }} 550w,
+                {{ preview | image_url: width: 750 }} 750w,
+                {{ preview | image_url: width: 900 }} 900w
+              "
+              sizes="(min-width: 750px) 35vw, 100vw"
+              width="{{ preview.width }}"
+              height="{{ preview.height }}"
+              alt="{{ preview.alt | default: product.title | escape }}"
+              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+              {% if forloop.first %}fetchpriority="high"{% endif %}
+            >
+          {%- endif -%}
+
+          {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+            <span class="pg-video-indicator" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M9 5.5L19 12L9 18.5V5.5Z" fill="currentColor"/>
+              </svg>
+            </span>
+          {%- endif -%}
+        </button>
+      {%- endfor -%}
+    </div>
+
+    <!-- MOBILE SLIDER -->
+    <div class="pg-mobile">
+      <div
+        class="pg-mobile-track"
+        data-pg-slider
+        aria-label="Product images"
+      >
+        {%- for media in product.media -%}
+          {%- assign preview = media.preview_image -%}
+
+          <button
+            type="button"
+            class="pg-mobile-slide"
+            data-pg-open="{{ forloop.index0 }}"
+            aria-label="View product media {{ forloop.index }}"
+          >
+            {%- if preview != blank -%}
+              <img
+                src="{{ preview | image_url: width: 750 }}"
+                srcset="
+                  {{ preview | image_url: width: 400 }} 400w,
+                  {{ preview | image_url: width: 550 }} 550w,
+                  {{ preview | image_url: width: 750 }} 750w,
+                  {{ preview | image_url: width: 900 }} 900w
+                "
+                sizes="100vw"
+                width="{{ preview.width }}"
+                height="{{ preview.height }}"
+                alt="{{ preview.alt | default: product.title | escape }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+              >
+            {%- endif -%}
+
+            {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+              <span class="pg-video-indicator" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M9 5.5L19 12L9 18.5V5.5Z" fill="currentColor"/>
+                </svg>
+              </span>
+            {%- endif -%}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      <div class="pg-mobile-pagination" aria-live="polite">
+        <span data-pg-current>1</span>
+        <span class="pg-pagination-divider">/</span>
+        <span>{{ media_count }}</span>
+      </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div
+      class="pg-lightbox"
+      data-pg-lightbox
+      role="dialog"
+      aria-modal="true"
+      aria-label="Product media viewer"
+      aria-hidden="true"
+      hidden
+    >
+      <div class="pg-lightbox-overlay" data-pg-close></div>
+
+      <div class="pg-lightbox-container">
+
+        <!-- HEADER -->
+        <div class="pg-lightbox-header">
+          <span class="pg-lightbox-counter">
+            <span data-pg-lightbox-current>1</span>
+            <span>/</span>
+            <span>{{ media_count }}</span>
+          </span>
+
+          <button
+            type="button"
+            class="pg-lightbox-close"
+            data-pg-close
+            aria-label="Close gallery"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- MAIN VIEWER -->
+        <div class="pg-viewer">
+
+          <button
+            type="button"
+            class="pg-nav pg-prev"
+            data-pg-prev
+            aria-label="Previous media"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </button>
+
+          <div class="pg-stage" data-pg-stage>
+            <div class="pg-stage-content" data-pg-content></div>
+          </div>
+
+          <button
+            type="button"
+            class="pg-nav pg-next"
+            data-pg-next
+            aria-label="Next media"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+          </button>
+
+          <!-- ZOOM CONTROLS -->
+          <div class="pg-zoom-controls" data-pg-zoom-controls>
+            <button type="button" data-pg-zoom-in aria-label="Zoom in">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+
+            <button type="button" data-pg-zoom-out aria-label="Zoom out">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M5 12H19" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- THUMBNAILS -->
+        <div class="pg-thumbnail-wrapper">
+          <div class="pg-thumbnails" data-pg-thumbnails></div>
+        </div>
+
+      </div>
+    </div>
+
+  </product-gallery>
+{%- endif -%}
