@@ -397,7 +397,7 @@
   padding: 0;
   overflow: hidden;
   border: 2px solid transparent;
-  background: #222;
+  background: transparent;
   opacity: 0.55;
   cursor: pointer;
   transition: opacity 0.2s ease, border-color 0.2s ease;
