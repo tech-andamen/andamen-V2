@@ -366,11 +366,14 @@
 ========================================= */
 
 .pg-thumbnail-wrapper {
-  display: flex;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 100%;
-  padding-top: 14px;
+    display: flex;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 14px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
 }
 
 .pg-thumbnails {
