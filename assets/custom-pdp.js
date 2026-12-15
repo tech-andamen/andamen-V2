@@ -270,7 +270,7 @@ class ProductGallery extends HTMLElement {
 
         // Set initial navigation state
         this.updateMobilePagination();
-        }
+    }
   }
 
   /* =====================================
