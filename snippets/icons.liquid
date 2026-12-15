@@ -1,0 +1,33 @@
+
+{%- case icon -%}
+
+  {%- when 'search' -%}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+      <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+
+  {%- when 'account' -%}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M4 21C4 16.6 7.6 14 12 14C16.4 14 20 16.6 20 21" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+
+  {%- when 'cart' -%}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+      <path d="M3 3H5L7.5 16H19L21 7H6" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="9" cy="20" r="1" fill="currentColor"/>
+      <circle cx="18" cy="20" r="1" fill="currentColor"/>
+    </svg>
+
+  {%- when 'wishlist' -%}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+      <path d="M20.8 8.8C20.8 14 12 20 12 20S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1A4.8 4.8 0 0 1 20.8 8.8Z" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+
+  {%- when 'close' -%}
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+      <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+
+{%- endcase -%}
