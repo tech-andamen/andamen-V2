@@ -59,42 +59,70 @@
 
     <!-- DESKTOP GRID -->
     <div class="pg-desktop-grid">
-      {%- for media in product.media -%}
+    {%- for media in product.media -%}
         {%- assign preview = media.preview_image -%}
 
         <button
-          type="button"
-          class="pg-grid-item"
-          data-pg-open="{{ forloop.index0 }}"
-          aria-label="View product media {{ forloop.index }}"
+        type="button"
+        class="pg-grid-item"
+        data-pg-open="{{ forloop.index0 }}"
+        aria-label="View product media {{ forloop.index }}"
         >
-          {%- if preview != blank -%}
+        {%- if media.media_type == 'video' and media.sources.size > 0 -%}
+            {%- liquid
+            assign video_source = blank
+            for source in media.sources
+                if source.format == 'mp4'
+                assign video_source = source
+                break
+                endif
+            endfor
+            -%}
+
+            {%- if video_source != blank -%}
+            <video
+                src="{{ video_source.url }}"
+                poster="{{ preview | image_url: width: 750 }}"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+            ></video>
+            {%- else -%}
             <img
-              src="{{ preview | image_url: width: 750 }}"
-              srcset="
+                src="{{ preview | image_url: width: 750 }}"
+                alt="{{ preview.alt | default: product.title | escape }}"
+                loading="lazy"
+            >
+            {%- endif -%}
+
+        {%- elsif preview != blank -%}
+            <img
+            src="{{ preview | image_url: width: 750 }}"
+            srcset="
                 {{ preview | image_url: width: 400 }} 400w,
                 {{ preview | image_url: width: 550 }} 550w,
                 {{ preview | image_url: width: 750 }} 750w,
                 {{ preview | image_url: width: 900 }} 900w
-              "
-              sizes="(min-width: 750px) 35vw, 100vw"
-              width="{{ preview.width }}"
-              height="{{ preview.height }}"
-              alt="{{ preview.alt | default: product.title | escape }}"
-              loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-              {% if forloop.first %}fetchpriority="high"{% endif %}
+            "
+            sizes="(min-width: 750px) 35vw, 100vw"
+            width="{{ preview.width }}"
+            height="{{ preview.height }}"
+            alt="{{ preview.alt | default: product.title | escape }}"
+            loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
             >
-          {%- endif -%}
+        {%- endif -%}
 
-          {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+        {%- if media.media_type == 'external_video' -%}
             <span class="pg-video-indicator" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none">
+            <svg viewBox="0 0 24 24" fill="none">
                 <path d="M9 5.5L19 12L9 18.5V5.5Z" fill="currentColor"/>
-              </svg>
+            </svg>
             </span>
-          {%- endif -%}
+        {%- endif -%}
         </button>
-      {%- endfor -%}
+    {%- endfor -%}
     </div>
 
     <!-- MOBILE SLIDER -->
