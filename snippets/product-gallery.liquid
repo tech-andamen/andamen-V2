@@ -127,6 +127,7 @@
 
     <!-- MOBILE SLIDER -->
     <div class="pg-mobile">
+
     <div
         class="pg-mobile-track"
         data-pg-slider
@@ -144,7 +145,6 @@
             {%- if media.media_type == 'video' and media.sources.size > 0 -%}
             {%- liquid
                 assign video_source = blank
-
                 for source in media.sources
                 if source.format == 'mp4'
                     assign video_source = source
@@ -162,7 +162,6 @@
                 loop
                 playsinline
                 preload="metadata"
-                aria-label="{{ preview.alt | default: product.title | escape }}"
                 ></video>
             {%- else -%}
                 <img
@@ -175,15 +174,6 @@
             {%- elsif preview != blank -%}
             <img
                 src="{{ preview | image_url: width: 750 }}"
-                srcset="
-                {{ preview | image_url: width: 400 }} 400w,
-                {{ preview | image_url: width: 550 }} 550w,
-                {{ preview | image_url: width: 750 }} 750w,
-                {{ preview | image_url: width: 900 }} 900w
-                "
-                sizes="100vw"
-                width="{{ preview.width }}"
-                height="{{ preview.height }}"
                 alt="{{ preview.alt | default: product.title | escape }}"
                 loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
             >
@@ -198,6 +188,39 @@
             {%- endif -%}
         </button>
         {%- endfor -%}
+    </div>
+
+    <!-- MOBILE NAVIGATION -->
+    <div class="pg-mobile-navigation">
+
+        <button
+        type="button"
+        class="pg-mobile-prev"
+        data-pg-mobile-prev
+        aria-label="Previous media"
+        >
+        <svg viewBox="0 0 24 24" fill="none">
+            <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        </button>
+
+        <div class="pg-mobile-counter">
+        <span data-pg-current>1</span>
+        <span>/</span>
+        <span>{{ media_count }}</span>
+        </div>
+
+        <button
+        type="button"
+        class="pg-mobile-next"
+        data-pg-mobile-next
+        aria-label="Next media"
+        >
+        <svg viewBox="0 0 24 24" fill="none">
+            <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        </button>
+
     </div>
     </div>
 

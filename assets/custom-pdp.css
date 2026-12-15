@@ -663,3 +663,50 @@ body.pg-lock-scroll {
     padding-right: 0 !important;
   }
 }
+
+/* MOBILE NAVIGATION */
+.pg-mobile-navigation {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .pg-mobile-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 14px 0;
+  }
+
+  .pg-mobile-navigation button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 50%;
+    background: transparent;
+    color: #222;
+    cursor: pointer;
+  }
+
+  .pg-mobile-navigation button svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .pg-mobile-counter {
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: #333;
+    min-width: 35px;
+    text-align: center;
+  }
+
+  .pg-mobile-navigation button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}
