@@ -392,8 +392,6 @@
 .pg-thumb {
   position: relative;
   flex: 0 0 64px;
-  width: 64px;
-  height: 76px;
   padding: 0;
   overflow: hidden;
   border: 2px solid #fff;
