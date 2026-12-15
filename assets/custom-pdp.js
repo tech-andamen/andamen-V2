@@ -663,24 +663,28 @@ class ProductGallery extends HTMLElement {
   }
 
   updateMobilePagination() {
-    if (!this.slider || !this.mobileCounter) return;
+    if (!this.slider) return;
 
     if (this.sliderFrame) {
-      cancelAnimationFrame(this.sliderFrame);
+        cancelAnimationFrame(this.sliderFrame);
     }
 
     this.sliderFrame = requestAnimationFrame(() => {
-      const slideWidth = this.slider.clientWidth;
+        const slideWidth = this.slider.clientWidth;
 
-      if (!slideWidth) return;
+        if (!slideWidth) return;
 
-      const index = Math.round(
+        const index = Math.round(
         this.slider.scrollLeft / slideWidth
-      );
+        );
 
-      this.mobileCounter.textContent = index + 1;
+        const previous = this.querySelector('[data-pg-mobile-prev]');
+        const next = this.querySelector('[data-pg-mobile-next]');
+
+        if (previous) previous.disabled = index <= 0;
+        if (next) next.disabled = index >= this.slider.children.length - 1;
     });
-  }
+    }
 
   /* =====================================
      PRELOAD NEXT IMAGE
