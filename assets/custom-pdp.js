@@ -732,3 +732,49 @@ class ProductGallery extends HTMLElement {
 if (!customElements.get('product-gallery')) {
   customElements.define('product-gallery', ProductGallery);
 }
+
+
+navigateMobile(direction) {
+  if (!this.slider) return;
+
+  const slides = Array.from(
+    this.slider.querySelectorAll('.pg-mobile-slide')
+  );
+
+  if (!slides.length) return;
+
+  const sliderRect = this.slider.getBoundingClientRect();
+  const sliderCenter = sliderRect.left + sliderRect.width / 2;
+
+  // Find the slide currently closest to the slider center
+  let currentIndex = 0;
+  let closestDistance = Infinity;
+
+  slides.forEach((slide, index) => {
+    const rect = slide.getBoundingClientRect();
+    const slideCenter = rect.left + rect.width / 2;
+    const distance = Math.abs(slideCenter - sliderCenter);
+
+    if (distance < closestDistance) {
+      closestDistance = distance;
+      currentIndex = index;
+    }
+  });
+
+  const nextIndex = Math.max(
+    0,
+    Math.min(slides.length - 1, currentIndex + direction)
+  );
+
+  const targetSlide = slides[nextIndex];
+
+  const targetLeft =
+    this.slider.scrollLeft +
+    targetSlide.getBoundingClientRect().left -
+    sliderRect.left;
+
+  this.slider.scrollTo({
+    left: targetLeft,
+    behavior: 'smooth'
+  });
+}
