@@ -127,48 +127,78 @@
 
     <!-- MOBILE SLIDER -->
     <div class="pg-mobile">
-      <div
+    <div
         class="pg-mobile-track"
         data-pg-slider
-        aria-label="Product images"
-      >
+        aria-label="Product media"
+    >
         {%- for media in product.media -%}
-          {%- assign preview = media.preview_image -%}
+        {%- assign preview = media.preview_image -%}
 
-          <button
+        <button
             type="button"
             class="pg-mobile-slide"
             data-pg-open="{{ forloop.index0 }}"
             aria-label="View product media {{ forloop.index }}"
-          >
-            {%- if preview != blank -%}
-              <img
+        >
+            {%- if media.media_type == 'video' and media.sources.size > 0 -%}
+            {%- liquid
+                assign video_source = blank
+
+                for source in media.sources
+                if source.format == 'mp4'
+                    assign video_source = source
+                    break
+                endif
+                endfor
+            -%}
+
+            {%- if video_source != blank -%}
+                <video
+                src="{{ video_source.url }}"
+                poster="{{ preview | image_url: width: 750 }}"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-label="{{ preview.alt | default: product.title | escape }}"
+                ></video>
+            {%- else -%}
+                <img
+                src="{{ preview | image_url: width: 750 }}"
+                alt="{{ preview.alt | default: product.title | escape }}"
+                loading="lazy"
+                >
+            {%- endif -%}
+
+            {%- elsif preview != blank -%}
+            <img
                 src="{{ preview | image_url: width: 750 }}"
                 srcset="
-                  {{ preview | image_url: width: 400 }} 400w,
-                  {{ preview | image_url: width: 550 }} 550w,
-                  {{ preview | image_url: width: 750 }} 750w,
-                  {{ preview | image_url: width: 900 }} 900w
+                {{ preview | image_url: width: 400 }} 400w,
+                {{ preview | image_url: width: 550 }} 550w,
+                {{ preview | image_url: width: 750 }} 750w,
+                {{ preview | image_url: width: 900 }} 900w
                 "
                 sizes="100vw"
                 width="{{ preview.width }}"
                 height="{{ preview.height }}"
                 alt="{{ preview.alt | default: product.title | escape }}"
                 loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-              >
+            >
             {%- endif -%}
 
-            {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
-              <span class="pg-video-indicator" aria-hidden="true">
+            {%- if media.media_type == 'external_video' -%}
+            <span class="pg-video-indicator" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none">
-                  <path d="M9 5.5L19 12L9 18.5V5.5Z" fill="currentColor"/>
+                <path d="M9 5.5L19 12L9 18.5V5.5Z" fill="currentColor"/>
                 </svg>
-              </span>
+            </span>
             {%- endif -%}
-          </button>
+        </button>
         {%- endfor -%}
-      </div>
-
+    </div>
     </div>
 
     <!-- LIGHTBOX -->
