@@ -44,12 +44,12 @@
 }
 
 
-.flex-container {
-  display: flex;
-  width: 100%;
-}
-
 @media screen and (min-width: 1024px){
+  .flex-container {
+    display: flex;
+    width: 100%;
+  }
+
   .col-10 { flex: 0 0 10%; }
   .col-20 { flex: 0 0 20%; }
   .col-30 { flex: 0 0 30%; }
@@ -63,6 +63,11 @@
 }
 
 @media screen and (max-width: 768px){
+  .flex-container-sm {
+    display: flex;
+    width: 100%;
+  }
+
   .col-sm-10 { flex: 0 0 10%; }
   .col-sm-20 { flex: 0 0 20%; }
   .col-sm-30 { flex: 0 0 30%; }
