@@ -544,25 +544,6 @@ body.pg-lock-scroll {
 
 
 @media (max-width: 749px) {
-  .product-info,
-  .product-info > .row {
-    overflow: visible;
-  }
-
-  .product-info > .row > .product-gallery {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    padding: 0;
-    background: #fff;
-  }
-
-  .product-info > .row > .product-details {
-    position: relative;
-    z-index: 2;
-    background: #fff;
-  }
-
   .product-info > .row > .product-gallery > product-gallery {
     display: block;
     transform-origin: center top;
@@ -571,7 +552,7 @@ body.pg-lock-scroll {
   }
 
   .product-info > .row > .product-gallery > product-gallery.is-scrolling {
-    transform: scale(0.96) translateY(-8px);
+    transform: scale(0.3) translateY(-100px);
   }
 }
 
