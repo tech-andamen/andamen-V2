@@ -572,6 +572,13 @@ class ProductGallery extends HTMLElement {
         next.disabled = currentIndex === slides.length - 1;
         next.hidden = slides.length <= 1;
       }
+
+      this.dots?.querySelectorAll('.pg-mobile-dot').forEach((dot, index) => {
+        const active = index === currentIndex;
+
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+      });
     });
   }
 
