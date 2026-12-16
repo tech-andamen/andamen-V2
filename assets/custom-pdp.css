@@ -314,19 +314,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  padding: 9px;
-  border: 1px solid rgba(255,255,255,.35);
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(0,0,0,.35);
-  cursor: pointer;
-}
-
-.pg-zoom-controls svg {
-  width: 18px;
-  height: 18px;
 }
 
 .pg-thumbnail-wrapper {
