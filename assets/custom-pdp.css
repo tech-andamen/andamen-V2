@@ -563,3 +563,9 @@ body.pg-lock-scroll {
     min-height: 100vh;
   }
 }
+
+@media (max-width: 749px) {
+  .product-details {
+    transition: transform .35s ease;
+  }
+}
