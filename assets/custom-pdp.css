@@ -111,11 +111,6 @@
   color: #aaa;
 }
 
-.pg-lightbox[hidden],
-.pg-zoom-controls.is-hidden {
-  display: none !important;
-}
-
 .pg-lightbox {
   position: fixed;
   inset: 0;
@@ -281,11 +276,10 @@
 
 .pg-zoom-controls {
   position: absolute;
-  right: 0;
-  bottom: 12px;
+  left: auto;
+  bottom: 80px;
   z-index: 4;
   display: flex;
-  flex-direction: column;
   gap: 6px;
 }
 
@@ -429,11 +423,6 @@ body.pg-lock-scroll {
 
   .pg-next {
     right: 5px;
-  }
-
-  .pg-zoom-controls {
-    right: 5px;
-    bottom: 80px;
   }
 
   .pg-stage-content img {
