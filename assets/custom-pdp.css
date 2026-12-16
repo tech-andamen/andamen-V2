@@ -553,6 +553,7 @@ body.pg-lock-scroll {
 
   .product-gallery product-gallery.is-scrolling {
     transform: scale(1.4) translateY(-10px);
+    z-index: -2;
   }
 }
 
