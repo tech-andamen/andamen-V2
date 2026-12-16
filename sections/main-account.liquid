@@ -1,0 +1,398 @@
+{% comment %}
+  Custom account dashboard for Dawn (legacy customer accounts).
+  Replace the contents of sections/main-account.liquid with this file.
+  Tabs: Dashboard, Orders, Addresses, plus a Log out link.
+{% endcomment %}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<style>
+  .acct { display: grid; gap: 3rem; }
+  @media screen and (min-width: 990px) {
+    .acct { grid-template-columns: 26rem 1fr; gap: 5rem; align-items: start; }
+  }
+
+  /* Sidebar */
+  .acct__sidebar {
+    border: 0.1rem solid rgba(var(--color-foreground), 0.12);
+    border-radius: var(--inputs-radius-outset, 0.8rem);
+    padding: 2.4rem;
+  }
+  .acct__profile { display: flex; align-items: center; gap: 1.4rem; margin-bottom: 2rem; }
+  .acct__avatar {
+    width: 4.8rem; height: 4.8rem; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: rgb(var(--color-foreground)); color: rgb(var(--color-background));
+    font-size: 1.8rem; font-weight: 600; text-transform: uppercase;
+  }
+  .acct__name { margin: 0; font-size: 1.7rem; font-weight: 600; line-height: 1.3; }
+  .acct__email { margin: 0; font-size: 1.3rem; color: rgba(var(--color-foreground), 0.7); word-break: break-all; }
+
+  .acct__nav { display: flex; gap: 0.6rem; overflow-x: auto; list-style: none; margin: 0; padding: 0; }
+  @media screen and (min-width: 990px) { .acct__nav { flex-direction: column; } }
+  .acct__tab {
+    display: flex; align-items: center; gap: 1rem; width: 100%;
+    padding: 1.1rem 1.4rem; border: 0; border-radius: 0.6rem;
+    background: transparent; color: rgb(var(--color-foreground));
+    font: inherit; font-size: 1.5rem; text-align: left; text-decoration: none;
+    cursor: pointer; white-space: nowrap;
+  }
+  .acct__tab:hover { background: rgba(var(--color-foreground), 0.05); }
+  .acct__tab[aria-selected='true'] { background: rgb(var(--color-foreground)); color: rgb(var(--color-background)); }
+  .acct__tab svg { width: 1.8rem; height: 1.8rem; flex-shrink: 0; }
+  .acct__tab--logout { color: rgba(var(--color-foreground), 0.75); }
+  @media screen and (min-width: 990px) {
+    .acct__nav li:last-child { margin-top: 1rem; padding-top: 1rem; border-top: 0.1rem solid rgba(var(--color-foreground), 0.12); }
+  }
+
+  /* Panels */
+  .acct__panel[hidden] { display: none; }
+  .acct__panel > h2 { margin-top: 0; }
+  .acct__lead { color: rgba(var(--color-foreground), 0.75); margin-top: -0.5rem; }
+
+  .acct__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.6rem; margin: 2.4rem 0 3.2rem; }
+  .acct__stat {
+    border: 0.1rem solid rgba(var(--color-foreground), 0.12);
+    border-radius: var(--inputs-radius-outset, 0.8rem); padding: 2rem;
+  }
+  .acct__stat-label { margin: 0 0 0.6rem; font-size: 1.3rem; text-transform: uppercase; letter-spacing: 0.08rem; color: rgba(var(--color-foreground), 0.65); }
+  .acct__stat-value { margin: 0; font-size: 2.6rem; font-weight: 600; line-height: 1.2; }
+
+  .acct__card {
+    border: 0.1rem solid rgba(var(--color-foreground), 0.12);
+    border-radius: var(--inputs-radius-outset, 0.8rem); padding: 2.4rem; margin-bottom: 2rem;
+  }
+  .acct__card h3 { margin: 0 0 1.2rem; }
+  .acct__card-row { display: flex; justify-content: space-between; align-items: center; gap: 1.6rem; flex-wrap: wrap; }
+
+  /* Orders table */
+  .acct__table-wrap { overflow-x: auto; }
+  .acct__table { width: 100%; border-collapse: collapse; font-size: 1.4rem; }
+  .acct__table th {
+    text-align: left; font-weight: 600; font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.06rem;
+    color: rgba(var(--color-foreground), 0.65); padding: 1.2rem; border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.15);
+  }
+  .acct__table td { padding: 1.6rem 1.2rem; border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.08); vertical-align: middle; }
+  .acct__table a { color: rgb(var(--color-foreground)); font-weight: 600; }
+  @media screen and (max-width: 749px) {
+    .acct__table thead { display: none; }
+    .acct__table tr { display: block; padding: 1.2rem 0; border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.1); }
+    .acct__table td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border: 0; }
+    .acct__table td::before { content: attr(data-label); color: rgba(var(--color-foreground), 0.65); }
+  }
+
+  .acct__badge {
+    display: inline-block; padding: 0.3rem 1rem; border-radius: 2rem; font-size: 1.2rem; white-space: nowrap;
+    background: rgba(var(--color-foreground), 0.08);
+  }
+  .acct__badge--paid, .acct__badge--fulfilled { background: #e3f4e8; color: #1e6b37; }
+  .acct__badge--pending, .acct__badge--unfulfilled, .acct__badge--partially_paid, .acct__badge--partial { background: #fdf3dc; color: #7a5400; }
+  .acct__badge--refunded, .acct__badge--voided, .acct__badge--partially_refunded { background: #fbe5e5; color: #8a1f1f; }
+
+  .acct__pagination { display: flex; justify-content: center; gap: 1rem; margin-top: 2.4rem; align-items: center; }
+
+  /* Addresses */
+  .acct__addresses { display: grid; grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr)); gap: 1.6rem; }
+  .acct__address { border: 0.1rem solid rgba(var(--color-foreground), 0.12); border-radius: var(--inputs-radius-outset, 0.8rem); padding: 2rem; }
+  .acct__address p { margin: 0; line-height: 1.6; }
+  .acct__address .acct__badge { margin-bottom: 1rem; }
+
+  .acct__empty { padding: 3.2rem; text-align: center; border: 0.1rem dashed rgba(var(--color-foreground), 0.2); border-radius: var(--inputs-radius-outset, 0.8rem); }
+</style>
+
+{%- liquid
+  assign first_initial = customer.first_name | default: customer.email | slice: 0
+  assign last_initial = customer.last_name | slice: 0
+  assign display_name = customer.name | default: customer.email
+-%}
+
+<div class="page-width section-{{ section.id }}-padding">
+  <h1 class="visually-hidden">{{ section.settings.heading | escape }}</h1>
+
+  <div class="acct" data-account-tabs>
+    {%- comment -%} Sidebar {%- endcomment -%}
+    <aside class="acct__sidebar">
+      <div class="acct__profile">
+        <span class="acct__avatar" aria-hidden="true">{{ first_initial }}{{ last_initial }}</span>
+        <div>
+          <p class="acct__name">{{ display_name | escape }}</p>
+          <p class="acct__email">{{ customer.email | escape }}</p>
+        </div>
+      </div>
+
+      <ul class="acct__nav" role="tablist" aria-label="Account sections">
+        <li role="presentation">
+          <button type="button" class="acct__tab" role="tab" id="tab-dashboard" aria-controls="panel-dashboard" aria-selected="true" data-tab="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Dashboard
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" class="acct__tab" role="tab" id="tab-orders" aria-controls="panel-orders" aria-selected="false" data-tab="orders">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            Orders
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" class="acct__tab" role="tab" id="tab-addresses" aria-controls="panel-addresses" aria-selected="false" data-tab="addresses">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Addresses
+          </button>
+        </li>
+        <li role="presentation">
+          <a href="{{ routes.account_logout_url }}" class="acct__tab acct__tab--logout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            Log out
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <div class="acct__main">
+      {%- comment -%} ===== Dashboard ===== {%- endcomment -%}
+      <section class="acct__panel" role="tabpanel" id="panel-dashboard" aria-labelledby="tab-dashboard" data-panel="dashboard">
+        <h2 class="h2">Welcome back{% if customer.first_name != blank %}, {{ customer.first_name | escape }}{% endif %}</h2>
+        <p class="acct__lead">{{ section.settings.welcome_text }}</p>
+
+        {%- if section.settings.show_stats -%}
+          <div class="acct__stats">
+            <div class="acct__stat">
+              <p class="acct__stat-label">Orders</p>
+              <p class="acct__stat-value">{{ customer.orders_count }}</p>
+            </div>
+            <div class="acct__stat">
+              <p class="acct__stat-label">Total spent</p>
+              <p class="acct__stat-value">{{ customer.total_spent | money }}</p>
+            </div>
+            <div class="acct__stat">
+              <p class="acct__stat-label">Saved addresses</p>
+              <p class="acct__stat-value">{{ customer.addresses_count }}</p>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <div class="acct__card">
+          <div class="acct__card-row">
+            <h3 class="h4">Latest order</h3>
+            {%- if customer.orders_count > 0 -%}
+              <button type="button" class="link underlined-link" data-goto="orders">View all orders</button>
+            {%- endif -%}
+          </div>
+          {%- if customer.last_order -%}
+            {%- assign last = customer.last_order -%}
+            <div class="acct__card-row">
+              <div>
+                <p style="margin:0;"><a href="{{ last.customer_url }}" class="link"><strong>{{ last.name }}</strong></a></p>
+                <p style="margin:0; color: rgba(var(--color-foreground), 0.7);">
+                  {{ last.created_at | time_tag: format: 'date' }} · {{ last.total_net_amount | money }}
+                </p>
+              </div>
+              <span class="acct__badge acct__badge--{{ last.fulfillment_status | default: 'unfulfilled' }}">{{ last.fulfillment_status_label }}</span>
+            </div>
+          {%- else -%}
+            <p style="margin:0;">You haven't placed any orders yet.</p>
+            <a href="{{ routes.all_products_collection_url }}" class="button" style="margin-top:1.6rem;">Start shopping</a>
+          {%- endif -%}
+        </div>
+
+        <div class="acct__card">
+          <div class="acct__card-row">
+            <h3 class="h4">Default address</h3>
+            <button type="button" class="link underlined-link" data-goto="addresses">Manage</button>
+          </div>
+          {%- if customer.default_address -%}
+            <div>{{ customer.default_address | format_address }}</div>
+          {%- else -%}
+            <p style="margin:0;">No address saved yet.</p>
+          {%- endif -%}
+        </div>
+      </section>
+
+      {%- comment -%} ===== Orders ===== {%- endcomment -%}
+      <section class="acct__panel" role="tabpanel" id="panel-orders" aria-labelledby="tab-orders" data-panel="orders" hidden>
+        <h2 class="h2">Order history</h2>
+
+        {%- paginate customer.orders by section.settings.orders_per_page -%}
+          {%- if customer.orders.size > 0 -%}
+            <div class="acct__table-wrap">
+              <table class="acct__table">
+                <thead>
+                  <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col">Fulfillment</th>
+                    <th scope="col">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {%- for order in customer.orders -%}
+                    <tr>
+                      <td data-label="Order"><a href="{{ order.customer_url }}" aria-label="View order {{ order.name }}">{{ order.name }}</a></td>
+                      <td data-label="Date">{{ order.created_at | time_tag: format: 'date' }}</td>
+                      <td data-label="Payment"><span class="acct__badge acct__badge--{{ order.financial_status }}">{{ order.financial_status_label }}</span></td>
+                      <td data-label="Fulfillment"><span class="acct__badge acct__badge--{{ order.fulfillment_status | default: 'unfulfilled' }}">{{ order.fulfillment_status_label }}</span></td>
+                      <td data-label="Total">{{ order.total_net_amount | money_with_currency }}</td>
+                    </tr>
+                  {%- endfor -%}
+                </tbody>
+              </table>
+            </div>
+
+            {%- if paginate.pages > 1 -%}
+              <nav class="acct__pagination" aria-label="Order pages">
+                {%- if paginate.previous -%}
+                  <a href="{{ paginate.previous.url }}#orders" class="button button--secondary">Previous</a>
+                {%- endif -%}
+                <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+                {%- if paginate.next -%}
+                  <a href="{{ paginate.next.url }}#orders" class="button button--secondary">Next</a>
+                {%- endif -%}
+              </nav>
+            {%- endif -%}
+          {%- else -%}
+            <div class="acct__empty">
+              <p>You haven't placed any orders yet.</p>
+              <a href="{{ routes.all_products_collection_url }}" class="button">Start shopping</a>
+            </div>
+          {%- endif -%}
+        {%- endpaginate -%}
+      </section>
+
+      {%- comment -%} ===== Addresses ===== {%- endcomment -%}
+      <section class="acct__panel" role="tabpanel" id="panel-addresses" aria-labelledby="tab-addresses" data-panel="addresses" hidden>
+        <div class="acct__card-row" style="margin-bottom:2rem;">
+          <h2 class="h2" style="margin:0;">Addresses</h2>
+          <a href="{{ routes.account_addresses_url }}" class="button">Add or edit addresses</a>
+        </div>
+
+        {%- if customer.addresses_count > 0 -%}
+          <div class="acct__addresses">
+            {%- for address in customer.addresses -%}
+              <div class="acct__address">
+                {%- if address == customer.default_address -%}
+                  <span class="acct__badge acct__badge--paid">Default</span>
+                {%- endif -%}
+                {{ address | format_address }}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- else -%}
+          <div class="acct__empty">
+            <p>No addresses saved yet.</p>
+            <a href="{{ routes.account_addresses_url }}" class="button">Add an address</a>
+          </div>
+        {%- endif -%}
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.querySelector('[data-account-tabs]');
+    if (!root) return;
+    var tabs = root.querySelectorAll('[data-tab]');
+    var panels = root.querySelectorAll('[data-panel]');
+
+    function show(name, updateHash) {
+      var found = false;
+      tabs.forEach(function (t) { if (t.dataset.tab === name) found = true; });
+      if (!found) name = 'dashboard';
+      tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.tab === name ? 'true' : 'false'); });
+      panels.forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+      if (updateHash) history.replaceState(null, '', '#' + name);
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { show(t.dataset.tab, true); });
+    });
+    root.querySelectorAll('[data-goto]').forEach(function (b) {
+      b.addEventListener('click', function () { show(b.dataset.goto, true); window.scrollTo({ top: root.offsetTop - 100, behavior: 'smooth' }); });
+    });
+
+    // Arrow-key navigation between tabs
+    root.querySelector('[role="tablist"]').addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var list = Array.prototype.slice.call(tabs);
+      var i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      var next = (e.key === 'ArrowDown' || e.key === 'ArrowRight') ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+      list[next].focus();
+      show(list[next].dataset.tab, true);
+    });
+
+    show(location.hash.replace('#', '') || 'dashboard', false);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Account dashboard",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Page heading (for screen readers)",
+      "default": "My account"
+    },
+    {
+      "type": "text",
+      "id": "welcome_text",
+      "label": "Welcome text",
+      "default": "Here's a quick look at your orders and account details."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stats",
+      "label": "Show stats cards",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "orders_per_page",
+      "min": 5,
+      "max": 50,
+      "step": 5,
+      "label": "Orders per page",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}
