@@ -17,6 +17,10 @@
   --grid-gutter-y: 0px;
 
   --spacing: 4px;
+  --spacing-1: calc(var(--spacing) * 1);
+  --spacing-2: calc(var(--spacing) * 2);
+  --spacing-3: calc(var(--spacing) * 3);
+  --spacing-4: calc(var(--spacing) * 4);
 
   --font-heading: "Jost", sans-serif;
   --font-base: "Poppins", sans-serif;
@@ -223,56 +227,7 @@ h1, .h2, .h3, .h4, .h5, .h6{
 
 /* SPACING UTILITIES */
 
-/* 2. Margin Utilities */
-.m-xs { margin: var(--space-xs); }
-.m-sm { margin: var(--space-sm); }
-.m-md { margin: var(--space-md); }
-.m-lg { margin: var(--space-lg); }
-.m-xl { margin: var(--space-xl); }
 
-/* Horizontal (Left & Right) */
-.mx-xs { margin-inline: var(--space-xs); }
-.mx-sm { margin-inline: var(--space-sm); }
-.mx-md { margin-inline: var(--space-md); }
-.mx-lg { margin-inline: var(--space-lg); }
-.mx-xl { margin-inline: var(--space-xl); }
-
-/* Vertical (Top & Bottom) */
-.my-xs { margin-block: var(--space-xs); }
-.my-sm { margin-block: var(--space-sm); }
-.my-md { margin-block: var(--space-md); }
-.my-lg { margin-block: var(--space-lg); }
-.my-xl { margin-block: var(--space-xl); }
-
-/* Directional (Top / Bottom examples) */
-.mt-sm { margin-top: var(--space-sm); }
-.mt-md { margin-top: var(--space-md); }
-.mt-lg { margin-top: var(--space-lg); }
-
-.mb-sm { margin-bottom: var(--space-sm); }
-.mb-md { margin-bottom: var(--space-md); }
-.mb-lg { margin-bottom: var(--space-lg); }
-
-/* 3. Padding Utilities */
-.p-xs { padding: var(--space-xs); }
-.p-sm { padding: var(--space-sm); }
-.p-md { padding: var(--space-md); }
-.p-lg { padding: var(--space-lg); }
-.p-xl { padding: var(--space-xl); }
-
-/* Horizontal (Left & Right) */
-.px-xs { padding-inline: var(--space-xs); }
-.px-sm { padding-inline: var(--space-sm); }
-.px-md { padding-inline: var(--space-md); }
-.px-lg { padding-inline: var(--space-lg); }
-.px-xl { padding-inline: var(--space-xl); }
-
-/* Vertical (Top & Bottom) */
-.py-xs { padding-block: var(--space-xs); }
-.py-sm { padding-block: var(--space-sm); }
-.py-md { padding-block: var(--space-md); }
-.py-lg { padding-block: var(--space-lg); }
-.py-xl { padding-block: var(--space-xl); }
 
 
 .btn-rounded{
