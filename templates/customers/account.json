@@ -4,9 +4,10 @@
       "type": "main-account",
       "settings": {
         "heading": "My account",
-        "welcome_text": "Here's a quick look at your orders and account details.",
-        "show_stats": true,
+        "proxy_path": "/apps/andamen",
         "orders_per_page": 10,
+        "return_window_days": 15,
+        "remove_after_cart": true,
         "padding_top": 36,
         "padding_bottom": 36
       }
