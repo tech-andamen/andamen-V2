@@ -58,3 +58,16 @@
 .col-80 { flex: 0 0 80%; }
 .col-90 { flex: 0 0 90%; }
 .col-100 { flex: 0 0 100%; }
+
+
+.btn.btn-rounded{
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 50%;
+  color: #fff;
+  background: #0003;
+  cursor: pointer;
+  transition: background .2s ease;
+}
