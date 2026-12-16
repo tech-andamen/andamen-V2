@@ -71,3 +71,7 @@
   cursor: pointer;
   transition: background .2s ease;
 }
+
+.btn.btn-rounded:hover {
+  background: rgba(0,0,0,.5);
+}
