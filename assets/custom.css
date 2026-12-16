@@ -85,6 +85,7 @@
 .rounded-sm{
   width: 32px;
   height: 32px;
+  padding: 8px;
 }
 
 .rounded-sm svg {
