@@ -172,6 +172,36 @@ class ProductGallery extends HTMLElement {
     }
   }
 
+  buildMobileDots() {
+    if (!this.dots || !this.slider) return;
+
+    const fragment = document.createDocumentFragment();
+    const slides = this.slider.querySelectorAll('.pg-mobile-slide');
+
+    slides.forEach((slide, index) => {
+      const dot = document.createElement('button');
+
+      dot.type = 'button';
+      dot.className = 'pg-mobile-dot';
+      dot.dataset.index = index;
+      dot.setAttribute('aria-label', `Go to image ${index + 1}`);
+      dot.setAttribute('aria-current', index === 0 ? 'true' : 'false');
+
+      dot.addEventListener('click', () => {
+        this.slider.scrollTo({
+          left: this.slider.scrollLeft +
+            slide.getBoundingClientRect().left -
+            this.slider.getBoundingClientRect().left,
+          behavior: 'smooth'
+        });
+      });
+
+      fragment.appendChild(dot);
+    });
+
+    this.dots.replaceChildren(fragment);
+  }
+
   openLightbox(index, trigger) {
     if (this.isOpen || !this.sources[index]) return;
 
