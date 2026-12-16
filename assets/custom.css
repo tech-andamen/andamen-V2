@@ -64,10 +64,10 @@
   width: 46px;
   height: 46px;
   padding: 10px;
-  border: 1px solid rgba(255, 255, 255, .3);
+  border: 1px solid rgba(255, 255, 255, .2);
   border-radius: 50%;
-  color: #fff;
-  background: #0003;
+  color: #111;
+  background: rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: background .2s ease;
 }
