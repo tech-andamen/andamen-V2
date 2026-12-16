@@ -548,11 +548,11 @@ body.pg-lock-scroll {
     display: block;
     transform-origin: center top;
     will-change: transform;
-    transform: scale(0.96) translateY(-8px);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .product-gallery product-gallery.is-scrolling {
-    transform: scale(0.3) translateY(-100px);
+    transform: scale(0.96) translateY(-8px);
   }
 }
 
