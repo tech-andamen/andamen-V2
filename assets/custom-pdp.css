@@ -513,7 +513,7 @@ body.pg-lock-scroll {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #c8c8c8;
+  background: #fff;
   cursor: pointer;
   transition: width .25s ease, background .25s ease;
 }
