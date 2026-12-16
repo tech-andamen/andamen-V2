@@ -544,14 +544,14 @@ body.pg-lock-scroll {
 
 
 @media (max-width: 768px) {
-  .product-gallery product-gallery {
+  .product-gallery .product-gallery {
     display: block;
     transform-origin: center top;
     will-change: transform;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .product-gallery product-gallery.is-scrolling {
+  .product-gallery .product-gallery.is-scrolling {
     transform: scale(0.3) translateY(-100px);
   }
 }
