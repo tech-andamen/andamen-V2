@@ -420,10 +420,7 @@ body.pg-lock-scroll {
   .pg-nav {
     top: auto;
     bottom: auto;
-    width: 38px;
-    height: 38px;
     transform: none;
-    background: rgba(0,0,0,.45);
   }
 
   .pg-prev {
