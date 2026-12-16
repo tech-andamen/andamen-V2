@@ -111,6 +111,11 @@
   color: #aaa;
 }
 
+.pg-lightbox[hidden],
+.pg-zoom-controls.is-hidden {
+  display: none !important;
+}
+
 .pg-lightbox {
   position: fixed;
   inset: 0;
