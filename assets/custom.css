@@ -59,6 +59,17 @@
 .col-90 { flex: 0 0 90%; }
 .col-100 { flex: 0 0 100%; }
 
+.col-sm-10 { flex: 0 0 10%; }
+.col-sm-20 { flex: 0 0 20%; }
+.col-sm-30 { flex: 0 0 30%; }
+.col-sm-40 { flex: 0 0 40%; }
+.col-sm-50 { flex: 0 0 50%; }
+.col-sm-60 { flex: 0 0 60%; }
+.col-sm-70 { flex: 0 0 70%; }
+.col-sm-80 { flex: 0 0 80%; }
+.col-sm-90 { flex: 0 0 90%; }
+.col-sm-100 { flex: 0 0 100%; }
+
 
 .btn-rounded{
   width: 46px;
