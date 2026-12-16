@@ -289,7 +289,7 @@ class ProductGallery extends HTMLElement {
     video.preload = 'auto';
 
     this.content.appendChild(video);
-    this.zoomControls?.classList.add('is-hidden');
+    this.zoomControls?.classList.remove('is-hidden');
 
     video.play().catch(() => {});
   }
