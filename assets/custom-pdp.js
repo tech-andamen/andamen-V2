@@ -608,3 +608,22 @@ class ProductGallery extends HTMLElement {
 if (!customElements.get('product-gallery')) {
   customElements.define('product-gallery', ProductGallery);
 }
+
+const gallery = document.querySelector(
+  '.product-gallery product-gallery'
+);
+
+if (gallery) {
+  let ticking = false;
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      window.requestAnimationFrame(() => {
+        gallery.classList.toggle('is-scrolling', window.scrollY > 40);
+        ticking = false;
+      });
+
+      ticking = true;
+    }
+  }, { passive: true });
+}
