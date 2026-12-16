@@ -497,6 +497,10 @@ body.pg-lock-scroll {
   justify-content: center;
   gap: 7px;
   padding: 12px 0;
+  position: absolute;
+  bottom: 10px;
+  left: auto;
+  width: 100%;
 }
 
 .pg-mobile-dot {
