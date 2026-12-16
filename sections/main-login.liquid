@@ -1,0 +1,183 @@
+{{ 'customer-account.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- comment -%} Reset-password form {%- endcomment -%}
+{%- capture recover_html -%}
+  {%- form 'recover_customer_password' -%}
+    {%- assign recover_success = form.posted_successfully? -%}
+    {%- if form.errors -%}
+      {%- assign recover_errors = true -%}
+      <div class="customer-msg customer-msg--error" role="alert">
+        <span class="svg-wrapper">{{ 'icon-error.svg' | inline_asset_content }}</span>
+        <span>{{ form.errors.messages['form'] }}</span>
+      </div>
+    {%- endif -%}
+    <div class="field">
+      <input
+        type="email"
+        value=""
+        name="email"
+        id="RecoverEmail"
+        autocorrect="off"
+        autocapitalize="off"
+        autocomplete="email"
+        placeholder="{{ 'customer.login_page.email' | t }}"
+        required
+      >
+      <label for="RecoverEmail">{{ 'customer.login_page.email' | t }}</label>
+    </div>
+    <button type="submit" class="button">{{ 'customer.login_page.submit' | t }}</button>
+  {%- endform -%}
+{%- endcapture -%}
+
+{%- comment -%} Sign-in form {%- endcomment -%}
+{%- capture login_html -%}
+  {%- form 'customer_login', novalidate: 'novalidate' -%}
+    {%- if form.errors -%}
+      <div class="customer-msg customer-msg--error" role="alert">
+        <span class="svg-wrapper">{{ 'icon-error.svg' | inline_asset_content }}</span>
+        <div>
+          <strong>{{ 'templates.contact.form.error_heading' | t }}</strong>
+          {{ form.errors | default_errors }}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="field">
+      <input
+        type="email"
+        name="customer[email]"
+        id="CustomerEmail"
+        autocomplete="email"
+        autocorrect="off"
+        autocapitalize="off"
+        placeholder="{{ 'customer.login_page.email' | t }}"
+        {% if form.errors contains 'form' %}
+          aria-invalid="true"
+        {% endif %}
+        required
+      >
+      <label for="CustomerEmail">{{ 'customer.login_page.email' | t }}</label>
+    </div>
+
+    {%- if form.password_needed -%}
+      <div class="field">
+        <input
+          type="password"
+          value=""
+          name="customer[password]"
+          id="CustomerPassword"
+          autocomplete="current-password"
+          placeholder="{{ 'customer.login_page.password' | t }}"
+          {% if form.errors contains 'form' %}
+            aria-invalid="true"
+          {% endif %}
+          required
+        >
+        <label for="CustomerPassword">{{ 'customer.login_page.password' | t }}</label>
+      </div>
+      <a href="#recover" class="customer-auth__forgot link underlined-link">
+        {{- 'customer.login_page.forgot_password' | t -}}
+      </a>
+    {%- endif -%}
+
+    <button type="submit" class="button">{{ 'customer.login_page.sign_in' | t }}</button>
+  {%- endform -%}
+{%- endcapture -%}
+
+<div class="page-width section-{{ section.id }}-padding">
+  <div class="customer customer-auth customer-login{% if recover_errors %} is-recover{% endif %}">
+    {%- comment -%} Reset password view (shown via #recover) {%- endcomment -%}
+    <div class="customer-login__recover" id="recover" tabindex="-1">
+      <h1 class="h2">{{ 'customer.recover_password.title' | t }}</h1>
+      <p class="customer-auth__subtext">{{ 'customer.recover_password.subtext' | t }}</p>
+      {{ recover_html }}
+      <div class="customer-auth__links">
+        <a href="#login" class="link underlined-link">{{ 'customer.login_page.cancel' | t }}</a>
+      </div>
+    </div>
+
+    {%- comment -%} Sign-in view {%- endcomment -%}
+    <div class="customer-login__main" id="login" tabindex="-1">
+      <h1 class="h2">{%- if section.settings.heading != blank -%}{{ section.settings.heading | escape }}{%- else -%}{{ 'customer.login_page.title' | t }}{%- endif -%}</h1>
+      {%- if section.settings.subheading != blank -%}
+        <p class="customer-auth__subtext">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if recover_success == true -%}
+        <div class="customer-msg customer-msg--success" role="status">
+          <span class="svg-wrapper">{{ 'icon-success.svg' | inline_asset_content }}</span>
+          <span>{{ 'customer.recover_password.success' | t }}</span>
+        </div>
+      {%- endif -%}
+
+      {{ login_html }}
+
+      <div class="customer-auth__links">
+        <a href="{{ routes.account_register_url }}" class="link underlined-link">
+          {{- 'customer.login_page.create_account' | t -}}
+        </a>
+      </div>
+
+      {%- if shop.checkout.guest_login -%}
+        <div class="customer-auth__divider">{{ 'customer.login_page.alternate_provider_separator' | t }}</div>
+        <h2 class="h4">{{ 'customer.login_page.guest_title' | t }}</h2>
+        {%- form 'guest_login' -%}
+          <button type="submit" class="button button--secondary">{{ 'customer.login_page.guest_continue' | t }}</button>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Customer login",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Welcome back"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Sign in to see your orders and saved addresses."
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 52
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,99 @@
+{{ 'customer-account.css' | asset_url | stylesheet_tag }}
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="page-width section-{{ section.id }}-padding">
+  <div class="customer customer-auth">
+    <h1 class="h2">{{ 'customer.activate_account.title' | t }}</h1>
+    <p class="customer-auth__subtext">{{ 'customer.activate_account.subtext' | t }}</p>
+
+    {%- form 'activate_customer_password' -%}
+      {%- if form.errors -%}
+        <div class="customer-msg customer-msg--error" role="alert">
+          <span class="svg-wrapper">{{ 'icon-error.svg' | inline_asset_content }}</span>
+          <div>
+            <strong>{{ 'templates.contact.form.error_heading' | t }}</strong>
+            {{ form.errors | default_errors }}
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="field">
+        <input
+          type="password"
+          name="customer[password]"
+          id="CustomerPassword"
+          autocomplete="new-password"
+          placeholder="{{ 'customer.activate_account.password' | t }}"
+          {% if form.errors contains 'password' %}
+            aria-invalid="true"
+          {% endif %}
+          required
+        >
+        <label for="CustomerPassword">{{ 'customer.activate_account.password' | t }}</label>
+      </div>
+
+      <div class="field">
+        <input
+          type="password"
+          name="customer[password_confirmation]"
+          id="CustomerPasswordConfirmation"
+          autocomplete="new-password"
+          placeholder="{{ 'customer.activate_account.password_confirm' | t }}"
+          {% if form.errors contains 'password_confirmation' %}
+            aria-invalid="true"
+          {% endif %}
+          required
+        >
+        <label for="CustomerPasswordConfirmation">{{ 'customer.activate_account.password_confirm' | t }}</label>
+      </div>
+
+      <button type="submit" class="button">{{ 'customer.activate_account.submit' | t }}</button>
+
+      <div class="customer-auth__links">
+        <button type="submit" name="decline" class="link underlined-link" style="background:none;border:0;font:inherit;cursor:pointer;">
+          {{- 'customer.activate_account.cancel' | t -}}
+        </button>
+      </div>
+    {%- endform -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Activate account",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 52
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,157 @@
+{{ 'customer-account.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'shopify_common.js' | shopify_asset_url }}" defer="defer"></script>
+<script src="{{ 'customer.js' | asset_url }}" defer="defer"></script>
+
+{%- style -%}
+  .section-{{ section.id }}-padding {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+  @media screen and (min-width: 750px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div class="page-width section-{{ section.id }}-padding">
+  <div class="customer customer-addresses" data-customer-addresses>
+    <a href="{{ routes.account_url }}#addresses" class="customer-page__back">
+      &larr; {{ 'customer.account.return' | t }}
+    </a>
+
+    {%- paginate customer.addresses by 10 -%}
+      {%- comment -%} ===== Add new address ===== {%- endcomment -%}
+      <div class="customer-addresses__new" data-address>
+        <div class="customer-page__head">
+          <h1 class="h2">{{ 'customer.addresses.title' | t }}</h1>
+          <button
+            type="button"
+            class="button"
+            aria-expanded="false"
+            aria-controls="AddAddress"
+          >
+            {{ 'customer.addresses.add_new' | t }}
+          </button>
+        </div>
+
+        <div id="AddAddress" class="customer-addresses__form">
+          <h2 id="AddressNewHeading" class="h4">{{ 'customer.addresses.add_new' | t }}</h2>
+          {%- form 'customer_address', customer.new_address, aria-labelledBy: 'AddressNewHeading' -%}
+            {%- if form.errors -%}
+              <div class="customer-msg customer-msg--error" role="alert">
+                <span class="svg-wrapper">{{ 'icon-error.svg' | inline_asset_content }}</span>
+                <div>{{ form.errors | default_errors }}</div>
+              </div>
+            {%- endif -%}
+            {%- render 'customer-address-fields', form: form, suffix: 'New' -%}
+            <label class="customer-auth__checkbox" for="address_default_address_new" style="margin-top:1.6rem;">
+              {{ form.set_as_default_checkbox }}
+              {{ 'customer.addresses.set_default' | t }}
+            </label>
+            <div class="customer-addresses__form-buttons">
+              <button type="submit" class="button">{{ 'customer.addresses.add' | t }}</button>
+              <button type="reset" class="button button--secondary">{{ 'customer.addresses.cancel' | t }}</button>
+            </div>
+          {%- endform -%}
+        </div>
+      </div>
+
+      {%- comment -%} ===== Saved addresses ===== {%- endcomment -%}
+      {%- if customer.addresses.size > 0 -%}
+        <ul class="customer-addresses__grid" role="list">
+          {%- for address in customer.addresses -%}
+            <li class="customer-addresses__item" data-address>
+              {%- if address == customer.default_address -%}
+                <span class="customer-badge customer-badge--default">{{ 'customer.addresses.default' | t }}</span>
+              {%- endif -%}
+              {{ address | format_address }}
+
+              <div class="customer-addresses__actions">
+                <button
+                  type="button"
+                  id="EditFormButton_{{ address.id }}"
+                  aria-label="{{ 'customer.addresses.edit_address' | t }} {{ forloop.index }}"
+                  aria-controls="EditAddress_{{ address.id }}"
+                  aria-expanded="false"
+                  data-address-id="{{ address.id }}"
+                >
+                  {{ 'customer.addresses.edit' | t }}
+                </button>
+                <button
+                  type="button"
+                  aria-label="{{ 'customer.addresses.delete' | t }} {{ forloop.index }}"
+                  data-target="{{ address.url }}"
+                  data-confirm-message="{{ 'customer.addresses.delete_confirm' | t }}"
+                >
+                  {{ 'customer.addresses.delete' | t }}
+                </button>
+              </div>
+
+              <div id="EditAddress_{{ address.id }}" class="customer-addresses__form">
+                <h2 class="h5">{{ 'customer.addresses.edit_address' | t }}</h2>
+                {%- form 'customer_address', address -%}
+                  {%- if form.errors -%}
+                    <div class="customer-msg customer-msg--error" role="alert">
+                      <span class="svg-wrapper">{{ 'icon-error.svg' | inline_asset_content }}</span>
+                      <div>{{ form.errors | default_errors }}</div>
+                    </div>
+                  {%- endif -%}
+                  {%- assign suffix = '_' | append: form.id -%}
+                  {%- render 'customer-address-fields', form: form, suffix: suffix -%}
+                  <label class="customer-auth__checkbox" for="address_default_address_{{ form.id }}" style="margin-top:1.6rem;">
+                    {{ form.set_as_default_checkbox }}
+                    {{ 'customer.addresses.set_default' | t }}
+                  </label>
+                  <div class="customer-addresses__form-buttons">
+                    <button type="submit" class="button">{{ 'customer.addresses.update' | t }}</button>
+                    <button type="reset" class="button button--secondary">{{ 'customer.addresses.cancel' | t }}</button>
+                  </div>
+                {%- endform -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if paginate.pages > 1 -%}
+        {%- render 'pagination', paginate: paginate -%}
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+<script>
+  window.addEventListener('load', () => {
+    typeof CustomerAddresses !== 'undefined' && new CustomerAddresses();
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Customer addresses",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}
