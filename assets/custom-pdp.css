@@ -10,6 +10,7 @@
     z-index: 1;
     padding: 0;
     background: #fff;
+    overflow: hidden;
   }
 
   .product-details {
