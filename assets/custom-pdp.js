@@ -2,7 +2,6 @@
 class ProductGallery extends HTMLElement {
   constructor() {
     super();
-
     this.currentIndex = 0;
     this.scale = 1;
     this.minScale = 1;
@@ -42,6 +41,7 @@ class ProductGallery extends HTMLElement {
     this.thumbnails = this.querySelector('[data-pg-thumbnails]');
     this.currentCounter = this.querySelector('[data-pg-lightbox-current]');
     this.slider = this.querySelector('[data-pg-slider]');
+    this.dots = this.querySelector('[data-pg-dots]');
     this.zoomControls = this.querySelector('[data-pg-zoom-controls]');
 
     if (!this.lightbox || !this.stage || !this.content) return;
@@ -103,7 +103,6 @@ class ProductGallery extends HTMLElement {
 
     this.thumbnails?.addEventListener('click', event => {
       const thumb = event.target.closest('.pg-thumb');
-
       if (thumb) this.showMedia(Number(thumb.dataset.index));
     });
 
@@ -137,7 +136,6 @@ class ProductGallery extends HTMLElement {
 
     this.stage.addEventListener('wheel', event => {
       if (!this.isOpen || !this.isImage()) return;
-
       event.preventDefault();
       this.zoom(event.deltaY < 0 ? 0.25 : -0.25);
     }, { passive: false });
@@ -152,6 +150,8 @@ class ProductGallery extends HTMLElement {
     this.stage.addEventListener('pointercancel', event => this.onPointerUp(event));
 
     if (this.slider) {
+      this.buildMobileDots();
+
       this.slider.addEventListener('scroll', () => this.updateMobilePagination(), { passive: true });
 
       this.querySelector('[data-pg-mobile-prev]')?.addEventListener('click', event => {
@@ -492,7 +492,6 @@ class ProductGallery extends HTMLElement {
 
   updateNavigation() {
     const hasMultiple = this.sources.length > 1;
-
     const previous = this.querySelector('[data-pg-prev]');
     const next = this.querySelector('[data-pg-next]');
 
