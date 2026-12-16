@@ -10,6 +10,9 @@
   --fs-paragraph: 12px;
 
   --text-color: #111;
+
+  --grid-gutter-x: 24px;
+  --grid-gutter-y: 0px;
 }
 
 @media (max-width: 767px) {
@@ -44,11 +47,6 @@
 }
 
 
-
-:root {
-  --grid-gutter-x: 24px;
-  --grid-gutter-y: 0px;
-}
 
 /* CONTAINER */
 
