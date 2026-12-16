@@ -182,27 +182,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-  border: 1px solid rgba(255,255,255,.35);
-  border-radius: 50%;
-  color: var(--text-color);
-  background: rgba(255,255,255,.08);
-  cursor: pointer;
-  transition: background .2s ease, border-color .2s ease, transform .2s ease;
-}
-
-.pg-lightbox-close svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 1.5;
-}
-
-.pg-lightbox-close:hover {
-  background: rgba(255,255,255,.2);
-  border-color: rgba(255,255,255,.7);
-  transform: rotate(90deg);
 }
 
 .pg-viewer {
@@ -432,11 +411,6 @@ body.pg-lock-scroll {
     background: rgba(0,0,0,.94);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
-  }
-
-  .pg-lightbox-close {
-    width: 44px;
-    height: 44px;
   }
 
   .pg-viewer {
