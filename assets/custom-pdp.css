@@ -551,6 +551,10 @@ body.pg-lock-scroll {
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  .product-gallery.is-scrolling{
+    z-index: -1;
+  }
+
   .product-gallery.is-scrolling product-gallery{
     transform: scale(1.4) translateY(-10px);
   }
