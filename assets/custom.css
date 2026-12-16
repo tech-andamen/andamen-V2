@@ -53,7 +53,7 @@
   }
 }
 
-body{
+body, p, ul li, ol li{
   font-family: var(--font-base);
 }
 
