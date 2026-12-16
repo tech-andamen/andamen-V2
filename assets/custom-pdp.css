@@ -557,7 +557,7 @@ body.pg-lock-scroll {
   }
 
   .product-gallery.is-scrolling product-gallery{
-    transform: scale(1.4) translateY(-10px);
+    transform: scale(1.6) translateY(-10px);
   }
 }
 
