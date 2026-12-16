@@ -24,6 +24,9 @@
   --space-md: calc(var(--space-base) * 2);   /* 12px -> 16px -> 20px */
   --space-lg: calc(var(--space-base) * 3);   /* 18px -> 24px -> 30px */
   --space-xl: calc(var(--space-base) * 4);   /* 24px -> 32px -> 40px */
+
+  --font-heading: "Jost", sans-serif;
+  --font-base: "Poppins", sans-serif;
 }
 
 @media (max-width: 767px) {
