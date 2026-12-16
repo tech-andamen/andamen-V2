@@ -60,7 +60,7 @@
 .col-100 { flex: 0 0 100%; }
 
 
-.btn.btn-rounded{
+.btn-rounded{
   width: 46px;
   height: 46px;
   padding: 10px;
@@ -72,12 +72,22 @@
   transition: background .2s ease;
 }
 
-.btn.btn-rounded:hover {
+.btn-rounded:hover {
   background: rgba(0,0,0,.4);
   color: #fff;
 }
 
-.btn.btn-rounded svg {
+.btn-rounded svg {
   width: 24px;
   height: 24px;
+}
+
+.rounded-sm{
+  width: 32px;
+  height: 32px;
+}
+
+.rounded-sm svg {
+  width: 20px;
+  height: 20px;
 }
