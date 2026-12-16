@@ -543,7 +543,7 @@ body.pg-lock-scroll {
 }
 
 
-@media (max-width: 749px) {
+@media (max-width: 768px) {
   .product-gallery product-gallery {
     display: block;
     transform-origin: center top;
