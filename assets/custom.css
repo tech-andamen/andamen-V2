@@ -40,6 +40,7 @@
 
 body, p, ul li, ol li{
   font-family: var(--font-base);
+  font-size: var(--fs-paragraph);
 }
 
 h1, .h2, .h3, .h4, .h5, .h6{
