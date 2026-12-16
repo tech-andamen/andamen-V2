@@ -55,7 +55,7 @@ h1, .h1{
 }
 
 h2, .h2{
-  font-size: var(--fs-heading);
+  font-size: calc(var(--fs-heading) * 0.8);
 }
 
 .h3{
