@@ -226,275 +226,196 @@
   .offset-lg-6 { margin-left: 50%; }
 }
 
-.m-0 { margin: var(--spacing-0); }
-.m-1 { margin: var(--spacing-1); }
-.m-2 { margin: var(--spacing-2); }
-.m-3 { margin: var(--spacing-3); }
-.m-4 { margin: var(--spacing-4); }
-.m-5 { margin: var(--spacing-5); }
-.m-6 { margin: var(--spacing-6); }
-.m-7 { margin: var(--spacing-7); }
-.m-8 { margin: var(--spacing-8); }
-.m-9 { margin: var(--spacing-9); }
-.m-10 { margin: var(--spacing-10); }
-.m-11 { margin: var(--spacing-11); }
-.m-12 { margin: var(--spacing-12); }
-.m-13 { margin: var(--spacing-13); }
-.m-14 { margin: var(--spacing-14); }
-.m-15 { margin: var(--spacing-15); }
-.m-16 { margin: var(--spacing-16); }
+/* SPACING UTILITIES */
 
-/* MARGIN TOP */
+:where([class*="m-"], [class*="p-"]) {
+  --space: 0;
+}
 
-.mt-0 { margin-top: var(--spacing-0); }
-.mt-1 { margin-top: var(--spacing-1); }
-.mt-2 { margin-top: var(--spacing-2); }
-.mt-3 { margin-top: var(--spacing-3); }
-.mt-4 { margin-top: var(--spacing-4); }
-.mt-5 { margin-top: var(--spacing-5); }
-.mt-6 { margin-top: var(--spacing-6); }
-.mt-7 { margin-top: var(--spacing-7); }
-.mt-8 { margin-top: var(--spacing-8); }
-.mt-9 { margin-top: var(--spacing-9); }
-.mt-10 { margin-top: var(--spacing-10); }
-.mt-11 { margin-top: var(--spacing-11); }
-.mt-12 { margin-top: var(--spacing-12); }
-.mt-13 { margin-top: var(--spacing-13); }
-.mt-14 { margin-top: var(--spacing-14); }
-.mt-15 { margin-top: var(--spacing-15); }
-.mt-16 { margin-top: var(--spacing-16); }
+:where(.m-0, .p-0) { --space: var(--spacing-0); }
+:where(.m-1, .p-1) { --space: var(--spacing-1); }
+:where(.m-2, .p-2) { --space: var(--spacing-2); }
+:where(.m-3, .p-3) { --space: var(--spacing-3); }
+:where(.m-4, .p-4) { --space: var(--spacing-4); }
+:where(.m-5, .p-5) { --space: var(--spacing-5); }
+:where(.m-6, .p-6) { --space: var(--spacing-6); }
+:where(.m-7, .p-7) { --space: var(--spacing-7); }
+:where(.m-8, .p-8) { --space: var(--spacing-8); }
+:where(.m-9, .p-9) { --space: var(--spacing-9); }
+:where(.m-10, .p-10) { --space: var(--spacing-10); }
+:where(.m-11, .p-11) { --space: var(--spacing-11); }
+:where(.m-12, .p-12) { --space: var(--spacing-12); }
+:where(.m-13, .p-13) { --space: var(--spacing-13); }
+:where(.m-14, .p-14) { --space: var(--spacing-14); }
+:where(.m-15, .p-15) { --space: var(--spacing-15); }
+:where(.m-16, .p-16) { --space: var(--spacing-16); }
 
-/* MARGIN BOTTOM */
+/* ALL SIDES */
 
-.mb-0 { margin-bottom: var(--spacing-0); }
-.mb-1 { margin-bottom: var(--spacing-1); }
-.mb-2 { margin-bottom: var(--spacing-2); }
-.mb-3 { margin-bottom: var(--spacing-3); }
-.mb-4 { margin-bottom: var(--spacing-4); }
-.mb-5 { margin-bottom: var(--spacing-5); }
-.mb-6 { margin-bottom: var(--spacing-6); }
-.mb-7 { margin-bottom: var(--spacing-7); }
-.mb-8 { margin-bottom: var(--spacing-8); }
-.mb-9 { margin-bottom: var(--spacing-9); }
-.mb-10 { margin-bottom: var(--spacing-10); }
-.mb-11 { margin-bottom: var(--spacing-11); }
-.mb-12 { margin-bottom: var(--spacing-12); }
-.mb-13 { margin-bottom: var(--spacing-13); }
-.mb-14 { margin-bottom: var(--spacing-14); }
-.mb-15 { margin-bottom: var(--spacing-15); }
-.mb-16 { margin-bottom: var(--spacing-16); }
+:where([class~="m-0"], [class~="m-1"], [class~="m-2"], [class~="m-3"], [class~="m-4"], [class~="m-5"], [class~="m-6"], [class~="m-7"], [class~="m-8"], [class~="m-9"], [class~="m-10"], [class~="m-11"], [class~="m-12"], [class~="m-13"], [class~="m-14"], [class~="m-15"], [class~="m-16"]) {
+  margin: var(--space);
+}
 
-/* MARGIN LEFT / RIGHT */
+:where([class~="p-0"], [class~="p-1"], [class~="p-2"], [class~="p-3"], [class~="p-4"], [class~="p-5"], [class~="p-6"], [class~="p-7"], [class~="p-8"], [class~="p-9"], [class~="p-10"], [class~="p-11"], [class~="p-12"], [class~="p-13"], [class~="p-14"], [class~="p-15"], [class~="p-16"]) {
+  padding: var(--space);
+}
 
-.ms-0 { margin-left: var(--spacing-0); }
-.ms-1 { margin-left: var(--spacing-1); }
-.ms-2 { margin-left: var(--spacing-2); }
-.ms-3 { margin-left: var(--spacing-3); }
-.ms-4 { margin-left: var(--spacing-4); }
-.ms-5 { margin-left: var(--spacing-5); }
-.ms-6 { margin-left: var(--spacing-6); }
-.ms-7 { margin-left: var(--spacing-7); }
-.ms-8 { margin-left: var(--spacing-8); }
-.ms-9 { margin-left: var(--spacing-9); }
-.ms-10 { margin-left: var(--spacing-10); }
-.ms-11 { margin-left: var(--spacing-11); }
-.ms-12 { margin-left: var(--spacing-12); }
-.ms-13 { margin-left: var(--spacing-13); }
-.ms-14 { margin-left: var(--spacing-14); }
-.ms-15 { margin-left: var(--spacing-15); }
-.ms-16 { margin-left: var(--spacing-16); }
+/* DIRECTIONAL UTILITIES */
 
-.me-0 { margin-right: var(--spacing-0); }
-.me-1 { margin-right: var(--spacing-1); }
-.me-2 { margin-right: var(--spacing-2); }
-.me-3 { margin-right: var(--spacing-3); }
-.me-4 { margin-right: var(--spacing-4); }
-.me-5 { margin-right: var(--spacing-5); }
-.me-6 { margin-right: var(--spacing-6); }
-.me-7 { margin-right: var(--spacing-7); }
-.me-8 { margin-right: var(--spacing-8); }
-.me-9 { margin-right: var(--spacing-9); }
-.me-10 { margin-right: var(--spacing-10); }
-.me-11 { margin-right: var(--spacing-11); }
-.me-12 { margin-right: var(--spacing-12); }
-.me-13 { margin-right: var(--spacing-13); }
-.me-14 { margin-right: var(--spacing-14); }
-.me-15 { margin-right: var(--spacing-15); }
-.me-16 { margin-right: var(--spacing-16); }
+:where(.mt-0, .mt-1, .mt-2, .mt-3, .mt-4, .mt-5, .mt-6, .mt-7, .mt-8, .mt-9, .mt-10, .mt-11, .mt-12, .mt-13, .mt-14, .mt-15, .mt-16) {
+  margin-top: var(--space);
+}
 
-/* MARGIN HORIZONTAL / VERTICAL */
+:where(.mb-0, .mb-1, .mb-2, .mb-3, .mb-4, .mb-5, .mb-6, .mb-7, .mb-8, .mb-9, .mb-10, .mb-11, .mb-12, .mb-13, .mb-14, .mb-15, .mb-16) {
+  margin-bottom: var(--space);
+}
 
-.mx-0 { margin-inline: var(--spacing-0); }
-.mx-1 { margin-inline: var(--spacing-1); }
-.mx-2 { margin-inline: var(--spacing-2); }
-.mx-3 { margin-inline: var(--spacing-3); }
-.mx-4 { margin-inline: var(--spacing-4); }
-.mx-5 { margin-inline: var(--spacing-5); }
-.mx-6 { margin-inline: var(--spacing-6); }
-.mx-7 { margin-inline: var(--spacing-7); }
-.mx-8 { margin-inline: var(--spacing-8); }
-.mx-9 { margin-inline: var(--spacing-9); }
-.mx-10 { margin-inline: var(--spacing-10); }
-.mx-11 { margin-inline: var(--spacing-11); }
-.mx-12 { margin-inline: var(--spacing-12); }
-.mx-13 { margin-inline: var(--spacing-13); }
-.mx-14 { margin-inline: var(--spacing-14); }
-.mx-15 { margin-inline: var(--spacing-15); }
-.mx-16 { margin-inline: var(--spacing-16); }
+:where(.ms-0, .ms-1, .ms-2, .ms-3, .ms-4, .ms-5, .ms-6, .ms-7, .ms-8, .ms-9, .ms-10, .ms-11, .ms-12, .ms-13, .ms-14, .ms-15, .ms-16) {
+  margin-inline-start: var(--space);
+}
 
-.my-0 { margin-block: var(--spacing-0); }
-.my-1 { margin-block: var(--spacing-1); }
-.my-2 { margin-block: var(--spacing-2); }
-.my-3 { margin-block: var(--spacing-3); }
-.my-4 { margin-block: var(--spacing-4); }
-.my-5 { margin-block: var(--spacing-5); }
-.my-6 { margin-block: var(--spacing-6); }
-.my-7 { margin-block: var(--spacing-7); }
-.my-8 { margin-block: var(--spacing-8); }
-.my-9 { margin-block: var(--spacing-9); }
-.my-10 { margin-block: var(--spacing-10); }
-.my-11 { margin-block: var(--spacing-11); }
-.my-12 { margin-block: var(--spacing-12); }
-.my-13 { margin-block: var(--spacing-13); }
-.my-14 { margin-block: var(--spacing-14); }
-.my-15 { margin-block: var(--spacing-15); }
-.my-16 { margin-block: var(--spacing-16); }
+:where(.me-0, .me-1, .me-2, .me-3, .me-4, .me-5, .me-6, .me-7, .me-8, .me-9, .me-10, .me-11, .me-12, .me-13, .me-14, .me-15, .me-16) {
+  margin-inline-end: var(--space);
+}
 
-/* PADDING */
+:where(.mx-0, .mx-1, .mx-2, .mx-3, .mx-4, .mx-5, .mx-6, .mx-7, .mx-8, .mx-9, .mx-10, .mx-11, .mx-12, .mx-13, .mx-14, .mx-15, .mx-16) {
+  margin-inline: var(--space);
+}
 
-.p-0 { padding: var(--spacing-0); }
-.p-1 { padding: var(--spacing-1); }
-.p-2 { padding: var(--spacing-2); }
-.p-3 { padding: var(--spacing-3); }
-.p-4 { padding: var(--spacing-4); }
-.p-5 { padding: var(--spacing-5); }
-.p-6 { padding: var(--spacing-6); }
-.p-7 { padding: var(--spacing-7); }
-.p-8 { padding: var(--spacing-8); }
-.p-9 { padding: var(--spacing-9); }
-.p-10 { padding: var(--spacing-10); }
-.p-11 { padding: var(--spacing-11); }
-.p-12 { padding: var(--spacing-12); }
-.p-13 { padding: var(--spacing-13); }
-.p-14 { padding: var(--spacing-14); }
-.p-15 { padding: var(--spacing-15); }
-.p-16 { padding: var(--spacing-16); }
+:where(.my-0, .my-1, .my-2, .my-3, .my-4, .my-5, .my-6, .my-7, .my-8, .my-9, .my-10, .my-11, .my-12, .my-13, .my-14, .my-15, .my-16) {
+  margin-block: var(--space);
+}
 
-/* PADDING TOP / BOTTOM */
+:where(.pt-0, .pt-1, .pt-2, .pt-3, .pt-4, .pt-5, .pt-6, .pt-7, .pt-8, .pt-9, .pt-10, .pt-11, .pt-12, .pt-13, .pt-14, .pt-15, .pt-16) {
+  padding-top: var(--space);
+}
 
-.pt-0 { padding-top: var(--spacing-0); }
-.pt-1 { padding-top: var(--spacing-1); }
-.pt-2 { padding-top: var(--spacing-2); }
-.pt-3 { padding-top: var(--spacing-3); }
-.pt-4 { padding-top: var(--spacing-4); }
-.pt-5 { padding-top: var(--spacing-5); }
-.pt-6 { padding-top: var(--spacing-6); }
-.pt-7 { padding-top: var(--spacing-7); }
-.pt-8 { padding-top: var(--spacing-8); }
-.pt-9 { padding-top: var(--spacing-9); }
-.pt-10 { padding-top: var(--spacing-10); }
-.pt-11 { padding-top: var(--spacing-11); }
-.pt-12 { padding-top: var(--spacing-12); }
-.pt-13 { padding-top: var(--spacing-13); }
-.pt-14 { padding-top: var(--spacing-14); }
-.pt-15 { padding-top: var(--spacing-15); }
-.pt-16 { padding-top: var(--spacing-16); }
+:where(.pb-0, .pb-1, .pb-2, .pb-3, .pb-4, .pb-5, .pb-6, .pb-7, .pb-8, .pb-9, .pb-10, .pb-11, .pb-12, .pb-13, .pb-14, .pb-15, .pb-16) {
+  padding-bottom: var(--space);
+}
 
-.pb-0 { padding-bottom: var(--spacing-0); }
-.pb-1 { padding-bottom: var(--spacing-1); }
-.pb-2 { padding-bottom: var(--spacing-2); }
-.pb-3 { padding-bottom: var(--spacing-3); }
-.pb-4 { padding-bottom: var(--spacing-4); }
-.pb-5 { padding-bottom: var(--spacing-5); }
-.pb-6 { padding-bottom: var(--spacing-6); }
-.pb-7 { padding-bottom: var(--spacing-7); }
-.pb-8 { padding-bottom: var(--spacing-8); }
-.pb-9 { padding-bottom: var(--spacing-9); }
-.pb-10 { padding-bottom: var(--spacing-10); }
-.pb-11 { padding-bottom: var(--spacing-11); }
-.pb-12 { padding-bottom: var(--spacing-12); }
-.pb-13 { padding-bottom: var(--spacing-13); }
-.pb-14 { padding-bottom: var(--spacing-14); }
-.pb-15 { padding-bottom: var(--spacing-15); }
-.pb-16 { padding-bottom: var(--spacing-16); }
+:where(.ps-0, .ps-1, .ps-2, .ps-3, .ps-4, .ps-5, .ps-6, .ps-7, .ps-8, .ps-9, .ps-10, .ps-11, .ps-12, .ps-13, .ps-14, .ps-15, .ps-16) {
+  padding-inline-start: var(--space);
+}
 
-/* PADDING LEFT / RIGHT */
+:where(.pe-0, .pe-1, .pe-2, .pe-3, .pe-4, .pe-5, .pe-6, .pe-7, .pe-8, .pe-9, .pe-10, .pe-11, .pe-12, .pe-13, .pe-14, .pe-15, .pe-16) {
+  padding-inline-end: var(--space);
+}
 
-.ps-0 { padding-left: var(--spacing-0); }
-.ps-1 { padding-left: var(--spacing-1); }
-.ps-2 { padding-left: var(--spacing-2); }
-.ps-3 { padding-left: var(--spacing-3); }
-.ps-4 { padding-left: var(--spacing-4); }
-.ps-5 { padding-left: var(--spacing-5); }
-.ps-6 { padding-left: var(--spacing-6); }
-.ps-7 { padding-left: var(--spacing-7); }
-.ps-8 { padding-left: var(--spacing-8); }
-.ps-9 { padding-left: var(--spacing-9); }
-.ps-10 { padding-left: var(--spacing-10); }
-.ps-11 { padding-left: var(--spacing-11); }
-.ps-12 { padding-left: var(--spacing-12); }
-.ps-13 { padding-left: var(--spacing-13); }
-.ps-14 { padding-left: var(--spacing-14); }
-.ps-15 { padding-left: var(--spacing-15); }
-.ps-16 { padding-left: var(--spacing-16); }
+:where(.px-0, .px-1, .px-2, .px-3, .px-4, .px-5, .px-6, .px-7, .px-8, .px-9, .px-10, .px-11, .px-12, .px-13, .px-14, .px-15, .px-16) {
+  padding-inline: var(--space);
+}
 
-.pe-0 { padding-right: var(--spacing-0); }
-.pe-1 { padding-right: var(--spacing-1); }
-.pe-2 { padding-right: var(--spacing-2); }
-.pe-3 { padding-right: var(--spacing-3); }
-.pe-4 { padding-right: var(--spacing-4); }
-.pe-5 { padding-right: var(--spacing-5); }
-.pe-6 { padding-right: var(--spacing-6); }
-.pe-7 { padding-right: var(--spacing-7); }
-.pe-8 { padding-right: var(--spacing-8); }
-.pe-9 { padding-right: var(--spacing-9); }
-.pe-10 { padding-right: var(--spacing-10); }
-.pe-11 { padding-right: var(--spacing-11); }
-.pe-12 { padding-right: var(--spacing-12); }
-.pe-13 { padding-right: var(--spacing-13); }
-.pe-14 { padding-right: var(--spacing-14); }
-.pe-15 { padding-right: var(--spacing-15); }
-.pe-16 { padding-right: var(--spacing-16); }
+:where(.py-0, .py-1, .py-2, .py-3, .py-4, .py-5, .py-6, .py-7, .py-8, .py-9, .py-10, .py-11, .py-12, .py-13, .py-14, .py-15, .py-16) {
+  padding-block: var(--space);
+}
 
-/* PADDING HORIZONTAL / VERTICAL */
+/* TABLET */
 
-.px-0 { padding-inline: var(--spacing-0); }
-.px-1 { padding-inline: var(--spacing-1); }
-.px-2 { padding-inline: var(--spacing-2); }
-.px-3 { padding-inline: var(--spacing-3); }
-.px-4 { padding-inline: var(--spacing-4); }
-.px-5 { padding-inline: var(--spacing-5); }
-.px-6 { padding-inline: var(--spacing-6); }
-.px-7 { padding-inline: var(--spacing-7); }
-.px-8 { padding-inline: var(--spacing-8); }
-.px-9 { padding-inline: var(--spacing-9); }
-.px-10 { padding-inline: var(--spacing-10); }
-.px-11 { padding-inline: var(--spacing-11); }
-.px-12 { padding-inline: var(--spacing-12); }
-.px-13 { padding-inline: var(--spacing-13); }
-.px-14 { padding-inline: var(--spacing-14); }
-.px-15 { padding-inline: var(--spacing-15); }
-.px-16 { padding-inline: var(--spacing-16); }
+@media (min-width: 768px) and (max-width: 1023px) {
+  :where([class*="-md-"]) {
+    --space: 0;
+  }
 
-.py-0 { padding-block: var(--spacing-0); }
-.py-1 { padding-block: var(--spacing-1); }
-.py-2 { padding-block: var(--spacing-2); }
-.py-3 { padding-block: var(--spacing-3); }
-.py-4 { padding-block: var(--spacing-4); }
-.py-5 { padding-block: var(--spacing-5); }
-.py-6 { padding-block: var(--spacing-6); }
-.py-7 { padding-block: var(--spacing-7); }
-.py-8 { padding-block: var(--spacing-8); }
-.py-9 { padding-block: var(--spacing-9); }
-.py-10 { padding-block: var(--spacing-10); }
-.py-11 { padding-block: var(--spacing-11); }
-.py-12 { padding-block: var(--spacing-12); }
-.py-13 { padding-block: var(--spacing-13); }
-.py-14 { padding-block: var(--spacing-14); }
-.py-15 { padding-block: var(--spacing-15); }
-.py-16 { padding-block: var(--spacing-16); }
+  :where([class~="m-md-0"], [class~="m-md-1"], [class~="m-md-2"], [class~="m-md-3"], [class~="m-md-4"], [class~="m-md-5"], [class~="m-md-6"], [class~="m-md-7"], [class~="m-md-8"], [class~="m-md-9"], [class~="m-md-10"], [class~="m-md-11"], [class~="m-md-12"], [class~="m-md-13"], [class~="m-md-14"], [class~="m-md-15"], [class~="m-md-16"]) {
+    margin: var(--space);
+  }
 
+  :where([class~="p-md-0"], [class~="p-md-1"], [class~="p-md-2"], [class~="p-md-3"], [class~="p-md-4"], [class~="p-md-5"], [class~="p-md-6"], [class~="p-md-7"], [class~="p-md-8"], [class~="p-md-9"], [class~="p-md-10"], [class~="p-md-11"], [class~="p-md-12"], [class~="p-md-13"], [class~="p-md-14"], [class~="p-md-15"], [class~="p-md-16"]) {
+    padding: var(--space);
+  }
 
+  :where([class*="-md-"]) {
+    --space: var(--spacing-0);
+  }
+
+  /* Generate directional responsive values using the spacing variable */
+  :where([class~="mt-md-0"]) { margin-top: var(--spacing-0); }
+  :where([class~="mt-md-1"]) { margin-top: var(--spacing-1); }
+  :where([class~="mt-md-2"]) { margin-top: var(--spacing-2); }
+  :where([class~="mt-md-3"]) { margin-top: var(--spacing-3); }
+  :where([class~="mt-md-4"]) { margin-top: var(--spacing-4); }
+  :where([class~="mt-md-6"]) { margin-top: var(--spacing-6); }
+  :where([class~="mt-md-8"]) { margin-top: var(--spacing-8); }
+
+  :where([class~="mb-md-0"]) { margin-bottom: var(--spacing-0); }
+  :where([class~="mb-md-1"]) { margin-bottom: var(--spacing-1); }
+  :where([class~="mb-md-2"]) { margin-bottom: var(--spacing-2); }
+  :where([class~="mb-md-3"]) { margin-bottom: var(--spacing-3); }
+  :where([class~="mb-md-4"]) { margin-bottom: var(--spacing-4); }
+  :where([class~="mb-md-6"]) { margin-bottom: var(--spacing-6); }
+  :where([class~="mb-md-8"]) { margin-bottom: var(--spacing-8); }
+
+  :where([class~="pt-md-0"]) { padding-top: var(--spacing-0); }
+  :where([class~="pt-md-1"]) { padding-top: var(--spacing-1); }
+  :where([class~="pt-md-2"]) { padding-top: var(--spacing-2); }
+  :where([class~="pt-md-3"]) { padding-top: var(--spacing-3); }
+  :where([class~="pt-md-4"]) { padding-top: var(--spacing-4); }
+  :where([class~="pt-md-6"]) { padding-top: var(--spacing-6); }
+  :where([class~="pt-md-8"]) { padding-top: var(--spacing-8); }
+
+  :where([class~="pb-md-0"]) { padding-bottom: var(--spacing-0); }
+  :where([class~="pb-md-1"]) { padding-bottom: var(--spacing-1); }
+  :where([class~="pb-md-2"]) { padding-bottom: var(--spacing-2); }
+  :where([class~="pb-md-3"]) { padding-bottom: var(--spacing-3); }
+  :where([class~="pb-md-4"]) { padding-bottom: var(--spacing-4); }
+  :where([class~="pb-md-6"]) { padding-bottom: var(--spacing-6); }
+  :where([class~="pb-md-8"]) { padding-bottom: var(--spacing-8); }
+}
+
+/* DESKTOP */
+
+@media (min-width: 1024px) {
+  :where([class~="m-lg-0"]) { margin: var(--spacing-0); }
+  :where([class~="m-lg-1"]) { margin: var(--spacing-1); }
+  :where([class~="m-lg-2"]) { margin: var(--spacing-2); }
+  :where([class~="m-lg-3"]) { margin: var(--spacing-3); }
+  :where([class~="m-lg-4"]) { margin: var(--spacing-4); }
+  :where([class~="m-lg-5"]) { margin: var(--spacing-5); }
+  :where([class~="m-lg-6"]) { margin: var(--spacing-6); }
+  :where([class~="m-lg-8"]) { margin: var(--spacing-8); }
+
+  :where([class~="p-lg-0"]) { padding: var(--spacing-0); }
+  :where([class~="p-lg-1"]) { padding: var(--spacing-1); }
+  :where([class~="p-lg-2"]) { padding: var(--spacing-2); }
+  :where([class~="p-lg-3"]) { padding: var(--spacing-3); }
+  :where([class~="p-lg-4"]) { padding: var(--spacing-4); }
+  :where([class~="p-lg-5"]) { padding: var(--spacing-5); }
+  :where([class~="p-lg-6"]) { padding: var(--spacing-6); }
+  :where([class~="p-lg-8"]) { padding: var(--spacing-8); }
+
+  :where([class~="mt-lg-0"]) { margin-top: var(--spacing-0); }
+  :where([class~="mt-lg-1"]) { margin-top: var(--spacing-1); }
+  :where([class~="mt-lg-2"]) { margin-top: var(--spacing-2); }
+  :where([class~="mt-lg-3"]) { margin-top: var(--spacing-3); }
+  :where([class~="mt-lg-4"]) { margin-top: var(--spacing-4); }
+  :where([class~="mt-lg-6"]) { margin-top: var(--spacing-6); }
+  :where([class~="mt-lg-8"]) { margin-top: var(--spacing-8); }
+
+  :where([class~="mb-lg-0"]) { margin-bottom: var(--spacing-0); }
+  :where([class~="mb-lg-1"]) { margin-bottom: var(--spacing-1); }
+  :where([class~="mb-lg-2"]) { margin-bottom: var(--spacing-2); }
+  :where([class~="mb-lg-3"]) { margin-bottom: var(--spacing-3); }
+  :where([class~="mb-lg-4"]) { margin-bottom: var(--spacing-4); }
+  :where([class~="mb-lg-6"]) { margin-bottom: var(--spacing-6); }
+  :where([class~="mb-lg-8"]) { margin-bottom: var(--spacing-8); }
+
+  :where([class~="pt-lg-0"]) { padding-top: var(--spacing-0); }
+  :where([class~="pt-lg-1"]) { padding-top: var(--spacing-1); }
+  :where([class~="pt-lg-2"]) { padding-top: var(--spacing-2); }
+  :where([class~="pt-lg-3"]) { padding-top: var(--spacing-3); }
+  :where([class~="pt-lg-4"]) { padding-top: var(--spacing-4); }
+  :where([class~="pt-lg-6"]) { padding-top: var(--spacing-6); }
+  :where([class~="pt-lg-8"]) { padding-top: var(--spacing-8); }
+
+  :where([class~="pb-lg-0"]) { padding-bottom: var(--spacing-0); }
+  :where([class~="pb-lg-1"]) { padding-bottom: var(--spacing-1); }
+  :where([class~="pb-lg-2"]) { padding-bottom: var(--spacing-2); }
+  :where([class~="pb-lg-3"]) { padding-bottom: var(--spacing-3); }
+  :where([class~="pb-lg-4"]) { padding-bottom: var(--spacing-4); }
+  :where([class~="pb-lg-6"]) { padding-bottom: var(--spacing-6); }
+  :where([class~="pb-lg-8"]) { padding-bottom: var(--spacing-8); }
+}
 
 
 .btn-rounded{
