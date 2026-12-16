@@ -549,7 +549,7 @@ body.pg-lock-scroll {
     overflow: visible;
   }
 
-  .product-info > .row > .product-gallery.col-12.col-lg-7 {
+  .product-info > .row > .product-gallery {
     position: sticky;
     top: 0;
     z-index: 1;
@@ -563,14 +563,14 @@ body.pg-lock-scroll {
     background: #fff;
   }
 
-  .product-info > .row > .product-gallery.col-12.col-lg-7 > product-gallery {
+  .product-info > .row > .product-gallery > product-gallery {
     display: block;
     transform-origin: center top;
     will-change: transform;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .product-info > .row > .product-gallery.col-12.col-lg-7 > product-gallery.is-scrolling {
+  .product-info > .row > .product-gallery > product-gallery.is-scrolling {
     transform: scale(0.96) translateY(-8px);
   }
 }
