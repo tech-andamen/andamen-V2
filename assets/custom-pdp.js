@@ -610,7 +610,7 @@ if (!customElements.get('product-gallery')) {
 }
 
 const gallery = document.querySelector(
-  '.product-gallery product-gallery'
+  '.product-gallery'
 );
 
 if (gallery) {
