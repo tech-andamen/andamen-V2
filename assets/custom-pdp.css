@@ -489,3 +489,35 @@ body.pg-lock-scroll {
     animation-duration: .01ms !important;
   }
 }
+
+
+.pg-mobile-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 0;
+}
+
+.pg-mobile-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #c8c8c8;
+  cursor: pointer;
+  transition: width .25s ease, background .25s ease;
+}
+
+.pg-mobile-dot.is-active {
+  width: 18px;
+  border-radius: 10px;
+  background: #222;
+}
+
+@media screen and (min-width: 750px) {
+  .pg-mobile-dots {
+    display: none;
+  }
+}
