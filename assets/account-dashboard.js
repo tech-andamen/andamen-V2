@@ -136,7 +136,7 @@
 
   getCredits()
     .then((data) => setText('[data-credit-balance]', fmtMoney(data.balance)))
-    .catch(() => setText('[data-credit-balance]', '—'));
+    .catch(() => {}); // keep the balance Liquid already rendered
   getWishlist()
     .then((data) => setText('[data-wishlist-count]', String(data.items.length)))
     .catch(() => setText('[data-wishlist-count]', '—'));
@@ -167,6 +167,10 @@
 
     const card = root.querySelector('[data-completion-card]');
     if (card) card.hidden = score >= 100;
+    const sideCard = root.querySelector('[data-side-completion]');
+    if (sideCard) sideCard.hidden = score >= 100;
+    const sidePromo = root.querySelector('[data-side-promo]');
+    if (sidePromo) sidePromo.hidden = score < 100;
 
     const list = root.querySelector('[data-completion-prompts]');
     if (!list) return;
@@ -208,7 +212,9 @@
         renderCompletion(data.completion);
         if (data.profile.phone) profileForm.elements.phone.value = data.profile.phone;
         const nameNode = root.querySelector('.acct__name');
-        if (nameNode) nameNode.textContent = `${data.profile.first_name} ${data.profile.last_name}`.trim() || data.profile.email;
+        if (nameNode) nameNode.textContent = `Hi, ${data.profile.first_name || data.profile.email}`;
+        const subNode = root.querySelector('.acct__email');
+        if (subNode) subNode.textContent = data.profile.phone || data.profile.email;
         const smsToggle = root.querySelector('[data-sms-toggle]');
         if (smsToggle) {
           smsToggle.disabled = !data.profile.phone;
@@ -313,7 +319,7 @@
       );
     }
 
-    const help = el('p', { class: 'acct__help', text: 'Apply your credits in the cart before checkout.' });
+    const help = el('p', { class: 'acct__help', text: 'Your credit appears as a payment option at checkout when you’re signed in.' });
     box.replaceChildren(summary, stats, expiring, history, help);
   }
 

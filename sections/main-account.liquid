@@ -25,7 +25,6 @@
 
 {%- liquid
   assign first_initial = customer.first_name | default: customer.email | slice: 0
-  assign last_initial = customer.last_name | slice: 0
   assign display_name = customer.name | default: customer.email
 
   assign mf = customer.metafields.andamen
@@ -85,61 +84,86 @@
   data-proxy="{{ section.settings.proxy_path | default: '/apps/andamen' }}"
   data-currency="{{ cart.currency.iso_code | default: shop.currency }}"
   data-remove-after-cart="{{ section.settings.remove_after_cart }}"
+  style="--acct-accent: {{ section.settings.accent_color }}; --acct-accent-rgb: {{ section.settings.accent_color.red }}, {{ section.settings.accent_color.green }}, {{ section.settings.accent_color.blue }}; --acct-progress-bg: {{ section.settings.progress_bg }};"
 >
   <h1 class="visually-hidden">{{ section.settings.heading | escape }}</h1>
 
   <div class="acct">
     {%- comment -%} ===================== Sidebar ===================== {%- endcomment -%}
-    <aside class="acct__sidebar">
-      <div class="acct__profile">
-        <span class="acct__avatar" aria-hidden="true">{{ first_initial }}{{ last_initial }}</span>
-        <div>
-          <p class="acct__name">{{ display_name | escape }}</p>
-          <p class="acct__email">{{ customer.email | escape }}</p>
+    <aside class="acct__side">
+      <div class="acct__menu">
+        <div class="acct__hello">
+          <span class="acct__avatar" aria-hidden="true">{{ first_initial | upcase }}</span>
+          <div class="acct__hello-text">
+            <p class="acct__name">Hi, {{ customer.first_name | default: display_name | escape }}</p>
+            <p class="acct__email">{{ customer.phone | default: customer.email | escape }}</p>
+          </div>
+          <a href="{{ routes.account_logout_url }}" class="acct__logout">
+            Log out
+            {%- render 'account-icon', name: 'logout' -%}
+          </a>
         </div>
+
+        <ul class="acct__nav" role="tablist" aria-label="Account sections">
+          {%- liquid
+            assign tabs = 'overview:Overview,orders:My orders,credits:Andamen credits,wishlist:Wishlist,profile:My profile,addresses:Addresses,settings:Account settings' | split: ','
+          -%}
+          {%- for tab in tabs -%}
+            {%- assign parts = tab | split: ':' -%}
+            <li role="presentation">
+              <button
+                type="button"
+                class="acct__tab"
+                role="tab"
+                id="tab-{{ parts[0] }}"
+                aria-controls="panel-{{ parts[0] }}"
+                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                {% unless forloop.first %}
+                  tabindex="-1"
+                {% endunless %}
+                data-tab="{{ parts[0] }}"
+              >
+                {%- render 'account-icon', name: parts[0] -%}
+                <span>{{ parts[1] }}</span>
+              </button>
+            </li>
+          {%- endfor -%}
+          {%- if section.settings.support_url != blank -%}
+            <li role="presentation">
+              <a href="{{ section.settings.support_url }}" class="acct__tab">
+                {%- render 'account-icon', name: 'support' -%}
+                <span>{{ section.settings.support_label | default: 'Chat with us' | escape }}</span>
+              </a>
+            </li>
+          {%- endif -%}
+        </ul>
       </div>
 
-      <div class="acct__mini-score">
-        <div class="acct__mini-score-row">
-          <span>Profile complete</span>
+      {%- comment -%} Promo card: profile completion until 100%, then the optional promo from settings {%- endcomment -%}
+      <div class="acct__promo" data-side-completion {% if completion_score == 100 %}hidden{% endif %}>
+        <p class="acct__promo-title">Complete your profile</p>
+        <p class="acct__promo-text">{{ section.settings.completion_text | escape }}</p>
+        <div class="acct__promo-score">
+          <div class="acct__bar" role="presentation">
+            <span class="acct__bar-fill" data-completion-bar style="width: {{ completion_score }}%"></span>
+          </div>
           <strong data-completion-text>{{ completion_score }}%</strong>
         </div>
-        <div class="acct__bar" role="presentation">
-          <span class="acct__bar-fill" data-completion-bar style="width: {{ completion_score }}%"></span>
-        </div>
+        <button type="button" class="acct__promo-btn" data-goto="profile">Complete now {% render 'account-icon', name: 'arrow' %}</button>
       </div>
-
-      <ul class="acct__nav" role="tablist" aria-label="Account sections">
-        {%- liquid
-          assign tabs = 'overview:Overview,profile:My profile,credits:Store credits,orders:Orders,addresses:Addresses,wishlist:Wishlist,settings:Account settings' | split: ','
-        -%}
-        {%- for tab in tabs -%}
-          {%- assign parts = tab | split: ':' -%}
-          <li role="presentation">
-            <button
-              type="button"
-              class="acct__tab"
-              role="tab"
-              id="tab-{{ parts[0] }}"
-              aria-controls="panel-{{ parts[0] }}"
-              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
-              {% unless forloop.first %}
-                tabindex="-1"
-              {% endunless %}
-              data-tab="{{ parts[0] }}"
-            >
-              {%- render 'account-icon', name: parts[0] -%}
-              {{ parts[1] }}
-            </button>
-          </li>
-        {%- endfor -%}
-        <li role="presentation">
-          <a href="{{ routes.account_logout_url }}" class="acct__tab acct__tab--logout">
-            {%- render 'account-icon', name: 'logout' -%}
-            Log out
-          </a>
-        </li>
-      </ul>
+      {%- if section.settings.promo_heading != blank -%}
+        <div class="acct__promo" data-side-promo {% if completion_score < 100 %}hidden{% endif %}>
+          <p class="acct__promo-title">{{ section.settings.promo_heading | escape }}</p>
+          {%- if section.settings.promo_text != blank -%}
+            <p class="acct__promo-text">{{ section.settings.promo_text | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.promo_button_label != blank -%}
+            <a href="{{ section.settings.promo_button_link | default: '#' }}" class="acct__promo-btn">
+              {{- section.settings.promo_button_label | escape }} {% render 'account-icon', name: 'arrow' -%}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
     </aside>
 
     <div class="acct__main">
@@ -155,7 +179,9 @@
           </button>
           <button type="button" class="acct__stat" data-goto="credits">
             <span class="acct__stat-label">Andamen credits</span>
-            <span class="acct__stat-value" data-credit-balance>—</span>
+            <span class="acct__stat-value" data-credit-balance>
+              {%- if customer.store_credit_account -%}{{ customer.store_credit_account.balance | money }}{%- else -%}{{ 0 | money }}{%- endif -%}
+            </span>
           </button>
           <button type="button" class="acct__stat" data-goto="wishlist">
             <span class="acct__stat-label">Wishlist</span>
@@ -205,9 +231,13 @@
                   {{ last.created_at | time_tag: format: 'date' }} · {{ last.total_net_amount | money }}
                 </p>
               </div>
-              <span class="customer-badge customer-badge--{{ last.fulfillment_status | default: 'unfulfilled' }}">
-                {{- last.fulfillment_status_label -}}
-              </span>
+              {%- if last.cancelled -%}
+                <span class="customer-badge customer-badge--cancelled">Cancelled</span>
+              {%- else -%}
+                <span class="customer-badge customer-badge--{{ last.fulfillment_status | default: 'unfulfilled' }}">
+                  {{- last.fulfillment_status_label -}}
+                </span>
+              {%- endif -%}
             </div>
           {%- else -%}
             <p class="acct__m0">You haven't placed any orders yet.</p>
@@ -311,19 +341,19 @@
 
       {%- comment -%} ===================== Orders ===================== {%- endcomment -%}
       <section class="acct__panel" role="tabpanel" id="panel-orders" aria-labelledby="tab-orders" data-panel="orders" hidden>
-        <h2 class="h2">Order history</h2>
+        <h2 class="h2">My orders</h2>
 
         {%- paginate customer.orders by section.settings.orders_per_page -%}
           {%- if customer.orders.size > 0 -%}
-            <ul class="acct__orders" role="list">
+            <div class="acct__olist">
               {%- for order in customer.orders -%}
                 {%- liquid
                   assign tracking_url = ''
-                  assign fulfilled_at = ''
+                  assign shipped_at = ''
                   for line_item in order.line_items
                     if line_item.fulfillment
-                      if fulfilled_at == ''
-                        assign fulfilled_at = line_item.fulfillment.created_at
+                      if shipped_at == ''
+                        assign shipped_at = line_item.fulfillment.created_at
                       endif
                       if tracking_url == '' and line_item.fulfillment.tracking_url != blank
                         assign tracking_url = line_item.fulfillment.tracking_url
@@ -334,14 +364,57 @@
                   assign order_number = order.name | remove: '#'
                   assign email_param = order.email | url_encode
                   assign phone_param = order.phone | default: customer.phone | url_encode
-                  if section.settings.tracking_page_url != blank and order.fulfillment_status != 'unfulfilled'
+                  if section.settings.tracking_page_url != blank and order.fulfillment_status != 'unfulfilled' and order.fulfillment_status != blank
                     assign tracking_url = section.settings.tracking_page_url | replace: '{order_number}', order_number | replace: '{email}', email_param
+                  endif
+
+                  assign payment = order.transactions.first.gateway_display_name | default: order.transactions.first.gateway | default: ''
+                  if payment contains 'Cash on Delivery' or payment contains 'COD' or payment contains 'cash_on_delivery'
+                    assign payment = 'Cash on Delivery'
+                  elsif payment != blank
+                    assign payment = 'Paid online'
+                  endif
+
+                  comment
+                    Status shown on the right + the line under the meta, and the progress steps.
+                    Liquid has no "delivered" signal, so a fulfilled order shows as Shipped with a tracking link.
+                  endcomment
+                  assign status_class = 'progress'
+                  assign step = 1
+                  if order.cancelled
+                    assign status = 'Cancelled'
+                    assign status_class = 'bad'
+                    assign status_line = ''
+                  elsif order.financial_status == 'refunded'
+                    assign status = 'Refunded'
+                    assign status_class = 'bad'
+                    assign status_line = 'Refund processed'
+                    assign step = 3
+                  elsif order.financial_status == 'partially_refunded'
+                    assign status = 'Partly refunded'
+                    assign status_class = 'bad'
+                    assign status_line = 'Part of this order was refunded'
+                    assign step = 3
+                  elsif order.fulfillment_status == 'fulfilled'
+                    assign status = 'Shipped'
+                    assign status_class = 'good'
+                    assign status_line = 'On its way to you'
+                    assign step = 3
+                  elsif order.fulfillment_status == 'partial'
+                    assign status = 'Partly shipped'
+                    assign status_class = 'good'
+                    assign status_line = 'Some items have shipped'
+                    assign step = 2
+                  else
+                    assign status = 'Confirmed'
+                    assign status_line = 'We’re getting your order ready'
+                    assign step = 2
                   endif
 
                   assign can_return = false
                   if section.settings.return_portal_url != blank and order.cancelled == false
                     if order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'partial'
-                      assign start = fulfilled_at | default: order.created_at
+                      assign start = shipped_at | default: order.created_at
                       assign start_seconds = start | date: '%s' | plus: 0
                       assign age = now_seconds | minus: start_seconds
                       if age <= return_window_seconds
@@ -349,66 +422,124 @@
                       endif
                     endif
                   endif
+                  assign first_image = order.line_items.first.image
                 -%}
-                <li class="acct__order">
-                  <div class="acct__order-head">
-                    <div>
-                      <a href="{{ order.customer_url }}" class="acct__order-name">{{ order.name }}</a>
-                      <p class="acct__m0 acct__muted">{{ order.created_at | time_tag: format: 'date' }} · {{ order.item_count }} {{ order.item_count | pluralize: 'item', 'items' }}</p>
-                    </div>
-                    <strong>{{ order.total_net_amount | money }}</strong>
-                  </div>
-
-                  <div class="acct__order-thumbs">
-                    {%- for line_item in order.line_items limit: 4 -%}
-                      {%- if line_item.image -%}
-                        {{ line_item.image | image_url: width: 120 | image_tag: loading: 'lazy', width: 60, height: 60, alt: line_item.title }}
+                <details class="acct__orow"{% if forloop.first and paginate.current_page == 1 %} open{% endif %}>
+                  <summary class="acct__orow-head">
+                    <span class="acct__orow-thumb">
+                      {%- if first_image -%}
+                        {{ first_image | image_url: width: 160 | image_tag: loading: 'lazy', width: 80, height: 80, alt: '' }}
                       {%- endif -%}
-                    {%- endfor -%}
-                    {%- if order.line_items.size > 4 -%}
-                      <span class="acct__more">+{{ order.line_items.size | minus: 4 }}</span>
-                    {%- endif -%}
-                  </div>
+                    </span>
+                    <span class="acct__orow-info">
+                      <span class="acct__orow-name">{{ order.name }}</span>
+                      <span class="acct__orow-meta">
+                        {{- order.created_at | date: '%d %b' }} · {{ order.item_count }} {{ order.item_count | pluralize: 'item', 'items' -}}
+                        {%- if payment != blank %} · {{ payment }}{% endif -%}
+                      </span>
+                      <span class="acct__orow-sub">
+                        {%- if order.cancelled -%}
+                          Cancelled on {{ order.cancelled_at | date: '%d/%m/%Y' }}
+                        {%- elsif status == 'Shipped' and shipped_at != '' -%}
+                          Shipped on {{ shipped_at | date: '%d/%m/%Y' }}
+                        {%- else -%}
+                          {{ status_line }}
+                        {%- endif -%}
+                      </span>
+                    </span>
+                    <span class="acct__orow-right">
+                      <span class="acct__orow-price">{{ order.total_net_amount | money }}</span>
+                      <span class="acct__orow-status acct__orow-status--{{ status_class }}">{{ status }}</span>
+                    </span>
+                    <span class="acct__orow-chevron" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    </span>
+                  </summary>
 
-                  <div class="acct__order-foot">
-                    <div class="customer-order__statuses">
+                  <div class="acct__orow-body">
+                    <div class="acct__progress-wrap">
+                      <p class="acct__progress-title">Delivery progress</p>
                       {%- if order.cancelled -%}
-                        <span class="customer-badge customer-badge--cancelled">Cancelled</span>
+                        <ol class="acct__progress acct__progress--bad acct__progress--2">
+                          <li class="is-done"><span>Order placed</span><small>{{ order.created_at | date: '%d %b' }}</small></li>
+                          <li class="is-done is-end"><span>Cancelled</span><small>{{ order.cancelled_at | date: '%d %b' }}</small></li>
+                        </ol>
+                      {%- elsif status_class == 'bad' -%}
+                        <ol class="acct__progress acct__progress--bad">
+                          <li class="is-done"><span>Order placed</span><small>{{ order.created_at | date: '%d %b' }}</small></li>
+                          <li class="is-done"><span>Shipped</span>{% if shipped_at != '' %}<small>{{ shipped_at | date: '%d %b' }}</small>{% endif %}</li>
+                          <li class="is-done is-end"><span>{{ status }}</span></li>
+                        </ol>
                       {%- else -%}
-                        <span class="customer-badge customer-badge--{{ order.financial_status }}">{{ order.financial_status_label }}</span>
-                        <span class="customer-badge customer-badge--{{ order.fulfillment_status | default: 'unfulfilled' }}">{{ order.fulfillment_status_label }}</span>
+                        <ol class="acct__progress">
+                          <li class="is-done"><span>Order placed</span><small>{{ order.created_at | date: '%d %b' }}</small></li>
+                          <li class="{% if step >= 2 %}is-done{% endif %}"><span>Confirmed</span></li>
+                          <li class="{% if step >= 3 %}is-done{% elsif order.fulfillment_status == 'partial' %}is-half{% endif %}"><span>Shipped</span>{% if shipped_at != '' %}<small>{{ shipped_at | date: '%d %b' }}</small>{% endif %}</li>
+                          <li><span>Delivered</span>{% if step >= 3 and tracking_url != '' %}<small><a href="{{ tracking_url }}" target="_blank" rel="noopener">Track</a></small>{% endif %}</li>
+                        </ol>
                       {%- endif -%}
+
+                      <div class="acct__orow-actions">
+                        <a href="{{ order.customer_url }}" class="acct__chip">Order summary</a>
+                        {%- if tracking_url != '' and order.cancelled == false -%}
+                          <a href="{{ tracking_url }}" class="acct__chip" target="_blank" rel="noopener">Track shipment</a>
+                        {%- endif -%}
+                        {%- if can_return -%}
+                          {%- assign return_url = section.settings.return_portal_url | replace: '{order_number}', order_number | replace: '{email}', email_param | replace: '{phone}', phone_param -%}
+                          <button type="button" class="acct__chip acct__chip--dark" data-return-url="{{ return_url | escape }}" data-order-name="{{ order.name }}">
+                            Return / exchange
+                          </button>
+                        {%- endif -%}
+                      </div>
                     </div>
-                    <div class="acct__order-actions">
-                      <a href="{{ order.customer_url }}" class="button button--secondary acct__btn-sm">Details</a>
-                      {%- if tracking_url != '' -%}
-                        <a href="{{ tracking_url }}" class="button button--secondary acct__btn-sm" target="_blank" rel="noopener">Track</a>
+
+                    <ul class="acct__orow-items" role="list">
+                      {%- for line_item in order.line_items limit: 6 -%}
+                        <li>
+                          {%- if line_item.image -%}
+                            {{ line_item.image | image_url: width: 96 | image_tag: loading: 'lazy', width: 48, height: 48, alt: '' }}
+                          {%- endif -%}
+                          <span>{{ line_item.title | escape }}</span>
+                          <span class="acct__muted">× {{ line_item.quantity }}</span>
+                        </li>
+                      {%- endfor -%}
+                      {%- if order.line_items.size > 6 -%}
+                        <li class="acct__muted">+ {{ order.line_items.size | minus: 6 }} more in the order summary</li>
                       {%- endif -%}
-                      {%- if can_return -%}
-                        {%- liquid
-                          assign return_url = section.settings.return_portal_url | replace: '{order_number}', order_number | replace: '{email}', email_param | replace: '{phone}', phone_param
-                        -%}
-                        <button type="button" class="button acct__btn-sm" data-return-url="{{ return_url | escape }}" data-order-name="{{ order.name }}">
-                          Return / exchange
-                        </button>
-                      {%- endif -%}
-                    </div>
+                    </ul>
                   </div>
-                </li>
+                </details>
               {%- endfor -%}
-            </ul>
+            </div>
 
             {%- if paginate.pages > 1 -%}
-              <nav class="acct__pagination" aria-label="Order pages">
+              <nav class="acct__pager" aria-label="Order pages">
                 {%- if paginate.previous -%}
-                  <a href="{{ paginate.previous.url }}#orders" class="button button--secondary">Previous</a>
+                  <a href="{{ paginate.previous.url }}#orders" class="acct__page acct__page--arrow" aria-label="Previous page">‹</a>
+                {%- else -%}
+                  <span class="acct__page acct__page--arrow is-disabled" aria-hidden="true">‹</span>
                 {%- endif -%}
-                <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+                {%- for part in paginate.parts -%}
+                  {%- if part.is_link -%}
+                    <a href="{{ part.url }}#orders" class="acct__page">{{ part.title }}</a>
+                  {%- elsif part.title == '&hellip;' or part.title == '…' or part.title == '...' -%}
+                    <span class="acct__page-gap" aria-hidden="true">…</span>
+                  {%- else -%}
+                    <span class="acct__page is-current" aria-current="page">{{ part.title }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
                 {%- if paginate.next -%}
-                  <a href="{{ paginate.next.url }}#orders" class="button button--secondary">Next</a>
+                  <a href="{{ paginate.next.url }}#orders" class="acct__page acct__page--arrow" aria-label="Next page">›</a>
+                {%- else -%}
+                  <span class="acct__page acct__page--arrow is-disabled" aria-hidden="true">›</span>
                 {%- endif -%}
               </nav>
             {%- endif -%}
+            {%- liquid
+              assign first_item = paginate.current_offset | plus: 1
+              assign last_item = paginate.current_offset | plus: customer.orders.size
+            -%}
+            <p class="acct__pager-count">Showing {{ first_item }}–{{ last_item }} of {{ paginate.items }}</p>
           {%- else -%}
             <div class="acct__empty">
               <p>You haven't placed any orders yet.</p>
@@ -579,7 +710,7 @@
       "type": "text",
       "id": "credits_text",
       "label": "Store credits intro",
-      "default": "Credits from refunds and rewards. Use them at checkout on your next order."
+      "default": "Credits from refunds and rewards. Sign in and use them at checkout on your next order."
     },
     {
       "type": "header",
@@ -588,11 +719,11 @@
     {
       "type": "range",
       "id": "orders_per_page",
-      "min": 5,
+      "min": 4,
       "max": 20,
-      "step": 5,
+      "step": 1,
       "label": "Orders per page",
-      "default": 10
+      "default": 5
     },
     {
       "type": "text",
@@ -656,12 +787,55 @@
     },
     {
       "type": "header",
-      "content": "Account settings"
+      "content": "Sidebar"
     },
     {
       "type": "url",
       "id": "support_url",
-      "label": "Contact page"
+      "label": "Support / chat link"
+    },
+    {
+      "type": "text",
+      "id": "support_label",
+      "label": "Support link label",
+      "default": "Chat with us"
+    },
+    {
+      "type": "text",
+      "id": "promo_heading",
+      "label": "Promo card heading",
+      "default": "Andamen credits",
+      "info": "Shown under the menu once the customer's profile is 100% complete."
+    },
+    {
+      "type": "text",
+      "id": "promo_text",
+      "label": "Promo card text",
+      "default": "Choose Andamen Credit on returns and get your refund instantly. Spend it on anything in store."
+    },
+    {
+      "type": "text",
+      "id": "promo_button_label",
+      "label": "Promo button label",
+      "default": "Shop new arrivals"
+    },
+    {
+      "type": "url",
+      "id": "promo_button_link",
+      "label": "Promo button link"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent colour",
+      "default": "#B4572E",
+      "info": "Avatar, log out button and highlights."
+    },
+    {
+      "type": "color",
+      "id": "progress_bg",
+      "label": "Delivery progress background",
+      "default": "#EEF3EC"
     },
     {
       "type": "header",
