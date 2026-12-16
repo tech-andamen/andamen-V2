@@ -16,7 +16,7 @@
   --grid-gutter-x: 24px;
   --grid-gutter-y: 0px;
 
-  --spaceing: 4px;
+  --spacing: 4px;
 
   --font-heading: "Jost", sans-serif;
   --font-base: "Poppins", sans-serif;
@@ -31,18 +31,6 @@
     --fs-heading: 14px;
     --fs-subheading: 12px;
     --fs-paragraph: 12px;
-  }
-}
-
-@media (min-width: 768px) {
-  :root {
-    --space-base: 8px; /* Tablet */
-  }
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --space-base: 10px; /* Desktop */
   }
 }
 
