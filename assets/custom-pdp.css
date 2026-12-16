@@ -289,20 +289,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
-  padding: 10px;
-  border: 1px solid rgba(255,255,255,.3);
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(0,0,0,.2);
   transform: translateY(-50%);
-  cursor: pointer;
-  transition: background .2s ease;
-}
-
-.pg-nav:hover {
-  background: rgba(0,0,0,.5);
 }
 
 .pg-nav svg {
