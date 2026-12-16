@@ -16,7 +16,7 @@
   --grid-gutter-x: 24px;
   --grid-gutter-y: 0px;
 
-  --spacing: 4px;
+  --spacing: 6px;
   --spacing-1: calc(var(--spacing) * 1);
   --spacing-2: calc(var(--spacing) * 2);
   --spacing-3: calc(var(--spacing) * 3);
