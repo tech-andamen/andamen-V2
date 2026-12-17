@@ -125,81 +125,98 @@
     </div>
 
     <!-- MOBILE SLIDER -->
-    
-    <div class="pg-mobile" data-pg-mobile>
+    <div class="pg-mobile">
       <div class="pg-mobile-container">
-        <div class="pg-mobile-track" data-pg-slider>
-          {% for media in product.media %}
-            <div
+
+          <div
+          class="pg-mobile-track"
+          data-pg-slider
+          aria-label="Product media"
+          >
+          {%- for media in product.media -%}
+              {%- assign preview = media.preview_image -%}
+
+              <button
+              type="button"
               class="pg-mobile-slide"
               data-pg-open="{{ forloop.index0 }}"
-            >
-              {% case media.media_type %}
-                {% when 'image' %}
-                  {{
-                    media.preview_image
-                    | image_url: width: 1200
-                    | image_tag:
-                      loading: 'lazy',
-                      alt: media.alt,
-                      class: 'pg-mobile-image'
-                  }}
-                {% when 'video' %}
-                  {{
-                    media.preview_image
-                    | image_url: width: 1200
-                    | image_tag:
-                      loading: 'lazy',
-                      alt: media.alt,
-                      class: 'pg-mobile-image'
-                  }}
-                {% when 'external_video' %}
-                  {{
-                    media.preview_image
-                    | image_url: width: 1200
-                    | image_tag:
-                      loading: 'lazy',
-                      alt: media.alt,
-                      class: 'pg-mobile-image'
-                  }}
-              {% endcase %}
-            </div>
-          {% endfor %}
-        </div>
-      </div>
+              aria-label="View product media {{ forloop.index }}"
+              >
+              {%- if media.media_type == 'video' and media.sources.size > 0 -%}
+                  {%- liquid
+                  assign video_source = blank
+                  for source in media.sources
+                      if source.format == 'mp4'
+                      assign video_source = source
+                      break
+                      endif
+                  endfor
+                  -%}
 
-      <div class="pg-mobile-thumbnails" data-pg-mobile-thumbnails>
-        {% for media in product.media %}
+                  {%- if video_source != blank -%}
+                  <video
+                      src="{{ video_source.url }}"
+                      poster="{{ preview | image_url: width: 750 }}"
+                      autoplay
+                      muted
+                      loop
+                      playsinline
+                      preload="metadata"
+                  ></video>
+                  {%- else -%}
+                  <img
+                      src="{{ preview | image_url: width: 750 }}"
+                      alt="{{ preview.alt | default: product.title | escape }}"
+                      loading="lazy"
+                  >
+                  {%- endif -%}
+
+              {%- elsif preview != blank -%}
+                  <img
+                  src="{{ preview | image_url: width: 750 }}"
+                  alt="{{ preview.alt | default: product.title | escape }}"
+                  loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                  >
+              {%- endif -%}
+
+              {%- if media.media_type == 'external_video' -%}
+                  <span class="pg-video-indicator" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M9 5.5L19 12L9 18.5V5.5Z" fill="currentColor"/>
+                  </svg>
+                  </span>
+              {%- endif -%}
+              </button>
+          {%- endfor -%}
+          </div>
+
+          <!-- NAVIGATION INSIDE IMAGE CONTAINER -->
+          <div class="pg-mobile-dots" data-pg-dots aria-label="Gallery pagination"></div>
+
           <button
             type="button"
-            class="pg-mobile-thumbnail"
-            data-pg-mobile-thumb="{{ forloop.index0 }}"
-            aria-label="View image {{ forloop.index }}"
+            class="pg-mobile-nav pg-mobile-prev btn-rounded rounded-sm"
+            data-pg-mobile-prev
+            aria-label="Previous image"
           >
-            {{
-              media.preview_image
-              | image_url: width: 160
-              | image_tag:
-                loading: 'lazy',
-                alt: media.alt
-            }}
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
           </button>
-        {% endfor %}
-      </div>
 
-      <div class="pg-mobile-pagination">
-        <div class="pg-mobile-arrows">
-          <button type="button" data-pg-mobile-prev aria-label="Previous image">
-            {% render 'icon', icon: 'previous' %}
+          <button
+            type="button"
+            class="pg-mobile-nav pg-mobile-next btn-rounded rounded-sm"
+            data-pg-mobile-next
+            aria-label="Next image"
+          >
+            <svg viewBox="0 0 24 24" fill="none">
+                <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
           </button>
-          <button type="button" data-pg-mobile-next aria-label="Next image">
-            {% render 'icon', icon: 'next' %}
-          </button>
-        </div>
-        <div data-pg-dots></div>
+
       </div>
     </div>
-
 
     <!-- LIGHTBOX -->
     <div
