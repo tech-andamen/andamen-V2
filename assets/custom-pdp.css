@@ -3,9 +3,11 @@
   min-width: 0;
 }
 
-.product-details {
-  padding-block: var(--grid-gutter-x);
-  padding-inline: calc(var(--grid-gutter-x) * 2);
+@media screen and (min-width:1024px){
+  .product-details {
+    padding-block: var(--grid-gutter-x);
+    padding-inline: calc(var(--grid-gutter-x) * 2);
+  }
 }
 
 @media screen and (max-width:768px){
