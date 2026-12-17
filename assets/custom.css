@@ -635,6 +635,6 @@ h2, .h2{
   gap: var(--spacing-2);
 }
 
-.product-price{
+.product-price *{
   font-size: var(--fs-subheading);
 }
