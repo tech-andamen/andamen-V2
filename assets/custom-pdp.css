@@ -582,3 +582,9 @@ body.pg-lock-scroll {
   gap: var(--spacing-2);
   line-height: 1;
 }
+
+@media (max-width: 768px) {
+  .feature {
+    flex-direction: row;
+  }
+}
