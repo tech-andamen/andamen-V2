@@ -17,7 +17,7 @@
 <div class="product-features quick-add-hidden flex flex-fill">
 
   <div class="feature-block flex align-center my-2">
-    <div class="feature">
+    <div class="feature flex align-center">
         {% if fabric_icon != blank %}
         <img src="{{ fabric_icon }}" alt="{{ fabric_icon_alt }}" loading="lazy">
         {% else %}
@@ -33,14 +33,14 @@
   </div>
 
   <div class="feature-block flex align-center my-2">
-    <div class="feature">
+    <div class="feature flex align-center">
         <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/blazer.png?v=1797487774" alt="{{ product.metafields.custom.life_occasion }}" loading="lazy">
         {{ product.metafields.custom.life_occasion }}
     </div>
   </div>
 
   <div class="feature-block flex align-center my-2">
-    <div class="feature">
+    <div class="feature flex align-center">
         <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/feathers.png" alt="{{ product.metafields.custom.weight }}" loading="lazy">
         {{ product.metafields.custom.weight }}
     </div>
