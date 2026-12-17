@@ -57,6 +57,7 @@ class ProductGallery extends HTMLElement {
 
     this.buildThumbnails();
     this.buildMagnifier();
+    this.buildCompactGallery();
     this.bindEvents();
   }
 
@@ -197,6 +198,101 @@ class ProductGallery extends HTMLElement {
     this.magnifier.style.opacity = '0';
     this.magnifier.style.visibility = 'hidden';
   }
+
+
+  buildCompactGallery() {
+    this.mobileGallery = this.querySelector('[data-pg-mobile]');
+    this.mobileThumbnails = this.querySelector('[data-pg-mobile-thumbnails]');
+
+    if (!this.mobileGallery || !this.mobileThumbnails) return;
+
+    this.mobileThumbButtons = Array.from(
+      this.mobileThumbnails.querySelectorAll('[data-pg-mobile-thumb]')
+    );
+
+    this.mobileThumbButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.pgMobileThumb);
+
+        this.openLightbox(index, button);
+      });
+    });
+
+    this.mobileGalleryObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          this.setCompactGallery(!entry.isIntersecting);
+        });
+      },
+      {
+        threshold: 0,
+        rootMargin: '-80px 0px 0px 0px'
+      }
+    );
+
+    this.mobileGalleryObserver.observe(this.mobileGallery);
+  }
+
+  setCompactGallery(compact) {
+    if (!this.mobileGallery) return;
+
+    if (window.innerWidth > 749) {
+      this.mobileGallery.classList.remove('is-compact');
+      return;
+    }
+
+    this.mobileGallery.classList.toggle('is-compact', compact);
+
+    if (compact) {
+      this.updateCompactThumbnail(this.currentMobileIndex());
+    }
+  }
+
+  currentMobileIndex() {
+    if (!this.slider) return 0;
+
+    const slides = Array.from(
+      this.slider.querySelectorAll('.pg-mobile-slide')
+    );
+
+    const sliderCenter =
+      this.slider.getBoundingClientRect().left +
+      this.slider.getBoundingClientRect().width / 2;
+
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+
+    slides.forEach((slide, index) => {
+      const rect = slide.getBoundingClientRect();
+      const distance = Math.abs(
+        rect.left + rect.width / 2 - sliderCenter
+      );
+
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    return closestIndex;
+  }
+
+  updateCompactThumbnail(index) {
+    if (!this.mobileThumbButtons) return;
+
+    this.mobileThumbButtons.forEach((button, buttonIndex) => {
+      button.classList.toggle('is-active', buttonIndex === index);
+    });
+
+    const active = this.mobileThumbButtons[index];
+
+    active?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'center'
+    });
+  }
+
 
   buildThumbnails() {
     if (!this.thumbnails) return;
