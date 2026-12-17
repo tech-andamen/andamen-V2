@@ -632,7 +632,7 @@ h2, .h2{
 
 .flex-inline{
   display: flex;
-  gap: var(--spacing-2);
+  gap: var(--spacing-1);
 }
 
 .product-price *{
