@@ -721,6 +721,113 @@ body.pg-lock-scroll {
 }
 
 
+/* Mobile compact thumbnail bar */
+
+.pg-compact-bar {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .pg-compact-bar {
+    position: fixed;
+    z-index: 100;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 88px;
+    padding: 8px 0;
+    background: rgba(255, 255, 255, .97);
+    border-bottom: 1px solid rgba(0, 0, 0, .07);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .06);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, -100%, 0);
+    transition:
+      transform .45s cubic-bezier(.22, 1, .36, 1),
+      opacity .3s ease,
+      visibility .3s ease;
+    will-change: transform, opacity;
+  }
+
+  .pg-compact-bar.is-visible {
+    display: block;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .pg-compact-track {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 0 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pg-compact-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pg-compact-thumb {
+    position: relative;
+    flex: 0 0 54px;
+    width: 54px;
+    height: 68px;
+    padding: 0;
+    border: 1px solid transparent;
+    background: transparent;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: .75;
+    transition:
+      border-color .25s ease,
+      opacity .25s ease,
+      transform .25s ease;
+  }
+
+  .pg-compact-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pg-compact-thumb.is-active {
+    border-color: #222;
+    opacity: 1;
+    transform: scale(1.02);
+  }
+
+  .pg-compact-video {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .65);
+    color: #fff;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-compact-bar,
+  .pg-compact-thumb {
+    transition: none;
+  }
+}
+
+
 .product-details > * {
   margin-bottom: var(--spacing-3);
 }
