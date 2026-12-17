@@ -16,28 +16,34 @@
 
 <div class="product-features quick-add-hidden flex flex-fill">
 
-  <div class="feature flex align-center">
-    {% if fabric_icon != blank %}
-      <img src="{{ fabric_icon }}" alt="{{ fabric_icon_alt }}" loading="lazy">
-    {% else %}
-      <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/cotton-balls.png?v=1797487775" alt="{{ product.metafields.custom.filter_fabric }}" loading="lazy">
-    {% endif %}
+  <div class="feature-block flex align-center">
+    <div class="feature">
+        {% if fabric_icon != blank %}
+        <img src="{{ fabric_icon }}" alt="{{ fabric_icon_alt }}" loading="lazy">
+        {% else %}
+        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/cotton-balls.png?v=1797487775" alt="{{ product.metafields.custom.filter_fabric }}" loading="lazy">
+        {% endif %}
 
-    {% if settings.product_features %}
-      {{ fabric }}
-    {% else %}
-      {{ product.metafields.custom.filter_fabric }}
-    {% endif %}
+        {% if settings.product_features %}
+        {{ fabric }}
+        {% else %}
+        {{ product.metafields.custom.filter_fabric }}
+        {% endif %}
+    </div>
   </div>
 
-  <div class="feature flex align-center">
-    <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/blazer.png?v=1797487774" alt="{{ product.metafields.custom.life_occasion }}" loading="lazy">
-    {{ product.metafields.custom.life_occasion }}
+  <div class="feature-block flex align-center">
+    <div class="feature">
+        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/blazer.png?v=1797487774" alt="{{ product.metafields.custom.life_occasion }}" loading="lazy">
+        {{ product.metafields.custom.life_occasion }}
+    </div>
   </div>
 
-  <div class="feature flex align-center">
-    <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/feathers.png" alt="{{ product.metafields.custom.weight }}" loading="lazy">
-    {{ product.metafields.custom.weight }}
+  <div class="feature-block flex align-center">
+    <div class="feature">
+        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/feathers.png" alt="{{ product.metafields.custom.weight }}" loading="lazy">
+        {{ product.metafields.custom.weight }}
+    </div>
   </div>
 
 </div>
