@@ -151,8 +151,8 @@ class ProductGallery extends HTMLElement {
 
     const { item, media, clientX, clientY } = pointer;
     const rect = item.getBoundingClientRect();
-    const size = this.magnifierSize;
-    const zoom = this.magnifierZoom;
+    const size = 400;
+    const zoom = 2.5;
 
     const scale = Math.max(
       rect.width / image.naturalWidth,
@@ -165,26 +165,14 @@ class ProductGallery extends HTMLElement {
     const backgroundWidth = renderedWidth * zoom;
     const backgroundHeight = renderedHeight * zoom;
 
-    const pointerX = Math.max(0, Math.min(rect.width, clientX - rect.left));
-    const pointerY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    const pointerX = clientX - rect.left;
+    const pointerY = clientY - rect.top;
 
-    const imageX = (
-      pointerX + (renderedWidth - rect.width) / 2
-    ) * zoom;
+    const imageX = (pointerX + (renderedWidth - rect.width) / 2) * zoom;
+    const imageY = (pointerY + (renderedHeight - rect.height) / 2) * zoom;
 
-    const imageY = (
-      pointerY + (renderedHeight - rect.height) / 2
-    ) * zoom;
-
-    const backgroundX = Math.max(
-      size - backgroundWidth,
-      Math.min(0, size / 2 - imageX)
-    );
-
-    const backgroundY = Math.max(
-      size - backgroundHeight,
-      Math.min(0, size / 2 - imageY)
-    );
+    const backgroundX = Math.max(size - backgroundWidth, Math.min(0, size / 2 - imageX));
+    const backgroundY = Math.max(size - backgroundHeight, Math.min(0, size / 2 - imageY));
 
     this.magnifier.style.backgroundImage = `url("${media.full}")`;
     this.magnifier.style.backgroundSize = `${backgroundWidth}px ${backgroundHeight}px`;
@@ -193,21 +181,14 @@ class ProductGallery extends HTMLElement {
     let left = clientX + 24;
     let top = clientY + 24;
 
-    if (left + size > window.innerWidth) {
-      left = clientX - size - 24;
-    }
+    if (left + size > window.innerWidth) left = clientX - size - 24;
+    if (top + size > window.innerHeight) top = clientY - size - 24;
 
-    if (top + size > window.innerHeight) {
-      top = clientY - size - 24;
-    }
+    this.magnifier.style.left = `${Math.max(0, Math.min(left, window.innerWidth - size))}px`;
+    this.magnifier.style.top = `${Math.max(0, Math.min(top, window.innerHeight - size))}px`;
 
-    left = Math.max(0, Math.min(left, window.innerWidth - size));
-    top = Math.max(0, Math.min(top, window.innerHeight - size));
-
-    this.magnifier.style.left = `${left}px`;
-    this.magnifier.style.top = `${top}px`;
-
-    this.magnifier.classList.add('is-visible');
+    this.magnifier.style.opacity = '1';
+    this.magnifier.style.visibility = 'visible';
   }
 
   hideMagnifier() {
