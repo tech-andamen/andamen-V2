@@ -9,7 +9,7 @@
   --fs-section-heading: 32px;
   --fs-heading: 22px;
   --fs-subheading: 18px;
-  --fs-paragraph: 14px;
+  --fs-paragraph: 12px;
 
   --text-color: #111;
 
@@ -36,7 +36,7 @@
     --fs-section-heading: 30px;
     --fs-heading: 30px;
     --fs-subheading: 18px;
-    --fs-paragraph: 14px;
+    --fs-paragraph: 12px;
   }
 }
 
