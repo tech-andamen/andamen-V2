@@ -596,6 +596,26 @@ body.pg-lock-scroll {
   }
 }
 
+.pg-magnifier {
+  position: fixed !important;
+  width: 400px !important;
+  height: 400px !important;
+  display: block !important;
+  z-index: 999999 !important;
+  pointer-events: none !important;
+  background-color: #fff;
+  background-repeat: no-repeat;
+  border: 2px solid #000;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.pg-magnifier.is-visible {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
 .product-details > * {
   margin-bottom: var(--spacing-3);
 }
