@@ -61,15 +61,35 @@ class ProductGallery extends HTMLElement {
   }
 
   buildMagnifier() {
-    if (!this.desktopGrid) return;
+    this.desktopGrid = this.querySelector('.pg-desktop-grid');
+
+    if (!this.desktopGrid) {
+      console.warn('Product Gallery: Desktop grid not found');
+      return;
+    }
 
     this.magnifier = document.createElement('div');
     this.magnifier.className = 'pg-magnifier';
+
+    Object.assign(this.magnifier.style, {
+      position: 'fixed',
+      width: '400px',
+      height: '400px',
+      zIndex: '999999',
+      pointerEvents: 'none',
+      backgroundRepeat: 'no-repeat',
+      backgroundColor: '#fff',
+      border: '1px solid #ddd',
+      boxShadow: '0 8px 30px rgba(0,0,0,.15)',
+      opacity: '0',
+      visibility: 'hidden'
+    });
+
     document.body.appendChild(this.magnifier);
 
-    this.desktopGrid.addEventListener('pointermove', this.handleMagnifierMove = event => {
-      if (event.pointerType === 'touch') return;
+    console.log('Product Gallery: Magnifier initialized', this.magnifier);
 
+    this.desktopGrid.addEventListener('pointermove', event => {
       const item = event.target.closest('.pg-grid-item');
 
       if (!item || !this.desktopGrid.contains(item)) {
@@ -88,16 +108,17 @@ class ProductGallery extends HTMLElement {
       this.updateMagnifier(item, media, event);
     });
 
-    this.desktopGrid.addEventListener('pointerleave', this.handleMagnifierLeave = () => {
+    this.desktopGrid.addEventListener('pointerleave', () => {
       this.hideMagnifier();
     });
   }
 
   updateMagnifier(item, media, event) {
-    if (!this.magnifier || !this.magnifierImage) return;
+    if (!this.magnifierImage) {
+      this.magnifierImage = new Image();
+    }
 
-    const rect = item.getBoundingClientRect();
-    const size = this.magnifierSize;
+    const image = this.magnifierImage;
 
     this.magnifierPointer = {
       item,
@@ -106,14 +127,16 @@ class ProductGallery extends HTMLElement {
       clientY: event.clientY
     };
 
-    if (this.magnifierImage.src !== media.full) {
+    if (image.src !== media.full) {
       this.activeMagnifierMedia = media.full;
-      this.magnifierImage.onload = () => {
-        if (this.activeMagnifierMedia !== media.full) return;
-        this.renderMagnifier();
+
+      image.onload = () => {
+        if (this.activeMagnifierMedia === media.full) {
+          this.renderMagnifier();
+        }
       };
-      this.magnifierImage.onerror = () => this.hideMagnifier();
-      this.magnifierImage.src = media.full;
+
+      image.src = media.full;
       return;
     }
 
@@ -188,8 +211,10 @@ class ProductGallery extends HTMLElement {
   }
 
   hideMagnifier() {
-    this.magnifier?.classList.remove('is-visible');
-    this.magnifierPointer = null;
+    if (!this.magnifier) return;
+
+    this.magnifier.style.opacity = '0';
+    this.magnifier.style.visibility = 'hidden';
   }
 
   buildThumbnails() {
