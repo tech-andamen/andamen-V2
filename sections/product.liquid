@@ -4,9 +4,9 @@
       {% render 'product-gallery', product: product, section: section %}
     </div>
     <div class="product-details col-12 col-lg-5 py-sm-4">
-      <h1 class="h3 my-0">{{ product.title }}</h1>
 
-      -{{ happy_hour }}-
+      <h1 class="h3 my-0">{{ product.title }}</h1>
+      <div class="seo-description quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
     </div>
   </div>
 </div>
