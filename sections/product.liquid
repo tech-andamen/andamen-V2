@@ -3,7 +3,7 @@
     <div class="product-gallery col-12 col-lg-7">
       {% render 'product-gallery', product: product, section: section %}
     </div>
-    <div class="product-details col-12 col-lg-5 py-sm-4">
+    <div class="product-details col-12 col-lg-5">
 
       <h1 class="h3 my-0">{{ product.title }}</h1>
       <div class="small-text quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
