@@ -571,32 +571,6 @@ body.pg-lock-scroll {
 }
 
 .pg-magnifier {
-  position: fixed;
-  width: 400px;
-  height: 400px;
-  z-index: 99999;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-color: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-}
-
-.pg-magnifier.is-visible {
-  opacity: 1;
-  visibility: visible;
-}
-
-@media (max-width: 1024px) {
-  .pg-magnifier {
-    display: none;
-  }
-}
-
-.pg-magnifier {
   position: fixed !important;
   width: 400px !important;
   height: 400px !important;
