@@ -108,7 +108,7 @@
                   </div>
                 {%- when 'price' -%}
                   <div id="price-{{ section.id }}" role="status" {{ block.shopify_attributes }}>
-                    {%- render 'price',
+                    {%- render 'product-price',
                       product: product,
                       use_variant: true,
                       show_badges: true,
