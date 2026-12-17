@@ -563,6 +563,11 @@ body.pg-lock-scroll {
   }
 }
 
+
+.product-features {
+  border-block: 1px solid var(--border-light);
+}
+
 .feature img{
   width: 20px;
   height: auto;
