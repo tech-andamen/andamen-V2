@@ -26,12 +26,8 @@
   endif
 -%}
 
-<div
-  class="price"
->
-  <div class="price__container">
-    <div class="sale--price">{{ compare_at_price | money }}</div>
-    <div>{{ money_price }}</div>
-  </div>
-  <div>Incl. of Taxes</div>
+<div class="price__container">
+  <div class="sale--price">{{ compare_at_price | money }}</div>
+  <div>{{ money_price }}</div>
 </div>
+<div>Incl. of Taxes</div>
