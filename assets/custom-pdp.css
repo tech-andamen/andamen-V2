@@ -568,7 +568,7 @@ body.pg-lock-scroll {
   border-block: 1px solid var(--border-light);
 }
 
-.feature img{
+.feature-block img{
   width: 20px;
   height: auto;
 }
