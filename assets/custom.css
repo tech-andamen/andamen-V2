@@ -25,7 +25,7 @@
   --font-heading: "Jost", sans-serif;
   --font-base: "Poppins", sans-serif;
 
-  --color-grey: #ccc;
+  --border-light: #e8e8e8;
 }
 
 @media (max-width: 767px) {
@@ -632,15 +632,20 @@ h2, .h2{
   font-size: calc(var(--fs-paragraph) * 0.75);
 }
 
-.flex-inline{
+.flex{
   display: flex;
   gap: var(--spacing-1);
   flex-wrap: wrap;
 }
 
-.flex-inline *{
+.flex-inline > *{
   flex: 0 0 auto;
   width: auto;
+}
+
+.flex-fill > * {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .product-price *{
