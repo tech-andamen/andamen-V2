@@ -9,7 +9,7 @@
   --fs-section-heading: 32px;
   --fs-heading: 22px;
   --fs-subheading: 18px;
-  --fs-paragraph: 12px;
+  --fs-paragraph: 13px;
 
   --text-color: #111;
 
@@ -39,7 +39,7 @@
     --fs-section-heading: 30px;
     --fs-heading: 30px;
     --fs-subheading: 18px;
-    --fs-paragraph: 12px;
+    --fs-paragraph: 13px;
 
     --icon: 16px;
     --icon-lg: 22px;
@@ -637,7 +637,7 @@ h2, .h2{
 .small-text{
   color: inherit;
   opacity: 0.5;
-  font-size: calc(var(--fs-paragraph) * 0.75);
+  font-size: calc(var(--fs-paragraph) * 0.8);
 }
 
 .flex{
