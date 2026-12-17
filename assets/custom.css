@@ -26,6 +26,9 @@
   --font-base: "Poppins", sans-serif;
 
   --border-light: #e8e8e8;
+
+  --icon: 18px;
+  --icon-lg: 24px;
 }
 
 @media (max-width: 767px) {
@@ -37,6 +40,9 @@
     --fs-heading: 30px;
     --fs-subheading: 18px;
     --fs-paragraph: 12px;
+
+    --icon: 16px;
+    --icon-lg: 20px;
   }
 }
 
