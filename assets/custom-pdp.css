@@ -575,7 +575,7 @@ body.pg-lock-scroll {
   width: 400px !important;
   height: 400px !important;
   display: block !important;
-  z-index: 999999 !important;
+  z-index: 99 !important;
   pointer-events: none !important;
   background-color: #fff;
   background-repeat: no-repeat;
