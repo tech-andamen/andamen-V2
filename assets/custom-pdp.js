@@ -47,8 +47,123 @@ class ProductGallery extends HTMLElement {
     if (!this.lightbox || !this.stage || !this.content) return;
 
     this.buildThumbnails();
+    this.buildMagnifier();
     this.bindEvents();
   }
+
+  buildMagnifier() {
+    if (!this.desktopGrid) return;
+
+    this.magnifier = document.createElement('div');
+    this.magnifier.className = 'pg-magnifier';
+    document.body.appendChild(this.magnifier);
+
+    this.desktopGrid.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+
+      const item = event.target.closest('.pg-grid-item');
+
+      if (!item) {
+        this.hideMagnifier();
+        return;
+      }
+
+      const index = Number(item.dataset.pgOpen);
+      const media = this.sources[index];
+
+      if (!media || media.type !== 'image' || !media.full) {
+        this.hideMagnifier();
+        return;
+      }
+
+      this.updateMagnifier(item, media, event);
+    });
+
+    this.desktopGrid.addEventListener('pointerleave', () => {
+      this.hideMagnifier();
+    });
+  }
+
+  updateMagnifier(item, media, event) {
+    const image = this.magnifierImage;
+    const rect = item.getBoundingClientRect();
+    const size = 400;
+    const zoom = this.magnifierZoom;
+
+    if (image.src !== media.full) {
+      image.onload = () => {
+        if (this.activeMagnifierMedia === media.full) {
+          this.updateMagnifier(item, media, event);
+        }
+      };
+
+      this.activeMagnifierMedia = media.full;
+      image.src = media.full;
+      return;
+    }
+
+    if (!image.complete || !image.naturalWidth) return;
+
+    const scale = Math.max(
+      rect.width / image.naturalWidth,
+      rect.height / image.naturalHeight
+    );
+
+    const renderedWidth = image.naturalWidth * scale;
+    const renderedHeight = image.naturalHeight * scale;
+
+    const backgroundWidth = renderedWidth * zoom;
+    const backgroundHeight = renderedHeight * zoom;
+
+    const pointerX = event.clientX - rect.left;
+    const pointerY = event.clientY - rect.top;
+
+    const imageX = (
+      pointerX + (renderedWidth - rect.width) / 2
+    ) * zoom;
+
+    const imageY = (
+      pointerY + (renderedHeight - rect.height) / 2
+    ) * zoom;
+
+    const backgroundX = Math.max(
+      size - backgroundWidth,
+      Math.min(0, size / 2 - imageX)
+    );
+
+    const backgroundY = Math.max(
+      size - backgroundHeight,
+      Math.min(0, size / 2 - imageY)
+    );
+
+    this.magnifier.style.backgroundImage = `url("${media.full}")`;
+    this.magnifier.style.backgroundSize =
+      `${backgroundWidth}px ${backgroundHeight}px`;
+
+    this.magnifier.style.backgroundPosition =
+      `${backgroundX}px ${backgroundY}px`;
+
+    let left = event.clientX + 24;
+    let top = event.clientY + 24;
+
+    if (left + size > window.innerWidth) {
+      left = event.clientX - size - 24;
+    }
+
+    if (top + size > window.innerHeight) {
+      top = event.clientY - size - 24;
+    }
+
+    this.magnifier.style.left = `${Math.max(0, left)}px`;
+    this.magnifier.style.top = `${Math.max(0, top)}px`;
+
+    this.magnifier.classList.add('is-visible');
+  }
+
+  hideMagnifier() {
+    this.magnifier?.classList.remove('is-visible');
+  }
+
 
   buildThumbnails() {
     if (!this.thumbnails) return;
@@ -602,6 +717,10 @@ class ProductGallery extends HTMLElement {
 
     cancelAnimationFrame(this.sliderFrame);
     document.body.classList.remove('pg-lock-scroll');
+
+    this.desktopGrid = this.querySelector('.pg-desktop-grid');
+    this.magnifierImage = new Image();
+    this.magnifierZoom = 2.5;
   }
 }
 
