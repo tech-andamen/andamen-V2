@@ -857,6 +857,7 @@ class ProductGallery extends HTMLElement {
     document.body.classList.remove('pg-lock-scroll');
 
     this.magnifier?.remove();
+    this.mobileGalleryObserver?.disconnect();
   }
 }
 
