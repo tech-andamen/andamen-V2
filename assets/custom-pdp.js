@@ -721,6 +721,7 @@ class ProductGallery extends HTMLElement {
     this.desktopGrid = this.querySelector('.pg-desktop-grid');
     this.magnifierImage = new Image();
     this.magnifierZoom = 2.5;
+    this.magnifier?.remove();
   }
 }
 
