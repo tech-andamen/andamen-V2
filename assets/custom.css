@@ -618,3 +618,9 @@ h2, .h2{
   width: 24px;
   height: 24px;
 }
+
+.small-text{
+  color: inherit;
+  opacity: 0.85;
+  font-size: calc(var(--fs-paragraph) * 0.75);
+}
