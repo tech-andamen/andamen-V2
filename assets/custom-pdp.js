@@ -57,6 +57,7 @@ class ProductGallery extends HTMLElement {
 
     this.buildThumbnails();
     this.buildMagnifier();
+    this.buildCompactGallery();
     this.bindEvents();
   }
 
