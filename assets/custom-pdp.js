@@ -19,11 +19,16 @@ class ProductGallery extends HTMLElement {
     this.previousFocus = null;
     this.transitionDirection = 1;
     this.sliderFrame = null;
+    this.compactFrame = null;
+    this.isCompact = false;
 
     this.magnifierZoom = 2.5;
     this.magnifierSize = 400;
     this.magnifierPointer = null;
     this.activeMagnifierMedia = null;
+
+    this.mobileBreakpoint = 749;
+    this.compactOffset = 100;
   }
 
   connectedCallback() {
@@ -51,30 +56,31 @@ class ProductGallery extends HTMLElement {
     this.zoomControls = this.querySelector('[data-pg-zoom-controls]');
 
     this.desktopGrid = this.querySelector('.pg-desktop-grid');
+    this.mobileGallery = this.querySelector('.pg-mobile');
     this.magnifierImage = new Image();
 
     if (!this.lightbox || !this.stage || !this.content) return;
 
     this.buildThumbnails();
     this.buildMagnifier();
+    this.buildCompactGallery();
     this.bindEvents();
   }
 
-  buildMagnifier() {
-    this.desktopGrid = this.querySelector('.pg-desktop-grid');
+  /* ----------------------------------------
+     DESKTOP MAGNIFIER
+  ---------------------------------------- */
 
-    if (!this.desktopGrid) {
-      console.warn('Product Gallery: Desktop grid not found');
-      return;
-    }
+  buildMagnifier() {
+    if (!this.desktopGrid) return;
 
     this.magnifier = document.createElement('div');
     this.magnifier.className = 'pg-magnifier';
 
     Object.assign(this.magnifier.style, {
       position: 'fixed',
-      width: '400px',
-      height: '400px',
+      width: `${this.magnifierSize}px`,
+      height: `${this.magnifierSize}px`,
       zIndex: '999999',
       pointerEvents: 'none',
       backgroundRepeat: 'no-repeat',
@@ -87,9 +93,7 @@ class ProductGallery extends HTMLElement {
 
     document.body.appendChild(this.magnifier);
 
-    console.log('Product Gallery: Magnifier initialized', this.magnifier);
-
-    this.desktopGrid.addEventListener('pointermove', event => {
+    this.handleMagnifierMove = event => {
       const item = event.target.closest('.pg-grid-item');
 
       if (!item || !this.desktopGrid.contains(item)) {
@@ -106,18 +110,15 @@ class ProductGallery extends HTMLElement {
       }
 
       this.updateMagnifier(item, media, event);
-    });
+    };
 
-    this.desktopGrid.addEventListener('pointerleave', () => {
-      this.hideMagnifier();
-    });
+    this.handleMagnifierLeave = () => this.hideMagnifier();
+
+    this.desktopGrid.addEventListener('pointermove', this.handleMagnifierMove);
+    this.desktopGrid.addEventListener('pointerleave', this.handleMagnifierLeave);
   }
 
   updateMagnifier(item, media, event) {
-    if (!this.magnifierImage) {
-      this.magnifierImage = new Image();
-    }
-
     const image = this.magnifierImage;
 
     this.magnifierPointer = {
@@ -151,8 +152,8 @@ class ProductGallery extends HTMLElement {
 
     const { item, media, clientX, clientY } = pointer;
     const rect = item.getBoundingClientRect();
-    const size = 400;
-    const zoom = 2.5;
+    const size = this.magnifierSize;
+    const zoom = this.magnifierZoom;
 
     const scale = Math.max(
       rect.width / image.naturalWidth,
@@ -171,8 +172,15 @@ class ProductGallery extends HTMLElement {
     const imageX = (pointerX + (renderedWidth - rect.width) / 2) * zoom;
     const imageY = (pointerY + (renderedHeight - rect.height) / 2) * zoom;
 
-    const backgroundX = Math.max(size - backgroundWidth, Math.min(0, size / 2 - imageX));
-    const backgroundY = Math.max(size - backgroundHeight, Math.min(0, size / 2 - imageY));
+    const backgroundX = Math.max(
+      size - backgroundWidth,
+      Math.min(0, size / 2 - imageX)
+    );
+
+    const backgroundY = Math.max(
+      size - backgroundHeight,
+      Math.min(0, size / 2 - imageY)
+    );
 
     this.magnifier.style.backgroundImage = `url("${media.full}")`;
     this.magnifier.style.backgroundSize = `${backgroundWidth}px ${backgroundHeight}px`;
@@ -198,6 +206,175 @@ class ProductGallery extends HTMLElement {
     this.magnifier.style.visibility = 'hidden';
   }
 
+  /* ----------------------------------------
+     MOBILE COMPACT GALLERY
+  ---------------------------------------- */
+
+  buildCompactGallery() {
+    if (!this.mobileGallery || !this.slider) return;
+
+    this.compactBar = document.createElement('div');
+    this.compactBar.className = 'pg-compact-bar';
+    this.compactBar.setAttribute('aria-label', 'Product image thumbnails');
+
+    this.compactTrack = document.createElement('div');
+    this.compactTrack.className = 'pg-compact-track';
+
+    this.sources.forEach((media, index) => {
+      const button = document.createElement('button');
+
+      button.type = 'button';
+      button.className = 'pg-compact-thumb';
+      button.dataset.index = media.index;
+      button.setAttribute('aria-label', `View image ${index + 1}`);
+
+      const image = document.createElement('img');
+
+      image.src = media.thumb || media.poster || media.full || '';
+      image.alt = media.alt || '';
+      image.loading = 'lazy';
+
+      button.appendChild(image);
+
+      if (media.type === 'video' || media.type === 'external_video') {
+        const indicator = document.createElement('span');
+        indicator.className = 'pg-compact-video';
+        indicator.textContent = '▶';
+        button.appendChild(indicator);
+      }
+
+      button.addEventListener('click', () => {
+        this.openLightbox(media.index, button);
+      });
+
+      this.compactTrack.appendChild(button);
+    });
+
+    this.compactBar.appendChild(this.compactTrack);
+    document.body.appendChild(this.compactBar);
+
+    this.compactButtons = Array.from(
+      this.compactTrack.querySelectorAll('.pg-compact-thumb')
+    );
+
+    this.handleCompactScroll = () => {
+      if (this.compactFrame) return;
+
+      this.compactFrame = requestAnimationFrame(() => {
+        this.compactFrame = null;
+        this.updateCompactState();
+      });
+    };
+
+    this.handleCompactResize = () => {
+      this.updateCompactState(true);
+    };
+
+    window.addEventListener('scroll', this.handleCompactScroll, { passive: true });
+    window.addEventListener('resize', this.handleCompactResize, { passive: true });
+
+    this.updateCompactState(true);
+  }
+
+  updateCompactState(force = false) {
+    if (!this.mobileGallery || !this.compactBar) return;
+
+    if (window.innerWidth > this.mobileBreakpoint || this.isOpen) {
+      this.setCompactState(false, force);
+      return;
+    }
+
+    const rect = this.mobileGallery.getBoundingClientRect();
+
+    // Compact only after the gallery has moved above the viewport.
+    // Hide the bar once the gallery has completely passed.
+    const shouldCompact =
+      rect.top < -this.compactOffset &&
+      rect.bottom > 0;
+
+    this.setCompactState(shouldCompact, force);
+  }
+
+  setCompactState(compact, force = false) {
+    if (!force && this.isCompact === compact) return;
+
+    this.isCompact = compact;
+
+    this.compactBar.classList.toggle('is-visible', compact);
+    this.mobileGallery.classList.toggle('is-compact', compact);
+
+    if (compact) {
+      this.updateCompactThumbnail(this.currentMobileIndex(), false);
+    }
+  }
+
+  currentMobileIndex() {
+    if (!this.slider) return 0;
+
+    const slides = Array.from(
+      this.slider.querySelectorAll('.pg-mobile-slide')
+    );
+
+    if (!slides.length) return 0;
+
+    const sliderRect = this.slider.getBoundingClientRect();
+    const sliderCenter = sliderRect.left + sliderRect.width / 2;
+
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+
+    slides.forEach((slide, index) => {
+      const rect = slide.getBoundingClientRect();
+      const distance = Math.abs(
+        rect.left + rect.width / 2 - sliderCenter
+      );
+
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    return closestIndex;
+  }
+
+  updateCompactThumbnail(index, scroll = true) {
+    if (!this.compactButtons?.length) return;
+
+    this.compactButtons.forEach(button => {
+      const active = Number(button.dataset.index) === index;
+
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+
+    if (!scroll) return;
+
+    const activeButton = this.compactButtons.find(
+      button => Number(button.dataset.index) === index
+    );
+
+    if (activeButton) {
+      const trackRect = this.compactTrack.getBoundingClientRect();
+      const buttonRect = activeButton.getBoundingClientRect();
+
+      const targetLeft =
+        this.compactTrack.scrollLeft +
+        buttonRect.left -
+        trackRect.left -
+        (trackRect.width - buttonRect.width) / 2;
+
+      this.compactTrack.scrollTo({
+        left: targetLeft,
+        behavior: 'smooth'
+      });
+    }
+  }
+
+  /* ----------------------------------------
+     LIGHTBOX THUMBNAILS
+  ---------------------------------------- */
+
   buildThumbnails() {
     if (!this.thumbnails) return;
 
@@ -205,12 +382,14 @@ class ProductGallery extends HTMLElement {
 
     this.sources.forEach((media, index) => {
       const button = document.createElement('button');
+
       button.type = 'button';
       button.className = 'pg-thumb';
       button.dataset.index = index;
       button.setAttribute('aria-label', `View media ${index + 1}`);
 
       const img = document.createElement('img');
+
       img.src = media.thumb || media.poster || '';
       img.alt = media.alt || '';
       img.loading = 'lazy';
@@ -229,6 +408,10 @@ class ProductGallery extends HTMLElement {
 
     this.thumbnails.replaceChildren(fragment);
   }
+
+  /* ----------------------------------------
+     EVENTS
+  ---------------------------------------- */
 
   bindEvents() {
     this.addEventListener('click', event => {
@@ -284,6 +467,7 @@ class ProductGallery extends HTMLElement {
 
     this.stage.addEventListener('wheel', event => {
       if (!this.isOpen || !this.isImage()) return;
+
       event.preventDefault();
       this.zoom(event.deltaY < 0 ? 0.25 : -0.25);
     }, { passive: false });
@@ -350,12 +534,18 @@ class ProductGallery extends HTMLElement {
     this.dots.replaceChildren(fragment);
   }
 
+  /* ----------------------------------------
+     LIGHTBOX
+  ---------------------------------------- */
+
   openLightbox(index, trigger) {
-    if (this.isOpen || !this.sources[index]) return;
+    if (this.isOpen || !this.sources.some(source => source.index === index)) return;
 
     this.hideMagnifier();
 
     this.isOpen = true;
+    this.setCompactState(false);
+
     this.previousFocus = trigger || document.activeElement;
     this.lightbox.hidden = false;
     this.lightbox.setAttribute('aria-hidden', 'false');
@@ -386,6 +576,8 @@ class ProductGallery extends HTMLElement {
     window.setTimeout(() => {
       if (!this.isOpen) this.lightbox.hidden = true;
       if (focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
+
+      this.updateCompactState();
     }, 300);
   }
 
@@ -393,8 +585,13 @@ class ProductGallery extends HTMLElement {
     const total = this.sources.length;
     if (!total) return;
 
-    const nextIndex = (this.currentIndex + direction + total) % total;
-    this.showMedia(nextIndex, direction);
+    const currentPosition = this.sources.findIndex(
+      source => source.index === this.currentIndex
+    );
+
+    const nextPosition = (currentPosition + direction + total) % total;
+
+    this.showMedia(this.sources[nextPosition].index, direction);
   }
 
   showMedia(index, direction = 1) {
@@ -419,6 +616,7 @@ class ProductGallery extends HTMLElement {
     this.updateNavigation();
     this.updateThumbnail();
     this.updateCounter();
+    this.updateCompactThumbnail(index);
   }
 
   renderImage(media) {
@@ -539,7 +737,10 @@ class ProductGallery extends HTMLElement {
   zoom(amount) {
     if (!this.isImage()) return;
 
-    this.scale = Math.max(this.minScale, Math.min(this.maxScale, this.scale + amount));
+    this.scale = Math.max(
+      this.minScale,
+      Math.min(this.maxScale, this.scale + amount)
+    );
 
     if (this.scale === 1) {
       this.translateX = 0;
@@ -636,7 +837,11 @@ class ProductGallery extends HTMLElement {
 
   updateCounter() {
     if (this.currentCounter) {
-      this.currentCounter.textContent = this.currentIndex + 1;
+      const position = this.sources.findIndex(
+        source => source.index === this.currentIndex
+      );
+
+      this.currentCounter.textContent = position + 1;
     }
   }
 
@@ -649,30 +854,27 @@ class ProductGallery extends HTMLElement {
     if (next) next.hidden = !hasMultiple;
   }
 
+  /* ----------------------------------------
+     MOBILE SLIDER
+  ---------------------------------------- */
+
   navigateMobile(direction) {
     if (!this.slider) return;
 
-    const slides = Array.from(this.slider.querySelectorAll('.pg-mobile-slide'));
+    const slides = Array.from(
+      this.slider.querySelectorAll('.pg-mobile-slide')
+    );
+
     if (slides.length <= 1) return;
 
-    const sliderRect = this.slider.getBoundingClientRect();
-    const sliderCenter = sliderRect.left + sliderRect.width / 2;
+    const currentIndex = this.currentMobileIndex();
+    const nextIndex = Math.max(
+      0,
+      Math.min(slides.length - 1, currentIndex + direction)
+    );
 
-    let currentIndex = 0;
-    let closestDistance = Infinity;
-
-    slides.forEach((slide, index) => {
-      const rect = slide.getBoundingClientRect();
-      const distance = Math.abs(rect.left + rect.width / 2 - sliderCenter);
-
-      if (distance < closestDistance) {
-        closestDistance = distance;
-        currentIndex = index;
-      }
-    });
-
-    const nextIndex = Math.max(0, Math.min(slides.length - 1, currentIndex + direction));
     const targetSlide = slides[nextIndex];
+    const sliderRect = this.slider.getBoundingClientRect();
 
     const targetLeft = this.slider.scrollLeft +
       targetSlide.getBoundingClientRect().left -
@@ -690,24 +892,13 @@ class ProductGallery extends HTMLElement {
     cancelAnimationFrame(this.sliderFrame);
 
     this.sliderFrame = requestAnimationFrame(() => {
-      const slides = Array.from(this.slider.querySelectorAll('.pg-mobile-slide'));
+      const slides = Array.from(
+        this.slider.querySelectorAll('.pg-mobile-slide')
+      );
+
       if (!slides.length) return;
 
-      const sliderRect = this.slider.getBoundingClientRect();
-      const sliderCenter = sliderRect.left + sliderRect.width / 2;
-
-      let currentIndex = 0;
-      let closestDistance = Infinity;
-
-      slides.forEach((slide, index) => {
-        const rect = slide.getBoundingClientRect();
-        const distance = Math.abs(rect.left + rect.width / 2 - sliderCenter);
-
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          currentIndex = index;
-        }
-      });
+      const currentIndex = this.currentMobileIndex();
 
       const previous = this.querySelector('[data-pg-mobile-prev]');
       const next = this.querySelector('[data-pg-mobile-next]');
@@ -728,20 +919,31 @@ class ProductGallery extends HTMLElement {
         dot.classList.toggle('is-active', active);
         dot.setAttribute('aria-current', active ? 'true' : 'false');
       });
+
+      this.updateCompactThumbnail(currentIndex);
     });
   }
 
   preloadNextImage() {
     if (!this.sources.length) return;
 
-    const nextIndex = (this.currentIndex + 1) % this.sources.length;
-    const nextMedia = this.sources.find(source => source.index === nextIndex);
+    const currentPosition = this.sources.findIndex(
+      source => source.index === this.currentIndex
+    );
+
+    const nextMedia = this.sources[
+      (currentPosition + 1) % this.sources.length
+    ];
 
     if (nextMedia?.type === 'image' && nextMedia.full) {
       const preload = new Image();
       preload.src = nextMedia.full;
     }
   }
+
+  /* ----------------------------------------
+     CLEANUP
+  ---------------------------------------- */
 
   disconnectedCallback() {
     document.removeEventListener('keydown', this.handleKeydown);
@@ -750,15 +952,27 @@ class ProductGallery extends HTMLElement {
       window.removeEventListener('resize', this.handleSliderResize);
     }
 
+    if (this.handleCompactScroll) {
+      window.removeEventListener('scroll', this.handleCompactScroll);
+    }
+
+    if (this.handleCompactResize) {
+      window.removeEventListener('resize', this.handleCompactResize);
+    }
+
     if (this.desktopGrid) {
       this.desktopGrid.removeEventListener('pointermove', this.handleMagnifierMove);
       this.desktopGrid.removeEventListener('pointerleave', this.handleMagnifierLeave);
     }
 
     cancelAnimationFrame(this.sliderFrame);
-    document.body.classList.remove('pg-lock-scroll');
+    cancelAnimationFrame(this.compactFrame);
 
+    this.mobileGallery?.classList.remove('is-compact');
+    this.compactBar?.remove();
     this.magnifier?.remove();
+
+    document.body.classList.remove('pg-lock-scroll');
   }
 }
 
