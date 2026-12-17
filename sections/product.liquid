@@ -7,7 +7,7 @@
 
       <h1 class="h3 my-0">{{ product.title }}</h1>
       <div class="seo-description quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
-      {% render 'price',product: product %}
+      {% render 'product-price',product: product %}
     </div>
   </div>
 </div>
