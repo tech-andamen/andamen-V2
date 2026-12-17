@@ -634,7 +634,6 @@ h2, .h2{
   display: flex;
   gap: var(--spacing-1);
   flex-wrap: wrap;
-  align-items: baseline;
 }
 
 .flex-inline *{
