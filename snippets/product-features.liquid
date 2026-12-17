@@ -14,9 +14,9 @@
   endif
 %}
 
-<div class="highlights quick-add-hidden">
+<div class="product-features quick-add-hidden">
 
-  <div class="fabric-info">
+  <div class="feature">
     {% if fabric_icon != blank %}
       <img src="{{ fabric_icon }}" alt="{{ fabric_icon_alt }}" loading="lazy">
     {% else %}
@@ -30,12 +30,12 @@
     {% endif %}
   </div>
 
-  <div class="fabric-info">
+  <div class="feature">
     <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/blazer.png?v=1797487774" alt="{{ product.metafields.custom.life_occasion }}" loading="lazy">
     {{ product.metafields.custom.life_occasion }}
   </div>
 
-  <div class="fabric-info">
+  <div class="feature">
     <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/feathers.png" alt="{{ product.metafields.custom.weight }}" loading="lazy">
     {{ product.metafields.custom.weight }}
   </div>
