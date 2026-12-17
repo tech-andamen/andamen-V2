@@ -630,8 +630,11 @@ h2, .h2{
   font-size: calc(var(--fs-paragraph) * 0.75);
 }
 
-.price{
+.flex-inline{
   display: flex;
   gap: var(--spacing-2);
+}
+
+.price{
   font-size: var(--fs-subheading);
 }
