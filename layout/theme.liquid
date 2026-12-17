@@ -319,6 +319,20 @@
       {{ 'custom-pdp.css' | asset_url | stylesheet_tag }}
       <script src="{{ 'custom-pdp.js' | asset_url }}" defer></script>
     {%- endif -%}
+
+
+    {% comment %} 
+      HAPPY HOUR CONFIGURATION 
+    {% endcomment %}
+    {%- liquid
+      assign date = 'now' | date: '%y%m%d'
+      assign time = 'now' | date: '%H%M%S'
+      assign happy_hour = false
+
+      if settings.happy_hour and date >= settings.happy_start_date and date <= settings.happy_end_date and time >= settings.happy_start_time and time <= settings.happy_end_time and product.metafields.custom.flash_sale.value == true
+        assign happy_hour = true
+      endif
+    -%}
   </head>
 
   <body class="gradient{% if settings.animations_hover_elements != 'none' %} animate--hover-{{ settings.animations_hover_elements }}{% endif %}">
