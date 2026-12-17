@@ -825,6 +825,8 @@ class ProductGallery extends HTMLElement {
         dot.setAttribute('aria-current', active ? 'true' : 'false');
       });
     });
+
+    this.updateCompactThumbnail(currentIndex);
   }
 
   preloadNextImage() {
