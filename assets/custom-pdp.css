@@ -590,7 +590,7 @@ body.pg-lock-scroll {
   visibility: visible;
 }
 
-@media (max-width: 749px) {
+@media (max-width: 1024px) {
   .pg-magnifier {
     display: none;
   }
