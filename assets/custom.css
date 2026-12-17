@@ -637,4 +637,5 @@ h2, .h2{
 
 .product-price *{
   font-size: var(--fs-subheading);
+  line-height: 1.3;
 }
