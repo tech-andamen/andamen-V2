@@ -625,6 +625,6 @@ h2, .h2{
 
 .small-text{
   color: inherit;
-  opacity: 0.85;
+  opacity: 0.5;
   font-size: calc(var(--fs-paragraph) * 0.75);
 }
