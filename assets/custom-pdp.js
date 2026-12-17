@@ -2,6 +2,7 @@
 class ProductGallery extends HTMLElement {
   constructor() {
     super();
+
     this.currentIndex = 0;
     this.scale = 1;
     this.minScale = 1;
@@ -18,6 +19,11 @@ class ProductGallery extends HTMLElement {
     this.previousFocus = null;
     this.transitionDirection = 1;
     this.sliderFrame = null;
+
+    this.magnifierZoom = 2.5;
+    this.magnifierSize = 400;
+    this.magnifierPointer = null;
+    this.activeMagnifierMedia = null;
   }
 
   connectedCallback() {
@@ -44,6 +50,9 @@ class ProductGallery extends HTMLElement {
     this.dots = this.querySelector('[data-pg-dots]');
     this.zoomControls = this.querySelector('[data-pg-zoom-controls]');
 
+    this.desktopGrid = this.querySelector('.pg-desktop-grid');
+    this.magnifierImage = new Image();
+
     if (!this.lightbox || !this.stage || !this.content) return;
 
     this.buildThumbnails();
@@ -58,18 +67,18 @@ class ProductGallery extends HTMLElement {
     this.magnifier.className = 'pg-magnifier';
     document.body.appendChild(this.magnifier);
 
-    this.desktopGrid.addEventListener('pointermove', event => {
+    this.desktopGrid.addEventListener('pointermove', this.handleMagnifierMove = event => {
       if (event.pointerType === 'touch') return;
 
       const item = event.target.closest('.pg-grid-item');
 
-      if (!item) {
+      if (!item || !this.desktopGrid.contains(item)) {
         this.hideMagnifier();
         return;
       }
 
       const index = Number(item.dataset.pgOpen);
-      const media = this.sources[index];
+      const media = this.sources.find(source => source.index === index);
 
       if (!media || media.type !== 'image' || !media.full) {
         this.hideMagnifier();
@@ -79,30 +88,48 @@ class ProductGallery extends HTMLElement {
       this.updateMagnifier(item, media, event);
     });
 
-    this.desktopGrid.addEventListener('pointerleave', () => {
+    this.desktopGrid.addEventListener('pointerleave', this.handleMagnifierLeave = () => {
       this.hideMagnifier();
     });
   }
 
   updateMagnifier(item, media, event) {
-    const image = this.magnifierImage;
+    if (!this.magnifier || !this.magnifierImage) return;
+
     const rect = item.getBoundingClientRect();
-    const size = 400;
-    const zoom = this.magnifierZoom;
+    const size = this.magnifierSize;
 
-    if (image.src !== media.full) {
-      image.onload = () => {
-        if (this.activeMagnifierMedia === media.full) {
-          this.updateMagnifier(item, media, event);
-        }
-      };
+    this.magnifierPointer = {
+      item,
+      media,
+      clientX: event.clientX,
+      clientY: event.clientY
+    };
 
+    if (this.magnifierImage.src !== media.full) {
       this.activeMagnifierMedia = media.full;
-      image.src = media.full;
+      this.magnifierImage.onload = () => {
+        if (this.activeMagnifierMedia !== media.full) return;
+        this.renderMagnifier();
+      };
+      this.magnifierImage.onerror = () => this.hideMagnifier();
+      this.magnifierImage.src = media.full;
       return;
     }
 
-    if (!image.complete || !image.naturalWidth) return;
+    this.renderMagnifier();
+  }
+
+  renderMagnifier() {
+    const pointer = this.magnifierPointer;
+    const image = this.magnifierImage;
+
+    if (!pointer || !image.complete || !image.naturalWidth) return;
+
+    const { item, media, clientX, clientY } = pointer;
+    const rect = item.getBoundingClientRect();
+    const size = this.magnifierSize;
+    const zoom = this.magnifierZoom;
 
     const scale = Math.max(
       rect.width / image.naturalWidth,
@@ -115,8 +142,8 @@ class ProductGallery extends HTMLElement {
     const backgroundWidth = renderedWidth * zoom;
     const backgroundHeight = renderedHeight * zoom;
 
-    const pointerX = event.clientX - rect.left;
-    const pointerY = event.clientY - rect.top;
+    const pointerX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    const pointerY = Math.max(0, Math.min(rect.height, clientY - rect.top));
 
     const imageX = (
       pointerX + (renderedWidth - rect.width) / 2
@@ -137,33 +164,33 @@ class ProductGallery extends HTMLElement {
     );
 
     this.magnifier.style.backgroundImage = `url("${media.full}")`;
-    this.magnifier.style.backgroundSize =
-      `${backgroundWidth}px ${backgroundHeight}px`;
+    this.magnifier.style.backgroundSize = `${backgroundWidth}px ${backgroundHeight}px`;
+    this.magnifier.style.backgroundPosition = `${backgroundX}px ${backgroundY}px`;
 
-    this.magnifier.style.backgroundPosition =
-      `${backgroundX}px ${backgroundY}px`;
-
-    let left = event.clientX + 24;
-    let top = event.clientY + 24;
+    let left = clientX + 24;
+    let top = clientY + 24;
 
     if (left + size > window.innerWidth) {
-      left = event.clientX - size - 24;
+      left = clientX - size - 24;
     }
 
     if (top + size > window.innerHeight) {
-      top = event.clientY - size - 24;
+      top = clientY - size - 24;
     }
 
-    this.magnifier.style.left = `${Math.max(0, left)}px`;
-    this.magnifier.style.top = `${Math.max(0, top)}px`;
+    left = Math.max(0, Math.min(left, window.innerWidth - size));
+    top = Math.max(0, Math.min(top, window.innerHeight - size));
+
+    this.magnifier.style.left = `${left}px`;
+    this.magnifier.style.top = `${top}px`;
 
     this.magnifier.classList.add('is-visible');
   }
 
   hideMagnifier() {
     this.magnifier?.classList.remove('is-visible');
+    this.magnifierPointer = null;
   }
-
 
   buildThumbnails() {
     if (!this.thumbnails) return;
@@ -320,6 +347,8 @@ class ProductGallery extends HTMLElement {
   openLightbox(index, trigger) {
     if (this.isOpen || !this.sources[index]) return;
 
+    this.hideMagnifier();
+
     this.isOpen = true;
     this.previousFocus = trigger || document.activeElement;
     this.lightbox.hidden = false;
@@ -363,7 +392,7 @@ class ProductGallery extends HTMLElement {
   }
 
   showMedia(index, direction = 1) {
-    const media = this.sources[index];
+    const media = this.sources.find(source => source.index === index);
     if (!media) return;
 
     this.currentIndex = index;
@@ -700,7 +729,7 @@ class ProductGallery extends HTMLElement {
     if (!this.sources.length) return;
 
     const nextIndex = (this.currentIndex + 1) % this.sources.length;
-    const nextMedia = this.sources[nextIndex];
+    const nextMedia = this.sources.find(source => source.index === nextIndex);
 
     if (nextMedia?.type === 'image' && nextMedia.full) {
       const preload = new Image();
@@ -715,12 +744,14 @@ class ProductGallery extends HTMLElement {
       window.removeEventListener('resize', this.handleSliderResize);
     }
 
+    if (this.desktopGrid) {
+      this.desktopGrid.removeEventListener('pointermove', this.handleMagnifierMove);
+      this.desktopGrid.removeEventListener('pointerleave', this.handleMagnifierLeave);
+    }
+
     cancelAnimationFrame(this.sliderFrame);
     document.body.classList.remove('pg-lock-scroll');
 
-    this.desktopGrid = this.querySelector('.pg-desktop-grid');
-    this.magnifierImage = new Image();
-    this.magnifierZoom = 2.5;
     this.magnifier?.remove();
   }
 }
@@ -730,20 +761,20 @@ if (!customElements.get('product-gallery')) {
 }
 
 const gallery = document.querySelector(
-  '.product-gallery'
+  '.product-info > .row > .product-gallery.col-12.col-lg-7 > product-gallery'
 );
 
 if (gallery) {
   let ticking = false;
 
   window.addEventListener('scroll', () => {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        gallery.classList.toggle('is-scrolling', window.scrollY > 40);
-        ticking = false;
-      });
+    if (ticking) return;
 
-      ticking = true;
-    }
+    window.requestAnimationFrame(() => {
+      gallery.classList.toggle('is-scrolling', window.scrollY > 40);
+      ticking = false;
+    });
+
+    ticking = true;
   }, { passive: true });
 }
