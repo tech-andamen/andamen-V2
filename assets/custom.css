@@ -24,6 +24,8 @@
 
   --font-heading: "Jost", sans-serif;
   --font-base: "Poppins", sans-serif;
+
+  --color-grey: #ccc;
 }
 
 @media (max-width: 767px) {
