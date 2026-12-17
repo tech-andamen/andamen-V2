@@ -563,3 +563,8 @@ body.pg-lock-scroll {
   }
 }
 
+.seo-description {
+  color: inherit;
+  opacity: 1;
+  font-size: calc(var(--fs-paragraph) * 0.75);
+}
