@@ -569,6 +569,9 @@ body.pg-lock-scroll {
   }
 }
 
+.product-details > * {
+  margin-bottom: var(--spacing-3);
+}
 
 .product-features {
   border-block: 1px solid var(--border-light);
