@@ -53,6 +53,8 @@
   font-family: var(--font-base);
   font-size: var(--fs-paragraph);
   letter-spacing: 0;
+  margin: 0;
+  padding: 0;
 }
 
 body, p, ul li, ol li{
