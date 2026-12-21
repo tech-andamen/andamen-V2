@@ -639,7 +639,7 @@ body.pg-lock-scroll {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    padding: 10px 12px 0;
+    padding: var(--spacing-3);
     overflow: hidden;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
