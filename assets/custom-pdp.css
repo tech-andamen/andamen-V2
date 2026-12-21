@@ -17,7 +17,7 @@
     z-index: 2;
     background: #fff;
     min-height: auto;
-    border-radius: var(--spacing-4) var(--spacing-4) 0 0;
+    border-radius: calc(var(--spacing-4)*2) calc(var(--spacing-4)*2) 0 0;
     margin-bottom: -1px;
     padding-block: var(--grid-gutter-x);
   }
@@ -108,7 +108,7 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  border-radius: 0 0 var(--spacing-4) var(--spacing-4);
+  border-radius: 0 0 calc(var(--spacing-4)*2) calc(var(--spacing-4)*2);
 }
 
 .pg-mobile-track::-webkit-scrollbar,
