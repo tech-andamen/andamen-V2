@@ -108,7 +108,6 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  border-radius: 0 0 calc(var(--spacing-4)*2) calc(var(--spacing-4)*2);
 }
 
 .pg-mobile-track::-webkit-scrollbar,
