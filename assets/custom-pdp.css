@@ -895,7 +895,7 @@ body.pg-lock-scroll {
     flex-basis: 64px;
     width: 64px;
     height: 70px;
-    border-radius: 15px;
+    border-radius: var(--spacing);
   }
   .product--color--variants.v3.andamen-pdp-swatches .product--color--variant img { border-radius: var(--spacing); }
   .product--color--variants.v3.andamen-pdp-swatches .product--color--more {
