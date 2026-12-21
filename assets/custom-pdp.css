@@ -451,6 +451,10 @@ body.pg-lock-scroll {
     padding: 0;
   }
 
+  .pg-lightbox-header {
+    padding: var(--spacing-4);
+  }
+
   .pg-lightbox-overlay {
     background: rgba(0,0,0,.94);
     backdrop-filter: blur(3px);
