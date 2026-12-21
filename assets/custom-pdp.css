@@ -448,7 +448,7 @@ body.pg-lock-scroll {
   }
 
   .pg-lightbox-container {
-    padding: 12px 12px 16px;
+    padding: 0;
   }
 
   .pg-lightbox-overlay {
