@@ -488,6 +488,10 @@ body.pg-lock-scroll {
     flex-basis: 70px;
   }
 
+  .pg-thumbnails{
+    padding: var(--spacing-4);
+  }
+
   .pg-thumbnail-wrapper {
     padding-top: 10px;
   }
