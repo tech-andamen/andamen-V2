@@ -20,7 +20,6 @@
     border-radius: calc(var(--spacing-4)*2) calc(var(--spacing-4)*2) 0 0;
     margin-bottom: -1px;
     padding-block: var(--grid-gutter-x);
-    margin-top: -30px;
   }
 }
 
