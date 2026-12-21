@@ -196,7 +196,7 @@
 
 .pg-lightbox-counter {
   display: flex;
-  gap: 7px;
+  gap: var(--spacing-2);
   font-size: 13px;
   letter-spacing: .04em;
 }
@@ -345,7 +345,7 @@
   padding: 0;
   overflow: hidden;
   border: 3px solid #fff;
-  border-radius: 7px;
+  border-radius: var(--spacing-2);
   background: transparent;
   opacity: 1;
   cursor: pointer;
@@ -547,7 +547,7 @@ body.pg-lock-scroll {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: var(--spacing-2);
   padding: 12px 0;
   position: absolute;
   bottom: 10px;
