@@ -550,7 +550,7 @@ body.pg-lock-scroll {
   gap: var(--spacing-2);
   padding: 12px 0;
   position: absolute;
-  bottom: 30px;
+  bottom: 0;
   left: auto;
   width: 100%;
 }
