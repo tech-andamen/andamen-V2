@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&family=Poppins:wght@300;400;500;600&display=swap');
 
 :root {
+  --accent: #a77737;
   --container-width: 1300px;
   --section-gap: 40px;
   --inner-gap: 24px;
