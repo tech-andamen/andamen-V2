@@ -230,7 +230,7 @@
       }
       .product--color--variants.v3.andamen-card-swatches .product--color--more:hover,
       .product--color--variants.v3.andamen-card-swatches .product--color--more:focus-visible {
-        border-color: #B99A5B;
+        border-color: var(--accent);
       }
     </style>
   {% endif %}
@@ -238,9 +238,6 @@
   {% if is_pdp %}
     <style>
       /* PDP thumbnail presentation only; drawer, mapping and interactions remain unchanged. */
-      .andamen-pdp-color-title {
-        
-      }
       .andamen-pdp-color-title b { font-weight: 700; }
       .product--color--variants.v3.andamen-pdp-swatches {
         display: flex;
@@ -299,7 +296,7 @@
       }
       .product--color--variants.v3.andamen-pdp-swatches .product--color--more:hover,
       .product--color--variants.v3.andamen-pdp-swatches .product--color--more:focus-visible {
-        border-color: #B99A5B;
+        border-color: var(--accent);
       }
       @media (max-width: 640px) {
         .product--color--variants.v3.andamen-pdp-swatches { gap: 8px; }
@@ -425,60 +422,7 @@
       </div>
     </div>
     <style>
-      /* Andamen swatch drawer: flex layout with gap-based spacing. */
-      .color-drawer { position:fixed; inset:0; z-index:99999; visibility:hidden; pointer-events:none; }
-      .color-drawer.is-open { visibility:visible; pointer-events:auto; }
-      .color-drawer__overlay { position:absolute; inset:0; background:rgba(19,34,28,.42); opacity:0; transition:opacity .25s; }
-      .color-drawer.is-open .color-drawer__overlay { opacity:1; }
-      .color-drawer__panel { position:absolute; top:0; right:0; bottom:0; width:min(900px,100%); overflow-y:auto; overscroll-behavior:contain; background:#faf8f4; color:#18362b; padding:32px; transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; gap:16px; }
-      .color-drawer.is-open .color-drawer__panel { transform:translateX(0); }
-      .color-drawer__header { display:flex; justify-content:space-between; align-items:center; gap:20px; }
-      .color-drawer__header h3 { font-size:16px; line-height:1.2; letter-spacing:-.025em; font-weight:400; margin:0; }
-      .color-drawer__close { border:0; background:transparent; color:inherit; font-size:30px; cursor:pointer; line-height:1; padding:5px 2px; }
-      .color-drawer__total {  border-bottom:2px solid #B99A5B; text-align:left; font-size:18px; font-weight:400; margin:0; }
-      .color-drawer__tabs { display:flex; border-bottom:1px solid #dadbd4; }
-      .color-drawer__tabs:not(:has([data-tab="sale"]:not([hidden]))) .color-drawer__tab { text-align:left; padding-left:0; padding-right:0; }
-      .color-drawer__tab { flex:1 1 0; background:transparent; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; color:inherit; font:inherit; font-size:18px; font-weight:400; line-height:1.2; padding:10px 8px 12px; cursor:pointer; text-align:center; transition:border-color .2s,color .2s; }
-      .color-drawer__tab:not(.is-active) { color:#727a72; }
-      .color-drawer__tab:hover { color:#18362b; }
-      .color-drawer__tab.is-active { border-bottom-color:#18362b; color:#18362b; }
-      .color-drawer__tab[hidden], .color-drawer__families[hidden] { display:none; }
-      /* discount tags only on the "Colours on sale" tab, unless the theme setting
-         "Show discount tag in All colors tab" is on (.color-drawer--badges-all) */
-      .color-drawer:not(.is-sale-tab):not(.color-drawer--badges-all) .color-drawer__img .color-drawer__badge.badges { display:none !important; }
-      /* full-width strip along the bottom of the image */
-      .color-drawer__img .color-drawer__badge.badges { position:absolute; bottom:0; left:0; right:0; top:auto; z-index:1; width:100% !important; margin:0 !important; display:flex !important; flex-direction:column; align-items:stretch; pointer-events:none; }
-      .color-drawer__img .color-drawer__badge .badge { margin:0; width:100%; box-sizing:border-box; display:flex; justify-content:center; align-items:center; gap:4px; text-align:center; }
-      .color-drawer__families { display:flex; gap:9px; flex-wrap:wrap; }
-      .color-drawer__families button { background:transparent; color:inherit; border:1px solid #dadbd4; padding:12px 17px; min-height:47px; cursor:pointer; font:inherit; font-size:14px; line-height:1.2; transition:background .2s,border-color .2s; }
-      .color-drawer__families button:hover { border-color:#B99A5B; }
-      .color-drawer__families button.is-active { border-color:#B99A5B; background:#F5EBD7; }
-      .color-drawer__result-count { font-size:12px; letter-spacing:.03em; color:#727a72; margin:0; }
-      .color-drawer__grid { display:flex; flex-wrap:wrap; align-items:stretch; gap:19px 11px; }
-      .color-drawer__item { position:relative; display:flex; flex-direction:column; gap:0; flex:0 0 calc((100% - 55px)/6); text-decoration:none; color:inherit; text-align:left; min-width:0; box-sizing:border-box; border:2px solid transparent; box-shadow:none; }
-      .color-drawer__item::after { display:none; }
-      .color-drawer__item[hidden] { display:none !important; }
-      .color-drawer__img { position:relative; display:flex; width:100%; overflow:hidden; border:0; padding:0; aspect-ratio:3/4; background:#ece9e2; }
-      .color-drawer__img img { width:100%; height:100%; object-fit:cover; display:block; padding:0; border:0; }
-      .color-drawer__item.is-active { border-color:#B99A5B; background:#B99A5B; }
-      .color-drawer__item.is-active .color-drawer__img { outline:none; }
-      .color-drawer__label { display:block; font-size:12px; line-height:1.35; padding:8px 4px; overflow-wrap:anywhere; }
-      .color-drawer__empty { margin:0; }
-      html.color-drawer-lock { overflow:hidden; }
-      @media (max-width:900px) { .color-drawer__item { flex-basis:calc((100% - 44px)/5); } }
-      @media (max-width:640px) {
-        .color-drawer__panel { padding:16px; gap:8px; }
-        .color-drawer__header h3 { font-size:23px; }
-        .color-drawer__total { font-size:17px; }
-        .color-drawer__tab { font-size:15px; padding:8px 4px 10px; }
-        .color-drawer__img .color-drawer__badge .badge { font-size:.9rem; padding:.45rem .6rem .4rem; }
-        .color-drawer__families { gap:7px; }
-        .color-drawer__families button { padding:9px 12px; min-height:40px; font-size:13px; }
-        .color-drawer__grid { gap:15px 9px; }
-        .color-drawer__item { flex-basis:calc((100% - 18px)/3); }
-        .color-drawer__label { font-size:11px; }
-      }
-      @media(prefers-reduced-motion:reduce) { .color-drawer__panel,.color-drawer__overlay,.color-drawer__families button { transition:none; } }
+      
     </style>
     <script>
       (function () {
