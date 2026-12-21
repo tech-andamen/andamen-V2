@@ -1,0 +1,675 @@
+{% liquid
+  assign shown_count = 0
+  assign total_count = 0
+  assign color_group = product.metafields.custom.swatch_group_v2.value
+  assign swatch_source = 'v2'
+
+  if color_group == blank
+    assign color_group_id = product.metafields.custom.color_group_id.value | append: '' | strip
+    if color_group_id != blank
+      assign color_group = shop.metaobjects.color_groups[color_group_id]
+    endif
+    if color_group == blank
+      assign color_group = product.metafields.custom.color_group_ref.value
+    endif
+    assign swatch_source = 'legacy_metaobject'
+  endif
+
+  if color_group != blank
+    assign swatch_entries = color_group.products.value
+  elsif product.metafields.custom.color_variants != blank
+    assign swatch_source = 'legacy_handles'
+    assign swatch_entries = product.metafields.custom.color_variants.value | split: ','
+  endif
+
+  assign is_pdp = false
+  if template.name == 'product' and is_card != true
+    assign is_pdp = true
+  endif
+
+  assign effective_limit = limit
+  if is_pdp and effective_limit == blank
+    assign effective_limit = 3
+  endif
+%}
+
+{% liquid
+  assign eligible_swatch_count = 0
+  if swatch_entries != blank
+    for swatch_entry in swatch_entries
+      assign linked_product = swatch_entry
+      if swatch_source == 'legacy_handles'
+        assign product_handle = swatch_entry | strip | downcase
+        assign linked_product = all_products[product_handle]
+      endif
+      if linked_product.available and linked_product.published_at != blank and linked_product.url != blank
+        assign eligible_swatch_count = eligible_swatch_count | plus: 1
+      endif
+    endfor
+  endif
+%}
+
+{% if eligible_swatch_count > 1 %}
+  {% if is_pdp %}
+    {% assign varient_color = product.selected_or_first_available_variant.option1 %}
+    <h6 class="varient__title color-varients-title quick-add-hidden andamen-pdp-color-title">
+      Color: <b>{{ varient_color }}</b>
+    </h6>
+  {% endif %}
+
+  <div class="product--color--variants v3{% if is_pdp %} andamen-pdp-swatches{% elsif is_card %} andamen-card-swatches{% endif %}">
+    {% comment %} 1) Active product first {% endcomment %}
+    {% for swatch_entry in swatch_entries %}
+      {% liquid
+        assign linked_product = swatch_entry
+        if swatch_source == 'legacy_handles'
+          assign product_handle = swatch_entry | strip | downcase
+          assign linked_product = all_products[product_handle]
+        endif
+      %}
+      {% if linked_product.handle == product.handle and linked_product.available and linked_product.published_at != blank and linked_product.url != blank %}
+        <a href="{{ linked_product.url }}" class="product--color--variant active">
+          {% if is_card %}
+            {% assign card_swatch = linked_product.metafields.custom.variant_swatch.value %}
+            {% if card_swatch != blank %}
+              {% if card_swatch.preview_image %}
+                {{
+                  card_swatch.preview_image
+                  | image_url: width: 160
+                  | image_tag: loading: 'lazy', alt: linked_product.title
+                }}
+              {% else %}
+                <img
+                  src="{{ linked_product.metafields.custom.variant_swatch | file_url }}"
+                  loading="lazy"
+                  fetchpriority="auto"
+                  alt="{{ linked_product.title | escape }}"
+                >
+              {% endif %}
+            {% else %}
+              <img
+                src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/{{ linked_product.handle | downcase }}.jpg"
+                loading="lazy"
+                fetchpriority="auto"
+                alt="{{ linked_product.title | escape }}"
+              >
+            {% endif %}
+          {% elsif linked_product.featured_image %}
+            {{
+              linked_product.featured_image
+              | image_url: width: 160
+              | image_tag: loading: 'lazy', alt: linked_product.title
+            }}
+          {% endif %}
+        </a>
+        {% assign shown_count = shown_count | plus: 1 %}
+        {% assign total_count = total_count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+
+    {% comment %} 2) In-stock colors {% endcomment %}
+    {% for swatch_entry in swatch_entries %}
+      {% liquid
+        assign linked_product = swatch_entry
+        if swatch_source == 'legacy_handles'
+          assign product_handle = swatch_entry | strip | downcase
+          assign linked_product = all_products[product_handle]
+        endif
+      %}
+      {% if linked_product.handle != product.handle and linked_product.available and linked_product.published_at != blank and linked_product.url != blank %}
+        {% capture color_variant %}
+          <a href="{{ linked_product.url }}" class="product--color--variant">
+            {% if is_card %}
+                        {% assign card_swatch = linked_product.metafields.custom.variant_swatch.value %}
+                        {% if card_swatch != blank %}
+                          {% if card_swatch.preview_image %}
+                            {{ card_swatch.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: linked_product.title }}
+                          {% else %}
+                            <img src="{{ linked_product.metafields.custom.variant_swatch | file_url }}" loading="lazy" fetchpriority="auto" alt="{{ linked_product.title | escape }}">
+                          {% endif %}
+                        {% else %}
+                          <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/{{ linked_product.handle | downcase }}.jpg" loading="lazy" fetchpriority="auto" alt="{{ linked_product.title | escape }}">
+                        {% endif %}
+                      {% elsif linked_product.featured_image %}
+                        {{ linked_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: linked_product.title }}
+                      {% endif %}
+          </a>
+        {% endcapture %}
+
+        {% if effective_limit %}
+          {% if shown_count < effective_limit %}
+            {{ color_variant }}
+            {% assign shown_count = shown_count | plus: 1 %}
+          {% endif %}
+        {% else %}
+          {{ color_variant }}
+        {% endif %}
+        {% assign total_count = total_count | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+
+    {% if effective_limit %}
+      {% assign remaining_count = total_count | minus: shown_count %}
+      {% if remaining_count > 0 %}
+        {% if is_pdp %}
+          <button
+            type="button"
+            class="product--color--more js-color-drawer-open"
+            data-drawer="color-drawer-{{ product.id }}"
+          >
+            +{{ remaining_count }} colors
+          </button>
+        {% else %}
+          <a href="{{ product.url }}" class="product--color--more">+{{ remaining_count }} more</a>
+        {% endif %}
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {% if is_card %}
+    <style>
+      /* Compact colour swatches for collection and homepage product cards only. */
+      .product--color--variants.v3.andamen-card-swatches {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 3px;
+      }
+      .product--color--variants.v3.andamen-card-swatches .product--color--variant {
+        box-sizing: border-box;
+        display: flex;
+        flex: 0 0 25px;
+        width: 25px;
+        height: 25px;
+        min-width: 0;
+        padding: 3px;
+        border: 2px solid #dddddd;
+        border-radius: 50%;
+        background: #fff;
+        overflow: hidden;
+        box-shadow: none;
+        text-decoration: none;
+        transition: border-color .15s ease;
+      }
+      .product--color--variants.v3.andamen-card-swatches .product--color--variant.active,
+      .product--color--variants.v3.andamen-card-swatches .product--color--variant:hover,
+      .product--color--variants.v3.andamen-card-swatches .product--color--variant:focus-visible {
+        border-color: #B99A5B;
+      }
+      .product--color--variants.v3.andamen-card-swatches .product--color--variant img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center top;
+      }
+      .product--color--variants.v3.andamen-card-swatches .product--color--more {
+        box-sizing: border-box;
+        display: inline-flex;
+        flex: 0 0 auto;
+        min-height: 25px;
+        min-width: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 0 6px;
+        border: 1px solid #dddddd;
+        border-radius: 999px;
+        background: #fff;
+        color: #202020;
+        font-size: 10px;
+        font-weight: 400;
+        line-height: 1.2;
+        white-space: nowrap;
+        text-decoration: none;
+        box-shadow: none;
+        transition: border-color .15s ease;
+      }
+      .product--color--variants.v3.andamen-card-swatches .product--color--more:hover,
+      .product--color--variants.v3.andamen-card-swatches .product--color--more:focus-visible {
+        border-color: #B99A5B;
+      }
+    </style>
+  {% endif %}
+
+  {% if is_pdp %}
+    <style>
+      /* PDP thumbnail presentation only; drawer, mapping and interactions remain unchanged. */
+      .andamen-pdp-color-title {
+        font-size: 12px;
+        font-weight: 400;
+        letter-spacing: .12em;
+      }
+      .andamen-pdp-color-title b { font-weight: 700; }
+      .product--color--variants.v3.andamen-pdp-swatches {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+      }
+      .product--color--variants.v3.andamen-pdp-swatches .product--color--variant {
+        box-sizing: border-box;
+        display: flex;
+        flex: 0 0 74px;
+        width: 74px;
+        height: 80px;
+        min-width: 0;
+        padding: 4px;
+        overflow: hidden;
+        border: 2px solid #dddddd;
+        border-radius: 17px;
+        background: #fff;
+        box-shadow: none;
+        text-decoration: none;
+        opacity: 1;
+        transition: border-color .15s ease;
+      }
+      .product--color--variants.v3.andamen-pdp-swatches .product--color--variant.active,
+      .product--color--variants.v3.andamen-pdp-swatches .product--color--variant:hover {
+        border-color: #B99A5B;
+      }
+      .product--color--variants.v3.andamen-pdp-swatches .product--color--variant img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 11px;
+        object-fit: cover;
+        object-position: center top;
+      }
+      .product--color--variants.v3.andamen-pdp-swatches .product--color--more {
+        box-sizing: border-box;
+        display: flex;
+        flex: 0 0 74px;
+        width: 74px;
+        height: 80px;
+        min-width: 0;
+        padding: 6px;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.25;
+        font-size: 12px;
+        font-weight: 500;
+        color: #202020;
+        background: #f3f3f3;
+        border: 2px solid #dddddd;
+        border-radius: 17px;
+        box-shadow: none;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .product--color--variants.v3.andamen-pdp-swatches .product--color--more:hover,
+      .product--color--variants.v3.andamen-pdp-swatches .product--color--more:focus-visible {
+        border-color: #B99A5B;
+      }
+      @media (max-width: 640px) {
+        .product--color--variants.v3.andamen-pdp-swatches { gap: 8px; }
+        .product--color--variants.v3.andamen-pdp-swatches .product--color--variant {
+          flex-basis: 64px;
+          width: 64px;
+          height: 70px;
+          border-radius: 15px;
+        }
+        .product--color--variants.v3.andamen-pdp-swatches .product--color--variant img { border-radius: 9px; }
+        .product--color--variants.v3.andamen-pdp-swatches .product--color--more {
+          flex-basis: 64px;
+          width: 64px;
+          height: 70px;
+          padding: 4px;
+          font-size: 11px;
+          border-radius: 15px;
+        }
+      }
+    </style>
+  {% endif %}
+
+  {% comment %} Product-level colour drawer: one tile per linked product. {% endcomment %}
+  {% if is_pdp and remaining_count > 0 %}
+    <div
+      class="color-drawer{% if settings.swatch_sale_badge_all_tab %} color-drawer--badges-all{% endif %}"
+      id="color-drawer-{{ product.id }}"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Select a colour"
+      tabindex="-1"
+    >
+      <div class="color-drawer__overlay" data-color-drawer-close></div>
+      <div class="color-drawer__panel" role="document">
+        <div class="color-drawer__header">
+          <h3>Select a Color</h3>
+          <button type="button" class="color-drawer__close" data-color-drawer-close aria-label="Close colour selector">
+            &times;
+          </button>
+        </div>
+        <div class="color-drawer__tabs" role="tablist" aria-label="Colour list">
+          <button type="button" class="color-drawer__tab is-active" role="tab" aria-selected="true" data-tab="all">
+            All colors (<span data-count-all>{{ total_count }}</span>)
+          </button>
+          {% if settings.swatch_sale_tab_enable %}
+            <button type="button" class="color-drawer__tab" role="tab" aria-selected="false" data-tab="sale" hidden>
+              Colors on sale (<span data-count-sale>0</span>)
+            </button>
+          {% endif %}
+        </div>
+        <div class="color-drawer__families" data-families aria-label="Filter by colour family"></div>
+        {% if settings.swatch_sale_tab_enable %}
+          <div class="color-drawer__families color-drawer__discounts" data-discounts aria-label="Filter by discount" hidden></div>
+        {% endif %}
+        <p class="color-drawer__result-count" data-visible-count aria-live="polite"></p>
+        <div class="color-drawer__grid">
+          {% comment %} Keep every product even when several products share the same colour. {% endcomment %}
+          {% for swatch_entry in swatch_entries %}
+            {% liquid
+              assign linked_product = swatch_entry
+              if swatch_source == 'legacy_handles'
+                assign product_handle = swatch_entry | strip | downcase
+                assign linked_product = all_products[product_handle]
+              endif
+            %}
+            {% if linked_product.available and linked_product.published_at != blank and linked_product.url != blank %}
+              {% assign color_name = linked_product.metafields.custom.swatch_color.value
+                | default: linked_product.selected_or_first_available_variant.option1
+                | default: linked_product.title
+              %}
+              {% assign family = linked_product.metafields.custom.color_family.value
+                | default: color_name
+                | strip
+                | downcase
+              %}
+              {% liquid
+                # Discount % - same formula as the "Save X%" badge (snippets/badge.liquid):
+                # product price vs compare-at price, rounded to the nearest 5.
+                assign discount_pct = 0
+                if linked_product.compare_at_price > linked_product.price
+                  assign discount_diff = linked_product.compare_at_price | minus: linked_product.price | times: 100
+                  assign discount_pct = discount_diff | divided_by: linked_product.compare_at_price | abs | divided_by: 5.0 | round | times: 5
+                endif
+              %}
+              <a
+                href="{{ linked_product.url }}"
+                class="color-drawer__item{% if linked_product.id == product.id %} is-active{% endif %}"
+                data-family="{{ family | escape }}"
+                data-discount="{{ discount_pct }}"
+                data-available="true"
+                {% if linked_product.id == product.id %}
+                  aria-current="page"
+                {% endif %}
+                aria-label="{{ linked_product.title | escape }}"
+              >
+                <span class="color-drawer__img">
+                  {% if discount_pct > 0 and settings.swatch_sale_badge_enable %}
+                    {%- comment -%} Same markup/classes as snippets/badge.liquid, so it uses the site's "Save X%" badge style {%- endcomment -%}
+                    <div class="badges new{% if settings.enable_sale_ui %} ws-badges{% endif %} color-drawer__badge">
+                      <span class="badge badge-discount{% if settings.enable_sale_ui %} ws-ribbon__row ws-ribbon__row--save{% endif %}">
+                        {%- if settings.enable_sale_ui -%}
+                          <svg class="ws-icon ws-icon--sparkle" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z"/></svg>
+                        {%- endif -%}
+                        Save {{ discount_pct }}%
+                      </span>
+                    </div>
+                  {% endif %}
+                  {% if linked_product.featured_image %}
+                    {{
+                      linked_product.featured_image
+                      | image_url: width: 320
+                      | image_tag: loading: 'lazy', widths: '100, 160, 240, 320', alt: color_name
+                    }}
+                  {% endif %}
+                </span>
+                <span class="color-drawer__label">{{ color_name }}</span>
+              </a>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <p class="color-drawer__empty" data-empty hidden>No products match these filters.</p>
+      </div>
+    </div>
+    <style>
+      /* Andamen swatch drawer: flex layout with gap-based spacing. */
+      .color-drawer { position:fixed; inset:0; z-index:99999; visibility:hidden; pointer-events:none; }
+      .color-drawer.is-open { visibility:visible; pointer-events:auto; }
+      .color-drawer__overlay { position:absolute; inset:0; background:rgba(19,34,28,.42); opacity:0; transition:opacity .25s; }
+      .color-drawer.is-open .color-drawer__overlay { opacity:1; }
+      .color-drawer__panel { position:absolute; top:0; right:0; bottom:0; width:min(900px,100%); overflow-y:auto; overscroll-behavior:contain; background:#faf8f4; color:#18362b; padding:32px; transform:translateX(100%); transition:transform .25s ease; display:flex; flex-direction:column; gap:16px; }
+      .color-drawer.is-open .color-drawer__panel { transform:translateX(0); }
+      .color-drawer__header { display:flex; justify-content:space-between; align-items:center; gap:20px; }
+      .color-drawer__header h3 { font-size:16px; line-height:1.2; letter-spacing:-.025em; font-weight:400; margin:0; }
+      .color-drawer__close { border:0; background:transparent; color:inherit; font-size:30px; cursor:pointer; line-height:1; padding:5px 2px; }
+      .color-drawer__total {  border-bottom:2px solid #B99A5B; text-align:left; font-size:18px; font-weight:400; margin:0; }
+      .color-drawer__tabs { display:flex; border-bottom:1px solid #dadbd4; }
+      .color-drawer__tabs:not(:has([data-tab="sale"]:not([hidden]))) .color-drawer__tab { text-align:left; padding-left:0; padding-right:0; }
+      .color-drawer__tab { flex:1 1 0; background:transparent; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; color:inherit; font:inherit; font-size:18px; font-weight:400; line-height:1.2; padding:10px 8px 12px; cursor:pointer; text-align:center; transition:border-color .2s,color .2s; }
+      .color-drawer__tab:not(.is-active) { color:#727a72; }
+      .color-drawer__tab:hover { color:#18362b; }
+      .color-drawer__tab.is-active { border-bottom-color:#18362b; color:#18362b; }
+      .color-drawer__tab[hidden], .color-drawer__families[hidden] { display:none; }
+      /* discount tags only on the "Colours on sale" tab, unless the theme setting
+         "Show discount tag in All colors tab" is on (.color-drawer--badges-all) */
+      .color-drawer:not(.is-sale-tab):not(.color-drawer--badges-all) .color-drawer__img .color-drawer__badge.badges { display:none !important; }
+      /* full-width strip along the bottom of the image */
+      .color-drawer__img .color-drawer__badge.badges { position:absolute; bottom:0; left:0; right:0; top:auto; z-index:1; width:100% !important; margin:0 !important; display:flex !important; flex-direction:column; align-items:stretch; pointer-events:none; }
+      .color-drawer__img .color-drawer__badge .badge { margin:0; width:100%; box-sizing:border-box; display:flex; justify-content:center; align-items:center; gap:4px; text-align:center; }
+      .color-drawer__families { display:flex; gap:9px; flex-wrap:wrap; }
+      .color-drawer__families button { background:transparent; color:inherit; border:1px solid #dadbd4; padding:12px 17px; min-height:47px; cursor:pointer; font:inherit; font-size:14px; line-height:1.2; transition:background .2s,border-color .2s; }
+      .color-drawer__families button:hover { border-color:#B99A5B; }
+      .color-drawer__families button.is-active { border-color:#B99A5B; background:#F5EBD7; }
+      .color-drawer__result-count { font-size:12px; letter-spacing:.03em; color:#727a72; margin:0; }
+      .color-drawer__grid { display:flex; flex-wrap:wrap; align-items:stretch; gap:19px 11px; }
+      .color-drawer__item { position:relative; display:flex; flex-direction:column; gap:0; flex:0 0 calc((100% - 55px)/6); text-decoration:none; color:inherit; text-align:left; min-width:0; box-sizing:border-box; border:2px solid transparent; box-shadow:none; }
+      .color-drawer__item::after { display:none; }
+      .color-drawer__item[hidden] { display:none !important; }
+      .color-drawer__img { position:relative; display:flex; width:100%; overflow:hidden; border:0; padding:0; aspect-ratio:3/4; background:#ece9e2; }
+      .color-drawer__img img { width:100%; height:100%; object-fit:cover; display:block; padding:0; border:0; }
+      .color-drawer__item.is-active { border-color:#B99A5B; background:#B99A5B; }
+      .color-drawer__item.is-active .color-drawer__img { outline:none; }
+      .color-drawer__label { display:block; font-size:12px; line-height:1.35; padding:8px 4px; overflow-wrap:anywhere; }
+      .color-drawer__empty { margin:0; }
+      html.color-drawer-lock { overflow:hidden; }
+      @media (max-width:900px) { .color-drawer__item { flex-basis:calc((100% - 44px)/5); } }
+      @media (max-width:640px) {
+        .color-drawer__panel { padding:16px; gap:8px; }
+        .color-drawer__header h3 { font-size:23px; }
+        .color-drawer__total { font-size:17px; }
+        .color-drawer__tab { font-size:15px; padding:8px 4px 10px; }
+        .color-drawer__img .color-drawer__badge .badge { font-size:.9rem; padding:.45rem .6rem .4rem; }
+        .color-drawer__families { gap:7px; }
+        .color-drawer__families button { padding:9px 12px; min-height:40px; font-size:13px; }
+        .color-drawer__grid { gap:15px 9px; }
+        .color-drawer__item { flex-basis:calc((100% - 18px)/3); }
+        .color-drawer__label { font-size:11px; }
+      }
+      @media(prefers-reduced-motion:reduce) { .color-drawer__panel,.color-drawer__overlay,.color-drawer__families button { transition:none; } }
+    </style>
+    <script>
+      (function () {
+        if (window.__andamenColorDrawerBound) return;
+        window.__andamenColorDrawerBound = true;
+        var previousFocus = null;
+        function initialize(drawer) {
+          if (drawer.dataset.ready) return;
+          drawer.dataset.ready = '1';
+          var items = Array.from(drawer.querySelectorAll('.color-drawer__item'));
+          var familyWrap = drawer.querySelector('[data-families]');
+          var discountWrap = drawer.querySelector('[data-discounts]');
+          var tabs = Array.from(drawer.querySelectorAll('[data-tab]'));
+          var saleTab = drawer.querySelector('[data-tab="sale"]');
+          var state = { tab: 'all', family: 'all', bucket: null };
+          function discountOf(item) {
+            return parseInt(item.dataset.discount, 10) || 0;
+          }
+          var saleItems = items.filter(function (i) {
+            return discountOf(i) > 0;
+          });
+          drawer.querySelector('[data-count-all]').textContent = items.length;
+          var saleCount = drawer.querySelector('[data-count-sale]');
+          if (saleCount) saleCount.textContent = saleItems.length;
+          if (saleTab) saleTab.hidden = saleItems.length === 0;
+
+          // Discount filters: 10% (10-19), 20% (20-29), 30% (30-39), 40% & above.
+          // Only buckets that have products are shown. "All" (default) = all sale colours.
+          var BUCKETS = [
+            { id: '10', label: '10%', min: 10, max: 19 },
+            { id: '20', label: '20%', min: 20, max: 29 },
+            { id: '30', label: '30%', min: 30, max: 39 },
+            { id: '40', label: '40% & above', min: 40, max: 100 }
+          ];
+          function inBucket(item, id) {
+            var b = BUCKETS.filter(function (x) { return x.id === id; })[0];
+            var d = discountOf(item);
+            return !!b && d >= b.min && d <= b.max;
+          }
+          if (discountWrap) [{ id: '', label: 'All' }].concat(BUCKETS
+            .filter(function (b) {
+              return saleItems.some(function (i) {
+                return inBucket(i, b.id);
+              });
+            }))
+            .forEach(function (b) {
+              var button = document.createElement('button');
+              button.type = 'button';
+              button.dataset.bucket = b.id;
+              button.textContent = b.label;
+              button.classList.toggle('is-active', b.id === '');
+              button.setAttribute('aria-pressed', String(b.id === ''));
+              discountWrap.appendChild(button);
+            });
+          var families = Array.from(
+            new Set(
+              items
+                .map(function (i) {
+                  return i.dataset.family;
+                })
+                .filter(Boolean)
+            )
+          );
+          families.sort(function (a, b) {
+            return a.localeCompare(b);
+          });
+          ['all'].concat(families).forEach(function (name) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.family = name;
+            button.textContent =
+              name === 'all'
+                ? 'All colors'
+                : name.replace(/\b\w/g, function (c) {
+                    return c.toUpperCase();
+                  });
+            button.classList.toggle('is-active', name === 'all');
+            button.setAttribute('aria-pressed', String(name === 'all'));
+            familyWrap.appendChild(button);
+          });
+          function update() {
+            var visible = 0;
+            var onSaleTab = state.tab === 'sale';
+            familyWrap.hidden = onSaleTab;
+            drawer.classList.toggle('is-sale-tab', onSaleTab); // tags only show on the sale tab
+            if (discountWrap) discountWrap.hidden = !onSaleTab;
+            items.forEach(function (item) {
+              var match = onSaleTab
+                ? discountOf(item) > 0 && (!state.bucket || inBucket(item, state.bucket))
+                : state.family === 'all' || item.dataset.family === state.family;
+              item.hidden = !match;
+              if (match) visible++;
+            });
+            drawer.querySelector('[data-visible-count]').textContent = visible + ' products';
+            drawer.querySelector('[data-empty]').hidden = visible !== 0;
+          }
+          familyWrap.addEventListener('click', function (event) {
+            var button = event.target.closest('button[data-family]');
+            if (!button) return;
+            state.family = button.dataset.family;
+            familyWrap.querySelectorAll('button').forEach(function (b) {
+              var active = b === button;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
+            update();
+          });
+          if (discountWrap) discountWrap.addEventListener('click', function (event) {
+            var button = event.target.closest('button[data-bucket]');
+            if (!button) return;
+            state.bucket = button.dataset.bucket || null; // "All" has an empty id
+            discountWrap.querySelectorAll('button').forEach(function (b) {
+              var active = b === button;
+              b.classList.toggle('is-active', active);
+              b.setAttribute('aria-pressed', String(active));
+            });
+            update();
+          });
+          tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+              state.tab = tab.dataset.tab;
+              tabs.forEach(function (t) {
+                var active = t === tab;
+                t.classList.toggle('is-active', active);
+                t.setAttribute('aria-selected', String(active));
+              });
+              update();
+            });
+          });
+          update();
+        }
+        function closeDrawer(drawer) {
+          if (!drawer) return;
+          drawer.classList.remove('is-open');
+          drawer.setAttribute('aria-hidden', 'true');
+          document.documentElement.classList.remove('color-drawer-lock');
+          if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+        }
+        document.addEventListener('click', function (event) {
+          var opener = event.target.closest('.js-color-drawer-open');
+          if (opener) {
+            var drawer = document.getElementById(opener.dataset.drawer);
+            if (!drawer) return;
+            previousFocus = opener;
+            document.querySelectorAll('body > .color-drawer[id="' + drawer.id + '"]').forEach(function (old) {
+              if (old !== drawer) old.remove();
+            });
+            if (drawer.parentNode !== document.body) document.body.appendChild(drawer);
+            initialize(drawer);
+            drawer.classList.add('is-open');
+            drawer.setAttribute('aria-hidden', 'false');
+            document.documentElement.classList.add('color-drawer-lock');
+            drawer.querySelector('.color-drawer__close').focus();
+            return;
+          }
+          if (event.target.closest('[data-color-drawer-close]'))
+            closeDrawer(document.querySelector('.color-drawer.is-open'));
+        });
+        document.addEventListener('keydown', function (event) {
+          var drawer = document.querySelector('.color-drawer.is-open');
+          if (!drawer) return;
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            closeDrawer(drawer);
+          }
+          if (event.key === 'Tab') {
+            var focusable = Array.from(drawer.querySelectorAll('button:not([disabled]), a:not([hidden])')).filter(
+              function (el) {
+                return el.getClientRects().length;
+              }
+            );
+            if (!focusable.length) return;
+            var first = focusable[0],
+              last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        });
+      })();
+    </script>
+  {% endif %}
+{% endif %}

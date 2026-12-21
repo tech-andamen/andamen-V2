@@ -21,7 +21,7 @@
       {%- render 'product-description' -%}
 
       {%- if product_type != "packaging_material" -%}
-        {%- render 'color-options-v2', product: product, append_url: append_url -%}
+        {%- render 'color-options', product: product, append_url: append_url -%}
       {%- endif -%}
 
     </div>
