@@ -890,7 +890,7 @@ body.pg-lock-scroll {
   border-color: var(--accent);
 }
 @media (max-width: 640px) {
-  .product--color--variants.v3.andamen-pdp-swatches { gap: 8px; }
+  .product--color--variants.v3.andamen-pdp-swatches { gap: var(--spacing); }
   .product--color--variants.v3.andamen-pdp-swatches .product--color--variant {
     flex-basis: 64px;
     width: 64px;
