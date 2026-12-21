@@ -903,7 +903,7 @@ class ProductGallery extends HTMLElement {
       const y = -paddingTop * rest;
 
       item.style.transform = progress > 0.999 ? '' : `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
-      item.style.borderRadius = `${topRadius}px ${topRadius}px ${bottomRadius}px ${bottomRadius}px`;
+      //item.style.borderRadius = `${topRadius}px ${topRadius}px ${bottomRadius}px ${bottomRadius}px`;
     });
   }
 
