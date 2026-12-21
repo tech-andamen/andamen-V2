@@ -25,6 +25,8 @@
 .product-gallery *,
 .product-gallery *::before,
 .product-gallery *::after,
+.pg-dock,
+.pg-dock *,
 .pg-lightbox,
 .pg-lightbox *,
 .pg-lightbox *::before,
@@ -552,90 +554,71 @@ body.pg-lock-scroll {
    Classes are added by custom-pdp.js
    ===================================================== */
 
-.pg-rail,
-.pg-backdrop {
+.pg-dock {
   display: none;
 }
 
 @media screen and (max-width: 749px) {
+  /* The gallery itself scrolls normally; only the dock sticks */
   .product-gallery.pg-collapsible {
-    /* If your header is sticky, set --pg-sticky-top to its height */
-    --pg-bar: 96px;
-    position: sticky;
-    top: var(--pg-sticky-top, 0px);
-    z-index: 3;
-    align-self: flex-start;
-    height: var(--pg-bar);
-    padding-block: 0;
-    pointer-events: none;
+    position: relative;
+    top: auto;
+    z-index: auto;
   }
 
   .pg-collapsible product-gallery {
-    position: relative;
     display: block;
-    height: var(--pg-h, auto);
-  }
-
-  /* Reserves the slider's space; never changes while scrolling */
-  .pg-collapsible ~ .product-details {
-    margin-top: calc(var(--pg-h, var(--pg-bar)) - var(--pg-bar));
-  }
-
-  .pg-collapsible .pg-mobile-track {
-    position: relative;
-    z-index: 1;
-    pointer-events: auto;
   }
 
   .pg-collapsible .pg-mobile-dots,
   .pg-collapsible .pg-mobile-nav {
-    z-index: 5;
     opacity: var(--pg-controls, 1);
-    pointer-events: auto;
   }
 
   .pg-collapsible .pg-mobile-nav:disabled {
     opacity: calc(var(--pg-controls, 1) * .3);
   }
 
-  .pg-collapsible.is-collapsing .pg-mobile-track {
+  .pg-collapsible.is-collapsing .pg-mobile {
     visibility: hidden;
   }
 
-  .pg-collapsible.is-collapsing .pg-mobile-dots,
-  .pg-collapsible.is-collapsing .pg-mobile-nav {
+  .pg-dock {
+    position: fixed;
+    z-index: var(--pg-z, 2);
+    display: block;
+    height: var(--pg-h, 0);
+    visibility: hidden;
     pointer-events: none;
   }
 
-  .pg-collapsible .pg-backdrop {
+  .pg-dock.is-collapsing {
+    visibility: visible;
+  }
+
+  .pg-dock.is-collapsed {
+    height: var(--pg-bar, 96px);
+  }
+
+  .pg-backdrop {
     position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
+    inset: 0;
     background: #fdfbf3;
     transform-origin: top;
   }
 
-  .pg-collapsible.is-collapsed .pg-backdrop {
+  .pg-dock.is-collapsed .pg-backdrop {
     box-shadow: 0 4px 14px rgba(0,0,0,.08);
   }
 
-  .pg-collapsible .pg-rail {
+  .pg-rail {
     position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 2;
+    inset: 0;
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    width: 100%;
-    height: 100%;
     padding: 10px 12px 0;
     overflow: hidden;
-    visibility: hidden;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
   }
@@ -644,12 +627,7 @@ body.pg-lock-scroll {
     display: none;
   }
 
-  .pg-collapsible.is-collapsing .pg-rail {
-    visibility: visible;
-  }
-
-  .pg-collapsible.is-collapsed .pg-rail {
-    height: var(--pg-bar);
+  .pg-dock.is-collapsed .pg-rail {
     overflow-x: auto;
     pointer-events: auto;
   }
@@ -658,6 +636,8 @@ body.pg-lock-scroll {
     position: relative;
     flex: 0 0 56px;
     min-width: 0;
+    min-height: 0;
+    margin: 0;
     aspect-ratio: .74;
     padding: 0;
     border: 0;
@@ -667,7 +647,7 @@ body.pg-lock-scroll {
     cursor: pointer;
   }
 
-  .pg-collapsible.is-collapsing .pg-rail-item {
+  .pg-dock.is-collapsing .pg-rail-item {
     pointer-events: auto;
   }
 
@@ -682,7 +662,7 @@ body.pg-lock-scroll {
     object-fit: cover;
   }
 
-  .pg-collapsible.is-collapsed .pg-rail-item.is-active::after {
+  .pg-dock.is-collapsed .pg-rail-item.is-active::after {
     content: "";
     position: absolute;
     inset: 0;

@@ -748,7 +748,8 @@ class ProductGallery extends HTMLElement {
 
   /* ------------------------------------------------------------------
    * MOBILE: slider <-> thumbnail row, driven directly by scroll position.
-   * Page layout never changes while scrolling; only transforms do.
+   * The slider scrolls with the page as normal. A fixed "dock" takes over
+   * from it, so the page layout is never changed.
    * ------------------------------------------------------------------ */
   initCollapse() {
     this.column = this.closest('.product-gallery');
@@ -778,7 +779,17 @@ class ProductGallery extends HTMLElement {
       return button;
     });
 
-    this.append(this.backdrop, this.rail);
+    // The dock sits directly on <body>, so no theme wrapper (overflow, transform,
+    // z-index, row height) can stop it sticking or cover it
+    this.dock = document.createElement('div');
+    this.dock.className = 'pg-dock';
+    this.dock.append(this.backdrop, this.rail);
+    document.body.appendChild(this.dock);
+
+    this.dock.addEventListener('click', event => {
+      const item = event.target.closest('.pg-rail-item');
+      if (item) this.openLightbox(Number(item.dataset.pgOpen), item);
+    });
 
     this.progress = 0;
     this.activeSlide = 0;
@@ -794,7 +805,7 @@ class ProductGallery extends HTMLElement {
     this.handleCollapseLayout = () => this.measureCollapse();
 
     window.addEventListener('scroll', this.handleCollapseScroll, { passive: true });
-    this.mobileQuery.addEventListener('change', this.handleCollapseLayout);
+    window.addEventListener('resize', this.handleCollapseLayout);
     this.collapseObserver = new ResizeObserver(this.handleCollapseLayout);
     this.collapseObserver.observe(this.mobile);
 
@@ -807,8 +818,8 @@ class ProductGallery extends HTMLElement {
 
     if (!enabled) {
       this.progress = 0;
-      this.column.classList.remove('is-collapsing', 'is-collapsed');
-      this.column.style.removeProperty('--pg-h');
+      this.column.classList.remove('is-collapsing');
+      this.dock.classList.remove('is-collapsing', 'is-collapsed');
       this.style.removeProperty('--pg-controls');
       return;
     }
@@ -817,7 +828,8 @@ class ProductGallery extends HTMLElement {
     this.slideHeight = this.mobile.offsetHeight;
     if (!this.slideWidth || !this.slideHeight) return;
 
-    this.column.style.setProperty('--pg-h', `${this.slideHeight}px`);
+    this.dock.style.setProperty('--pg-h', `${this.slideHeight}px`);
+    this.dock.style.width = `${this.slideWidth}px`;
     this.railItems.forEach(item => {
       const img = item.firstElementChild;
       if (!img.src) img.src = img.dataset.src;
@@ -826,24 +838,47 @@ class ProductGallery extends HTMLElement {
     this.renderCollapse();
   }
 
+  // Where the bar should stick: below a pinned header if one is visible
+  getStickyTop() {
+    const manual = parseFloat(getComputedStyle(this.column).getPropertyValue('--pg-sticky-top'));
+    if (!Number.isNaN(manual)) return manual;
+
+    let top = 0;
+    document.querySelectorAll('.section-header, .shopify-section-header-sticky, sticky-header, body > header')
+      .forEach(header => {
+        const { position } = getComputedStyle(header);
+        if (position !== 'sticky' && position !== 'fixed') return;
+
+        const rect = header.getBoundingClientRect();
+        if (rect.top <= 1) top = Math.max(top, rect.bottom);
+      });
+    return top;
+  }
+
   renderCollapse() {
     if (!this.mobileQuery.matches || !this.slideHeight) return;
 
-    const row = this.column.parentElement;
-    const stickyTop = parseFloat(getComputedStyle(this.column).top) || 0;
-    const start = row.getBoundingClientRect().top + (parseFloat(getComputedStyle(row).paddingTop) || 0);
-    const barHeight = this.column.offsetHeight;
+    const stickyTop = this.getStickyTop();
+    const rect = this.mobile.getBoundingClientRect();
+    const barHeight = this.railItems[0].offsetHeight + 20;
     const distance = this.slideHeight - barHeight;
     if (distance <= 0) return;
 
-    const progress = Math.max(0, Math.min(1, (stickyTop - start) / distance));
+    const progress = Math.max(0, Math.min(1, (stickyTop - rect.top) / distance));
     const wasOpen = this.progress === 0;
     this.progress = progress;
 
+    this.dock.style.top = `${stickyTop}px`;
+    this.dock.style.left = `${rect.left}px`;
+    this.dock.style.setProperty('--pg-bar', `${barHeight}px`);
     this.column.classList.toggle('is-collapsing', progress > 0);
-    this.column.classList.toggle('is-collapsed', progress > 0.999);
+    this.dock.classList.toggle('is-collapsing', progress > 0);
+    this.dock.classList.toggle('is-collapsed', progress > 0.999);
     this.style.setProperty('--pg-controls', Math.max(0, 1 - progress * 5));
-    this.backdrop.style.transform = `scaleY(${1 - (progress * distance) / this.slideHeight})`;
+    // Once collapsed the dock is already bar-sized, so no scaling is needed
+    this.backdrop.style.transform = progress > 0.999
+      ? ''
+      : `scaleY(${1 - (progress * distance) / this.slideHeight})`;
 
     if (progress === 0) return;
 
@@ -896,9 +931,10 @@ class ProductGallery extends HTMLElement {
     if (!this.rail) return;
 
     window.removeEventListener('scroll', this.handleCollapseScroll);
-    this.mobileQuery.removeEventListener('change', this.handleCollapseLayout);
+    window.removeEventListener('resize', this.handleCollapseLayout);
     this.collapseObserver.disconnect();
     cancelAnimationFrame(this.collapseFrame);
+    this.dock.remove();
   }
 
   disconnectedCallback() {
