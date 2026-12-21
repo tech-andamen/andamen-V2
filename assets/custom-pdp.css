@@ -598,6 +598,7 @@ body.pg-lock-scroll {
 
   .pg-dock.is-collapsed {
     height: var(--pg-bar, 96px);
+    background: #fff;
   }
 
   .pg-backdrop {
