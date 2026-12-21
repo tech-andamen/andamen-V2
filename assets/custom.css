@@ -49,6 +49,7 @@
 }
 
 *{
+  color: inherit;
   font-family: var(--font-base);
   font-size: var(--fs-paragraph);
   letter-spacing: 0;
