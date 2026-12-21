@@ -568,7 +568,7 @@ body.pg-lock-scroll {
 
 .pg-mobile-dot.is-active {
   width: 18px;
-  border-radius: 10px;
+  border-radius: var(--spacing-2);
   background: #222;
 }
 
