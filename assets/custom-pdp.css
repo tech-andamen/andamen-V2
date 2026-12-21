@@ -388,6 +388,26 @@
   animation: pg-image-enter .3s ease both;
 }
 
+@media screen and (min-width: 1024px){
+  .pg-thumbnail-wrapper{
+    top: 0;
+    width: 200px;
+    padding: 50px 20px 20px 100px;
+  }
+
+  .pg-thumbnails{
+    height: auto;
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  .pg-thumb{
+    flex: 0 0 80px;
+  }
+}
+
 @keyframes pg-image-enter {
   from {
     opacity: 0;
