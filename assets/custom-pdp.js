@@ -1,4 +1,3 @@
-
 class ProductGallery extends HTMLElement {
   constructor() {
     super();
@@ -55,9 +54,12 @@ class ProductGallery extends HTMLElement {
 
     if (!this.lightbox || !this.stage || !this.content) return;
 
+    document.body.appendChild(this.lightbox);
+
     this.buildThumbnails();
     this.buildMagnifier();
     this.bindEvents();
+    this.initCollapse();
   }
 
   buildMagnifier() {
@@ -246,16 +248,16 @@ class ProductGallery extends HTMLElement {
       }
     });
 
-    this.querySelector('[data-pg-prev]')?.addEventListener('click', () => this.navigate(-1));
-    this.querySelector('[data-pg-next]')?.addEventListener('click', () => this.navigate(1));
+    this.lightbox.querySelector('[data-pg-prev]')?.addEventListener('click', () => this.navigate(-1));
+    this.lightbox.querySelector('[data-pg-next]')?.addEventListener('click', () => this.navigate(1));
 
     this.thumbnails?.addEventListener('click', event => {
       const thumb = event.target.closest('.pg-thumb');
       if (thumb) this.showMedia(Number(thumb.dataset.index));
     });
 
-    this.querySelector('[data-pg-zoom-in]')?.addEventListener('click', () => this.zoom(0.5));
-    this.querySelector('[data-pg-zoom-out]')?.addEventListener('click', () => this.zoom(-0.5));
+    this.lightbox.querySelector('[data-pg-zoom-in]')?.addEventListener('click', () => this.zoom(0.5));
+    this.lightbox.querySelector('[data-pg-zoom-out]')?.addEventListener('click', () => this.zoom(-0.5));
 
     this.handleKeydown = event => {
       if (!this.isOpen) return;
@@ -366,7 +368,7 @@ class ProductGallery extends HTMLElement {
 
     requestAnimationFrame(() => {
       this.lightbox.classList.add('is-open');
-      this.querySelector('[data-pg-close]')?.focus({ preventScroll: true });
+      this.lightbox.querySelector('[data-pg-close]')?.focus({ preventScroll: true });
     });
   }
 
@@ -379,6 +381,7 @@ class ProductGallery extends HTMLElement {
 
     this.resetMedia();
     document.body.classList.remove('pg-lock-scroll');
+    this.syncMobileTo(this.currentIndex);
 
     const focusTarget = this.previousFocus;
     this.previousFocus = null;
@@ -642,8 +645,8 @@ class ProductGallery extends HTMLElement {
 
   updateNavigation() {
     const hasMultiple = this.sources.length > 1;
-    const previous = this.querySelector('[data-pg-prev]');
-    const next = this.querySelector('[data-pg-next]');
+    const previous = this.lightbox.querySelector('[data-pg-prev]');
+    const next = this.lightbox.querySelector('[data-pg-next]');
 
     if (previous) previous.hidden = !hasMultiple;
     if (next) next.hidden = !hasMultiple;
@@ -743,7 +746,164 @@ class ProductGallery extends HTMLElement {
     }
   }
 
+  /* ------------------------------------------------------------------
+   * MOBILE: slider <-> thumbnail row, driven directly by scroll position.
+   * Page layout never changes while scrolling; only transforms do.
+   * ------------------------------------------------------------------ */
+  initCollapse() {
+    this.column = this.closest('.product-gallery');
+    this.mobile = this.querySelector('.pg-mobile');
+    if (!this.column || !this.mobile || !this.slider || this.sources.length < 2) return;
+
+    this.backdrop = document.createElement('div');
+    this.backdrop.className = 'pg-backdrop';
+
+    this.rail = document.createElement('div');
+    this.rail.className = 'pg-rail';
+
+    this.railItems = Array.from(this.slider.querySelectorAll('.pg-mobile-slide')).map((slide, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'pg-rail-item';
+      button.dataset.pgOpen = index;
+      button.setAttribute('aria-label', `View product media ${index + 1}`);
+
+      const img = document.createElement('img');
+      img.alt = this.sources[index]?.alt || '';
+      img.dataset.src = slide.querySelector('img')?.getAttribute('src')
+        || slide.querySelector('video')?.getAttribute('poster')
+        || this.sources[index]?.poster || '';
+      button.appendChild(img);
+      this.rail.appendChild(button);
+      return button;
+    });
+
+    this.append(this.backdrop, this.rail);
+
+    this.progress = 0;
+    this.activeSlide = 0;
+    this.mobileQuery = window.matchMedia('(max-width: 749px)');
+
+    this.handleCollapseScroll = () => {
+      if (this.collapseFrame) return;
+      this.collapseFrame = requestAnimationFrame(() => {
+        this.collapseFrame = null;
+        this.renderCollapse();
+      });
+    };
+    this.handleCollapseLayout = () => this.measureCollapse();
+
+    window.addEventListener('scroll', this.handleCollapseScroll, { passive: true });
+    this.mobileQuery.addEventListener('change', this.handleCollapseLayout);
+    this.collapseObserver = new ResizeObserver(this.handleCollapseLayout);
+    this.collapseObserver.observe(this.mobile);
+
+    this.measureCollapse();
+  }
+
+  measureCollapse() {
+    const enabled = this.mobileQuery.matches;
+    this.column.classList.toggle('pg-collapsible', enabled);
+
+    if (!enabled) {
+      this.progress = 0;
+      this.column.classList.remove('is-collapsing', 'is-collapsed');
+      this.column.style.removeProperty('--pg-h');
+      this.style.removeProperty('--pg-controls');
+      return;
+    }
+
+    this.slideWidth = this.slider.clientWidth;
+    this.slideHeight = this.mobile.offsetHeight;
+    if (!this.slideWidth || !this.slideHeight) return;
+
+    this.column.style.setProperty('--pg-h', `${this.slideHeight}px`);
+    this.railItems.forEach(item => {
+      const img = item.firstElementChild;
+      if (!img.src) img.src = img.dataset.src;
+    });
+
+    this.renderCollapse();
+  }
+
+  renderCollapse() {
+    if (!this.mobileQuery.matches || !this.slideHeight) return;
+
+    const row = this.column.parentElement;
+    const stickyTop = parseFloat(getComputedStyle(this.column).top) || 0;
+    const start = row.getBoundingClientRect().top + (parseFloat(getComputedStyle(row).paddingTop) || 0);
+    const barHeight = this.column.offsetHeight;
+    const distance = this.slideHeight - barHeight;
+    if (distance <= 0) return;
+
+    const progress = Math.max(0, Math.min(1, (stickyTop - start) / distance));
+    const wasOpen = this.progress === 0;
+    this.progress = progress;
+
+    this.column.classList.toggle('is-collapsing', progress > 0);
+    this.column.classList.toggle('is-collapsed', progress > 0.999);
+    this.style.setProperty('--pg-controls', Math.max(0, 1 - progress * 5));
+    this.backdrop.style.transform = `scaleY(${1 - (progress * distance) / this.slideHeight})`;
+
+    if (progress === 0) return;
+
+    if (wasOpen) {
+      this.setActiveSlide(Math.round(this.slider.scrollLeft / this.slideWidth));
+    }
+
+    const rest = 1 - progress;
+    const scrollLeft = this.rail.scrollLeft;
+    const paddingTop = this.railItems[0].offsetTop;
+
+    // Read all positions first, then write (avoids layout thrashing)
+    const slots = this.railItems.map(item => item.offsetLeft);
+    const thumbWidth = this.railItems[0].offsetWidth;
+    const scale = 1 + (this.slideWidth / thumbWidth - 1) * rest;
+    const topRadius = (7 * progress) / scale;
+    const bottomRadius = (30 - 23 * progress) / scale;
+
+    this.railItems.forEach((item, index) => {
+      const fullLeft = (index - this.activeSlide) * this.slideWidth;
+      const x = (fullLeft - (slots[index] - scrollLeft)) * rest;
+      const y = -paddingTop * rest;
+
+      item.style.transform = progress > 0.999 ? '' : `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+      item.style.borderRadius = `${topRadius}px ${topRadius}px ${bottomRadius}px ${bottomRadius}px`;
+    });
+  }
+
+  setActiveSlide(index) {
+    this.activeSlide = Math.max(0, Math.min(this.railItems.length - 1, index));
+
+    this.railItems.forEach((item, i) => {
+      item.classList.toggle('is-active', i === this.activeSlide);
+    });
+
+    const active = this.railItems[this.activeSlide];
+    this.rail.scrollLeft = active.offsetLeft - (this.rail.clientWidth - active.offsetWidth) / 2;
+  }
+
+  // After the lightbox closes, show the image the shopper was last viewing
+  syncMobileTo(index) {
+    if (!this.rail || !this.mobileQuery.matches) return;
+
+    this.slider.scrollTo({ left: index * this.slideWidth, behavior: 'instant' });
+    this.setActiveSlide(index);
+    this.renderCollapse();
+  }
+
+  destroyCollapse() {
+    if (!this.rail) return;
+
+    window.removeEventListener('scroll', this.handleCollapseScroll);
+    this.mobileQuery.removeEventListener('change', this.handleCollapseLayout);
+    this.collapseObserver.disconnect();
+    cancelAnimationFrame(this.collapseFrame);
+  }
+
   disconnectedCallback() {
+    this.destroyCollapse();
+    this.lightbox?.remove();
     document.removeEventListener('keydown', this.handleKeydown);
 
     if (this.handleSliderResize) {
@@ -764,23 +924,4 @@ class ProductGallery extends HTMLElement {
 
 if (!customElements.get('product-gallery')) {
   customElements.define('product-gallery', ProductGallery);
-}
-
-const gallery = document.querySelector(
-  '.product-info > .row > .product-gallery.col-12.col-lg-7 > product-gallery'
-);
-
-if (gallery) {
-  let ticking = false;
-
-  window.addEventListener('scroll', () => {
-    if (ticking) return;
-
-    window.requestAnimationFrame(() => {
-      gallery.classList.toggle('is-scrolling', window.scrollY > 40);
-      ticking = false;
-    });
-
-    ticking = true;
-  }, { passive: true });
 }
