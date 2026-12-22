@@ -1022,13 +1022,10 @@ body.pg-lock-scroll {
   position: relative; display: block; width: 100%;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: 14px;
-  background: #ece9e2;
   transition: transform .25s ease, box-shadow .25s ease;
 }
 .color-drawer__img img { display: block; width: 100%; height: 100%; padding: 0; border: 0; object-fit: cover; object-position: center top; }
 .color-drawer__item:active .color-drawer__img { transform: scale(.98); }
-.color-drawer__item.is-active .color-drawer__img { box-shadow: 0 0 0 2px #faf8f4, 0 0 0 4px #B99A5B; }
 
 .color-drawer__label { display: block; padding: 0 2px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .color-drawer__item.is-active .color-drawer__label { font-weight: 600; }
