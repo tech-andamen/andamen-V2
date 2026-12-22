@@ -976,6 +976,7 @@ class ProductVariantPicker extends HTMLElement {
 
     const jsonEl = this.querySelector('[data-pvp-variants]');
     this.variants = jsonEl ? JSON.parse(jsonEl.textContent) : [];
+    this.groups = Array.from(this.querySelectorAll('.pvp-group'));
     this.form = this.querySelector('[data-pvp-form]');
     this.variantIdInput = this.querySelector('[data-pvp-variant-id]');
     this.submitBtn = this.querySelector('[data-pvp-submit]');
@@ -985,55 +986,96 @@ class ProductVariantPicker extends HTMLElement {
 
     this.addEventListener('change', event => {
       if (event.target.matches('[data-option-input]')) {
-        this.onOptionChange();
+        this.onOptionChange(true);
       }
     });
 
     this.form?.addEventListener('submit', event => this.onSubmit(event));
 
-    // Sync availability states on initial load
+    // Check stock against the first Fit (and Color) on load without pre-selecting Size/Fit
     this.onOptionChange(false);
   }
 
   getSelectedOptions() {
-    const groups = Array.from(this.querySelectorAll('.pvp-group'));
-    return groups.map(group => {
+    return this.groups.map(group => {
       const checked = group.querySelector('[data-option-input]:checked');
       return checked ? checked.value : null;
     });
   }
 
-  findVariant(selectedOptions) {
-    if (!selectedOptions.length) return this.variants[0] || null;
+  getFirstOptionValue(index) {
+    const firstInput = this.groups[index]?.querySelector('[data-option-input]');
+    return firstInput ? firstInput.value : null;
+  }
+
+  findExactVariant(options) {
+    if (!this.groups.length) return this.variants[0] || null;
+    if (options.some(val => val === null)) return null;
 
     return this.variants.find(variant =>
-      selectedOptions.every((val, index) => variant.options[index] === val)
+      options.every((val, index) => variant.options[index] === val)
     ) || null;
+  }
+
+  hasAvailableMatch(partialOptions) {
+    return this.variants.some(variant =>
+      variant.available &&
+      partialOptions.every((val, index) => val === null || variant.options[index] === val)
+    );
   }
 
   onOptionChange(updateUrl = true) {
     const selected = this.getSelectedOptions();
 
-    // Update legend labels
+    // Update legend text for selected options
     selected.forEach((value, index) => {
       const label = this.querySelector(`[data-option-selected="${index}"]`);
-      if (label && value !== null) label.textContent = value;
+      if (label) label.textContent = value || '';
     });
 
-    // Mark unavailable combinations for every option value
+    // Build stock-check reference: fall back to the first Fit / Color if not selected yet
+    const stockReference = selected.map((value, index) => {
+      if (value !== null) return value;
+      const name = this.groups[index]?.dataset.optionName || '';
+      return name !== 'size' ? this.getFirstOptionValue(index) : null;
+    });
+
+    // Update out-of-stock states for every pill
     this.querySelectorAll('[data-option-input]').forEach(input => {
       const optIndex = Number(input.dataset.optionIndex);
-      const testOptions = selected.slice();
+      const testOptions = stockReference.slice();
       testOptions[optIndex] = input.value;
 
-      const match = this.findVariant(testOptions);
-      const available = Boolean(match && match.available);
-
+      const available = this.hasAvailableMatch(testOptions);
       input.closest('.pvp-value')?.classList.toggle('is-unavailable', !available);
     });
 
-    const currentVariant = this.findVariant(selected);
     this.clearError();
+
+    // Single-variant product (no options)
+    if (!this.groups.length) {
+      const defaultVariant = this.variants[0];
+      this.variantIdInput.value = defaultVariant?.id || '';
+      this.setButtonState(
+        defaultVariant?.available ? 'Add to Bag' : 'Sold Out',
+        !defaultVariant?.available
+      );
+      return;
+    }
+
+    // Check if any required option is still unselected
+    const missingNames = this.groups
+      .filter((_, index) => selected[index] === null)
+      .map(group => group.dataset.optionName || '');
+
+    if (missingNames.length > 0) {
+      this.variantIdInput.value = '';
+      this.setButtonState(this.getPromptLabel(missingNames), true);
+      return;
+    }
+
+    // All options selected
+    const currentVariant = this.findExactVariant(selected);
 
     if (!currentVariant) {
       this.variantIdInput.value = '';
@@ -1042,12 +1084,10 @@ class ProductVariantPicker extends HTMLElement {
     }
 
     this.variantIdInput.value = currentVariant.id;
-
-    if (currentVariant.available) {
-      this.setButtonState('Add to Cart', false);
-    } else {
-      this.setButtonState('Sold Out', true);
-    }
+    this.setButtonState(
+      currentVariant.available ? 'Add to Bag' : 'Sold Out',
+      !currentVariant.available
+    );
 
     if (updateUrl) {
       const url = new URL(this.productUrl, window.location.origin);
@@ -1059,6 +1099,18 @@ class ProductVariantPicker extends HTMLElement {
       bubbles: true,
       detail: { variant: currentVariant }
     }));
+  }
+
+  getPromptLabel(missingNames) {
+    const needsSize = missingNames.includes('size');
+    const needsFit = missingNames.includes('fit');
+
+    if (needsSize && needsFit) return 'Select Size / Fit';
+    if (needsSize) return 'Select Size';
+    if (needsFit) return 'Select Fit';
+
+    const first = missingNames[0];
+    return `Select ${first.charAt(0).toUpperCase()}${first.slice(1)}`;
   }
 
   setButtonState(text, disabled) {
@@ -1108,16 +1160,15 @@ class ProductVariantPicker extends HTMLElement {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.description || data.message || 'Could not add item to cart.');
+        throw new Error(data.description || data.message || 'Could not add item to bag.');
       }
 
-      // Open Dawn / standard Shopify cart drawer if present
       if (cartDrawer && typeof cartDrawer.renderContents === 'function') {
         cartDrawer.renderContents(data);
       } else {
-        this.submitText.textContent = 'Added to Cart';
+        this.submitText.textContent = 'Added to Bag';
         window.setTimeout(() => {
-          this.submitText.textContent = 'Add to Cart';
+          this.submitText.textContent = 'Add to Bag';
         }, 1800);
       }
 
@@ -1126,7 +1177,7 @@ class ProductVariantPicker extends HTMLElement {
       this.showError(err.message);
     } finally {
       this.submitBtn.classList.remove('is-loading');
-      const currentVariant = this.findVariant(this.getSelectedOptions());
+      const currentVariant = this.findExactVariant(this.getSelectedOptions());
       this.submitBtn.disabled = !(currentVariant && currentVariant.available);
     }
   }
