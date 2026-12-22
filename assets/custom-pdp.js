@@ -975,18 +975,6 @@ if (!customElements.get('product-gallery')) {
 
 
 class ProductVariantPicker extends HTMLElement {
-  updateReopenTrigger(selected) {
-    if (!this.reopenBtn || !this.reopenText) return;
-
-    const visibleParts = this.groups
-      .map((group, index) => (group.hidden ? null : selected[index]))
-      .filter(Boolean);
-
-    const ready = this.groups.length > 0 && selected.every(val => val !== null);
-    this.reopenText.textContent = visibleParts.join(' / ');
-    this.reopenBtn.hidden = !ready;
-  }
-
   connectedCallback() {
     if (this.initialized) return;
     this.initialized = true;
@@ -1002,7 +990,8 @@ class ProductVariantPicker extends HTMLElement {
     this.variantIdInput = this.querySelector('[data-pvp-variant-id]');
     this.submitBtn = this.querySelector('[data-pvp-submit]');
     this.submitText = this.querySelector('[data-pvp-submit-text]');
-    this.buyNowBtn = this.querySelector('[data-pvp-buy-now]');
+    this.reopenBtn = this.querySelector('[data-pvp-reopen]');
+    this.reopenText = this.querySelector('[data-pvp-reopen-text]');
     this.errorEl = this.querySelector('[data-pvp-error]');
     this.productUrl = this.dataset.productUrl || window.location.pathname;
     this.mobileQuery = window.matchMedia('(max-width: 749px)');
@@ -1013,6 +1002,7 @@ class ProductVariantPicker extends HTMLElement {
       }
     });
 
+    this.reopenBtn?.addEventListener('click', () => this.setMobileOpen(true));
     this.querySelector('[data-pvp-close]')?.addEventListener('click', () => this.setMobileOpen(false));
     this.querySelector('[data-pvp-backdrop]')?.addEventListener('click', () => this.setMobileOpen(false));
 
@@ -1025,9 +1015,16 @@ class ProductVariantPicker extends HTMLElement {
     this.classList.toggle('is-mobile-open', open);
   }
 
-  setBuyNowVisible(visible) {
-    if (!this.buyNowBtn) return;
-    this.buyNowBtn.hidden = !visible;
+  updateReopenTrigger(selected) {
+    if (!this.reopenBtn || !this.reopenText) return;
+
+    const visibleParts = this.groups
+      .map((group, index) => (group.hidden ? null : selected[index]))
+      .filter(Boolean);
+
+    const ready = this.groups.length > 0 && selected.every(val => val !== null);
+    this.reopenText.textContent = visibleParts.join(' / ');
+    this.reopenBtn.hidden = !ready;
   }
 
   getSelectedOptions() {
@@ -1081,7 +1078,6 @@ class ProductVariantPicker extends HTMLElement {
       if (label) label.textContent = value || '';
     });
 
-    // Reference options for stock check: uses selected Fit/Color, or defaults to the first Fit/Color
     const stockReference = selected.map((value, index) => {
       if (value !== null) return value;
       const name = this.groups[index]?.dataset.optionName || '';
@@ -1098,7 +1094,6 @@ class ProductVariantPicker extends HTMLElement {
       const valueWrap = input.closest('.pvp-value');
       valueWrap?.classList.toggle('is-unavailable', !available);
 
-      // Update piece count on each Size row for the active (or first) Fit
       if (optName === 'size') {
         const stockEl = valueWrap?.querySelector('[data-pvp-stock]');
         if (stockEl) {
@@ -1116,7 +1111,6 @@ class ProductVariantPicker extends HTMLElement {
       const available = Boolean(defaultVariant?.available);
       this.variantIdInput.value = defaultVariant?.id || '';
       this.setButtonState(available ? 'Add to Bag' : 'Sold Out', !available, false);
-      this.setBuyNowVisible(available);
       return;
     }
 
@@ -1127,7 +1121,6 @@ class ProductVariantPicker extends HTMLElement {
     if (missingNames.length > 0) {
       this.variantIdInput.value = '';
       this.setButtonState(this.getPromptLabel(missingNames), false, true);
-      this.setBuyNowVisible(false);
       return;
     }
 
@@ -1136,7 +1129,6 @@ class ProductVariantPicker extends HTMLElement {
     if (!currentVariant) {
       this.variantIdInput.value = '';
       this.setButtonState('Unavailable', true, false);
-      this.setBuyNowVisible(false);
       return;
     }
 
@@ -1146,7 +1138,6 @@ class ProductVariantPicker extends HTMLElement {
       !currentVariant.available,
       false
     );
-    this.setBuyNowVisible(currentVariant.available);
 
     if (updateUrl) {
       const url = new URL(this.productUrl, window.location.origin);
@@ -1205,7 +1196,6 @@ class ProductVariantPicker extends HTMLElement {
   async onSubmit(event) {
     event.preventDefault();
 
-    // On mobile, first tap opens the Size/Fit rows inside the sticky wrapper
     if (!this.variantIdInput?.value) {
       if (this.mobileQuery.matches && !this.classList.contains('is-mobile-open')) {
         this.setMobileOpen(true);
