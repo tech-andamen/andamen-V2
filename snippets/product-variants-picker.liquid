@@ -1,0 +1,82 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign product_form_id = 'ProductForm-' | append: section.id
+-%}
+
+<product-variant-picker
+  class="pvp"
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url }}"
+  data-money-format="{{ shop.money_format | escape }}"
+>
+  {%- unless product.has_only_default_variant -%}
+    <div class="pvp-options">
+      {%- for option in product.options_with_values -%}
+        {%- assign option_name_down = option.name | downcase | strip -%}
+        <fieldset
+          class="pvp-group pvp-group--{{ option_name_down | handle }}"
+          data-option-index="{{ forloop.index0 }}"
+        >
+          <legend class="pvp-label">
+            <span>{{ option.name }}:</span>
+            <strong data-option-selected="{{ forloop.index0 }}">{{ option.selected_value }}</strong>
+          </legend>
+
+          <div class="pvp-values">
+            {%- for value in option.values -%}
+              {%- assign input_id = 'pvp-' | append: section.id | append: '-' | append: forloop.parentloop.index0 | append: '-' | append: forloop.index0 -%}
+              <div class="pvp-value">
+                <input
+                  type="radio"
+                  id="{{ input_id }}"
+                  name="options[{{ option.name | escape }}]"
+                  value="{{ value | escape }}"
+                  form="{{ product_form_id }}"
+                  data-option-input
+                  data-option-index="{{ forloop.parentloop.index0 }}"
+                  {% if option.selected_value == value %}checked{% endif %}
+                >
+                <label for="{{ input_id }}" class="pvp-pill">
+                  {{ value }}
+                </label>
+              </div>
+            {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endfor -%}
+    </div>
+  {%- endunless -%}
+
+  {%- form 'product', product, id: product_form_id, class: 'pvp-form', novalidate: 'novalidate', data-pvp-form: '' -%}
+    <input
+      type="hidden"
+      name="id"
+      value="{{ current_variant.id }}"
+      data-pvp-variant-id
+    >
+    <input type="hidden" name="quantity" value="1">
+
+    <p class="pvp-error" data-pvp-error role="alert" hidden></p>
+
+    <button
+      type="submit"
+      name="add"
+      class="pvp-atc"
+      data-pvp-submit
+      {% unless current_variant.available %}disabled{% endunless %}
+    >
+      <span class="pvp-atc__text" data-pvp-submit-text>
+        {%- if current_variant.available -%}
+          Add to Cart
+        {%- else -%}
+          Sold Out
+        {%- endif -%}
+      </span>
+      <span class="pvp-atc__spinner" aria-hidden="true"></span>
+    </button>
+  {%- endform -%}
+
+  <script type="application/json" data-pvp-variants>
+    {{ product.variants | json }}
+  </script>
+</product-variant-picker>
