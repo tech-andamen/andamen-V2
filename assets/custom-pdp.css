@@ -1008,7 +1008,7 @@ body.pg-lock-scroll {
 .color-drawer__item {
   position: relative;
   display: flex; flex-direction: column; gap: 10px;
-  flex: 0 0 clamp(124px, 38vw, 172px);
+  flex: 0 0 clamp(124px, 28vw, 172px);
   min-width: 0;
   color: inherit; text-decoration: none; text-align: left;
   scroll-snap-align: start;
