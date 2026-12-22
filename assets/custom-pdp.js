@@ -975,6 +975,18 @@ if (!customElements.get('product-gallery')) {
 
 
 class ProductVariantPicker extends HTMLElement {
+  updateReopenTrigger(selected) {
+    if (!this.reopenBtn || !this.reopenText) return;
+
+    const visibleParts = this.groups
+      .map((group, index) => (group.hidden ? null : selected[index]))
+      .filter(Boolean);
+
+    const ready = this.groups.length > 0 && selected.every(val => val !== null);
+    this.reopenText.textContent = visibleParts.join(' / ');
+    this.reopenBtn.hidden = !ready;
+  }
+
   connectedCallback() {
     if (this.initialized) return;
     this.initialized = true;
