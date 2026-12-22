@@ -1157,7 +1157,7 @@ html.color-drawer-lock { overflow: hidden; }
 
   /* Expanded state: fan out */
   .pg-colors.is-open .pg-colors__item {
-    margin-left: 8px;
+    margin-left: var(--spacing);
     opacity: 1;
     pointer-events: auto;
   }
