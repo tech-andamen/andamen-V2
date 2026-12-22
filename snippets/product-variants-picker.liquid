@@ -10,12 +10,17 @@
   data-money-format="{{ shop.money_format | escape }}"
 >
   {%- unless product.has_only_default_variant -%}
-    <div class="pvp-options">
+    <div class="pvp-options" data-pvp-options>
       {%- for option in product.options_with_values -%}
         {%- liquid
           assign option_name_down = option.name | downcase | strip
+          assign is_color = false
+          if option_name_down == 'color' or option_name_down == 'colour'
+            assign is_color = true
+          endif
+
           assign auto_select_single = false
-          if option_name_down != 'size' and option.values.size == 1
+          if is_color or option_name_down != 'size' and option.values.size == 1
             assign auto_select_single = true
           endif
         -%}
@@ -23,6 +28,7 @@
           class="pvp-group pvp-group--{{ option_name_down | handle }}"
           data-option-index="{{ forloop.index0 }}"
           data-option-name="{{ option_name_down }}"
+          {% if is_color %}hidden{% endif %}
         >
           <legend class="pvp-label">
             <span>{{ option.name }}:</span>
@@ -70,9 +76,9 @@
     <button
       type="submit"
       name="add"
-      class="pvp-atc"
+      class="pvp-atc{% unless product.has_only_default_variant %} is-incomplete{% endunless %}"
       data-pvp-submit
-      {% unless product.has_only_default_variant and current_variant.available %}disabled{% endunless %}
+      {% if product.has_only_default_variant and current_variant.available == false %}disabled{% endif %}
     >
       <span class="pvp-atc__text" data-pvp-submit-text>
         {%- if product.has_only_default_variant -%}
