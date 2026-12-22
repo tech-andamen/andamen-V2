@@ -1025,7 +1025,6 @@ body.pg-lock-scroll {
   transition: transform .25s ease, box-shadow .25s ease;
 }
 .color-drawer__img img { display: block; width: 100%; height: 100%; padding: 0; border: 0; object-fit: cover; object-position: center top; border: 4px solid #fff;}
-.color-drawer__item:active .color-drawer__img { transform: scale(.98); }
 .color-drawer__item.is-active .color-drawer__img { border: 4px solid var(--accent); }
 
 .color-drawer__label { display: block; padding: 0 2px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
