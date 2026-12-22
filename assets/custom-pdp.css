@@ -1196,6 +1196,9 @@ html.color-drawer-lock { overflow: hidden; }
   }
 
   .pg-colors.is-open .pg-colors__more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: var(--pg-swatch-size);
     margin-left: var(--spacing);
     padding: 0 var(--spacing-3);
