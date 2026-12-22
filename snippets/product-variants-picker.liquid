@@ -120,7 +120,7 @@
           <span class="pvp-atc__spinner" aria-hidden="true"></span>
         </button>
 
-        {%- if settings.goBuynowEnable -%}
+        
           <button
             type="button"
             onclick="onBuyNowClick(this)"
@@ -137,9 +137,9 @@
             {% endif %}
             {% unless product.has_only_default_variant and current_variant.available %}hidden{% endunless %}
           >
-            {{ settings.buynow-titile }}
+            Buy Now
           </button>
-        {%- endif -%}
+        
       </div>
     {%- endform -%}
   </div>
