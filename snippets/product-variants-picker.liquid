@@ -121,6 +121,21 @@
           </span>
           <span class="pvp-atc__spinner" aria-hidden="true"></span>
         </button>
+
+        <button
+            type="button"
+            onclick="onBuyNowClick(this)"
+            id="gokwik-buy-now"
+            data-section-id="{{ section.id }}"
+            data-section-type="{{ section.type }}"
+            data-template="{{ template.name | default: template }}"
+            data-page-type="{{ request.page_type }}"
+            data-position="{{ section.settings.tracking_label }}"
+            {% if settings.hideFlow %}
+                style="display:none !important;"
+            {% endif %}>
+            {{ settings.buynow-titile }}
+        </button>
       </div>
     {%- endform -%}
   </div>
