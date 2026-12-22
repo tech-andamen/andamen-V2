@@ -1,0 +1,192 @@
+{% comment %}
+  Size & Fit guide
+  - Auto-selects any option (Fit / Size / ...) that has only one value.
+  - Clicking "Select Size & Fit" (or a disabled Add To Bag while the selection is
+    incomplete) shakes the next missing option: Size first, then Fit, then others.
+  - Keeps the "Select ..." button label in sync with what is still missing.
+  Rendered from snippets/product-variants.liquid (inside .varient__options).
+{% endcomment %}
+
+<style>
+  @keyframes sfg-shake {
+    0%, 100% { transform: translateX(0); }
+    15%, 45%, 75% { transform: translateX(-7px); }
+    30%, 60%, 90% { transform: translateX(7px); }
+  }
+  variant-selects fieldset.sfg-shake { animation: sfg-shake 0.55s ease-in-out; }
+  variant-selects fieldset.sfg-attention label { border-color: #a77737 !important; transition: border-color 0.2s ease; }
+  variant-selects .sfg-hint { color: #a77737; font-size: 1.2rem; margin: -0.4rem 0 0.8rem; letter-spacing: 0.04rem; }
+  .product-form__buttons.sfg-incomplete .product-form__submit:disabled { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) {
+    variant-selects fieldset.sfg-shake { animation: none; }
+  }
+</style>
+
+<script>
+(function () {
+  /* ---------- shared helpers (bound once per page) ---------- */
+  if (!window.SizeFitGuide) {
+    var PRIORITY = ['size', 'fit']; // Size is asked for first, then Fit
+
+    function optionName(fieldset) {
+      var input = fieldset.querySelector('input[type="radio"]');
+      return input ? input.name : '';
+    }
+
+    function getFieldsets(formId) {
+      var seen = [];
+      document
+        .querySelectorAll('variant-selects input[type="radio"][form="' + formId + '"]')
+        .forEach(function (input) {
+          var fs = input.closest('fieldset');
+          if (fs && seen.indexOf(fs) === -1) seen.push(fs);
+        });
+      return seen;
+    }
+
+    function rank(fs) {
+      var i = PRIORITY.indexOf(optionName(fs).toLowerCase());
+      return i === -1 ? PRIORITY.length : i;
+    }
+
+    function missing(formId) {
+      return getFieldsets(formId)
+        .map(function (fs, index) { return { fs: fs, index: index }; })
+        .filter(function (item) { return !item.fs.querySelector('input[type="radio"]:checked'); })
+        .sort(function (a, b) { return rank(a.fs) - rank(b.fs) || a.index - b.index; })
+        .map(function (item) { return item.fs; });
+    }
+
+    function clearHint(fs) {
+      fs.classList.remove('sfg-attention', 'sfg-shake');
+      var next = fs.nextElementSibling;
+      if (next && next.classList.contains('sfg-hint')) next.remove();
+    }
+
+    function updateState(formId) {
+      if (!formId) return;
+      var form = document.getElementById(formId);
+      if (!form) return;
+      var all = getFieldsets(formId);
+      if (!all.length) return;
+      var todo = missing(formId);
+
+      var btn = form.querySelector('.select_size_fit_button');
+      if (btn) {
+        if (!btn.dataset.sfgLabel) btn.dataset.sfgLabel = btn.textContent.trim();
+        // form.id is shadowed by <input name="id">, so ids are read via getAttribute
+        btn.textContent = (todo.length !== 1)
+          ? btn.dataset.sfgLabel
+          : 'Select ' + todo.map(optionName).join(' & ');
+      }
+
+      var buttons = form.querySelector('.product-form__buttons');
+      if (buttons) buttons.classList.toggle('sfg-incomplete', todo.length > 0);
+    }
+
+    function guide(formId) {
+      var todo = missing(formId);
+      if (!todo.length) return false;
+      var fs = todo[0];
+
+      getFieldsets(formId).forEach(function (other) { if (other !== fs) clearHint(other); });
+
+      var next = fs.nextElementSibling;
+      if (!next || !next.classList.contains('sfg-hint')) {
+        var hint = document.createElement('p');
+        hint.className = 'sfg-hint';
+        hint.setAttribute('role', 'alert');
+        hint.textContent = 'Please select a ' + optionName(fs).toLowerCase();
+        fs.insertAdjacentElement('afterend', hint);
+      }
+
+      var rect = fs.getBoundingClientRect();
+      var offScreen = rect.top < 90 || rect.bottom > window.innerHeight - 90;
+      if (offScreen) fs.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      fs.classList.add('sfg-attention');
+      fs.classList.remove('sfg-shake');
+      setTimeout(function () {
+        void fs.offsetWidth; // restart animation on repeated clicks
+        fs.classList.add('sfg-shake');
+      }, offScreen ? 450 : 0);
+      return true;
+    }
+
+    document.addEventListener('click', function (e) {
+      var selectBtn = e.target.closest('.select_size_fit_button');
+      if (selectBtn) {
+        var form = selectBtn.closest('form');
+        if (form && guide(form.getAttribute('id'))) e.preventDefault();
+        return;
+      }
+
+      var wrapper = e.target.closest('.product-form__buttons.sfg-incomplete');
+      if (!wrapper) return;
+      if (e.target !== wrapper && !e.target.closest('.product-form__submit, #gokwik-buy-now')) return;
+      var parentForm = wrapper.closest('form');
+      if (parentForm && guide(parentForm.getAttribute('id'))) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    document.addEventListener('change', function (e) {
+      var input = e.target;
+      if (!input || input.type !== 'radio' || !input.closest('variant-selects')) return;
+      var fs = input.closest('fieldset');
+      if (fs) clearHint(fs);
+      updateState(input.getAttribute('form'));
+    });
+
+    document.addEventListener('animationend', function (e) {
+      if (e.animationName === 'sfg-shake') e.target.classList.remove('sfg-shake');
+    });
+
+    window.SizeFitGuide = { updateState: updateState, guide: guide };
+  }
+
+  /* ---------- per-instance: auto-select single-value options ---------- */
+  var container = document.currentScript && document.currentScript.closest('.varient__options');
+  var picker = container && container.querySelector('variant-selects');
+  if (!picker) return;
+
+  var fieldsets = Array.prototype.slice.call(picker.querySelectorAll('fieldset'));
+  var lastAuto = null;
+  var formId = null;
+
+  fieldsets.forEach(function (fs) {
+    var radios = fs.querySelectorAll('input[type="radio"]');
+    if (radios.length) formId = formId || radios[0].getAttribute('form');
+    if (radios.length === 1 && !radios[0].checked) {
+      radios[0].checked = true;
+      lastAuto = radios[0];
+    }
+  });
+
+  function finish() {
+    var complete = fieldsets.every(function (fs) {
+      return fs.querySelector('input[type="radio"]:checked');
+    });
+    // Only notify the variant picker once a full variant is chosen,
+    // so the Add To Bag button appears for single-variant products.
+    if (lastAuto && complete) {
+      lastAuto.dispatchEvent(new Event('change', { bubbles: true }));
+    } else {
+      window.SizeFitGuide.updateState(formId);
+    }
+  }
+
+  if (window.customElements && customElements.whenDefined) {
+    customElements.whenDefined('variant-selects').then(function () {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', finish);
+      } else {
+        finish();
+      }
+    });
+  } else {
+    document.addEventListener('DOMContentLoaded', finish);
+  }
+})();
+</script>
