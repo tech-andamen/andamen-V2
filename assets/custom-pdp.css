@@ -1788,3 +1788,41 @@ html.color-drawer-lock { overflow: hidden; }
     transition: none;
   }
 }
+
+/* Guided highlight for unselected option groups */
+.pvp-group {
+  border-radius: 8px;
+  transition: background-color .25s ease, box-shadow .25s ease;
+}
+
+.pvp-group.is-missing {
+  padding: 8px;
+  margin-inline: -8px;
+  background: rgba(167, 119, 55, .07);
+  box-shadow: inset 0 0 0 1px rgba(167, 119, 55, .35);
+}
+
+.pvp-group.is-missing .pvp-label::after {
+  content: "Choose one";
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(167, 119, 55, .14);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+
+/* Targeted shake on repeat tap */
+.pvp-group.is-shaking {
+  animation: pvp-shake .4s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pvp-group,
+  .pvp-group.is-shaking {
+    transition: none;
+    animation: none;
+  }
+}
