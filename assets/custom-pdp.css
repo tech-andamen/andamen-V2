@@ -418,6 +418,10 @@
   }
 }
 
+.pg-thumbs-active .color-options{
+  display: none;
+}
+
 .pg-mobile-container {
   position: relative;
   width: 100%;
