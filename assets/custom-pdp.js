@@ -993,6 +993,8 @@ class ProductVariantPicker extends HTMLElement {
     this.buyNowBtn = this.querySelector('[data-pvp-buy-now]');
     this.reopenBtn = this.querySelector('[data-pvp-reopen]');
     this.reopenText = this.querySelector('[data-pvp-reopen-text]');
+    this.guideEl = this.querySelector('[data-pvp-guide]');
+    this.guideText = this.querySelector('[data-pvp-guide-text]');
     this.errorEl = this.querySelector('[data-pvp-error]');
     this.productUrl = this.dataset.productUrl || window.location.pathname;
     this.mobileQuery = window.matchMedia('(max-width: 749px)');
@@ -1014,8 +1016,8 @@ class ProductVariantPicker extends HTMLElement {
 
   setMobileOpen(open) {
     this.classList.toggle('is-mobile-open', open);
-    if (!open) {
-      this.groups.forEach(group => group.classList.remove('is-missing', 'is-shaking'));
+    if (!open && this.guideEl) {
+      this.guideEl.classList.remove('is-nudge');
     }
   }
 
@@ -1034,6 +1036,42 @@ class ProductVariantPicker extends HTMLElement {
     const ready = this.groups.length > 0 && selected.every(val => val !== null);
     this.reopenText.textContent = visibleParts.join(' / ');
     this.reopenBtn.hidden = !ready;
+  }
+
+  updateGuide(missingNames) {
+    if (!this.guideEl || !this.guideText) return;
+
+    if (!missingNames.length) {
+      this.guideEl.hidden = true;
+      this.guideEl.classList.remove('is-nudge');
+      return;
+    }
+
+    const needsSize = missingNames.includes('size');
+    const needsFit = missingNames.includes('fit');
+
+    if (needsSize && needsFit) {
+      this.guideText.textContent = 'Please select a size and fit to continue';
+    } else if (needsSize) {
+      this.guideText.textContent = 'Please select a size to continue';
+    } else if (needsFit) {
+      this.guideText.textContent = 'Please select a fit to continue';
+    } else {
+      this.guideText.textContent = `Please select a ${missingNames[0]} to continue`;
+    }
+
+    this.guideEl.hidden = false;
+  }
+
+  nudgeGuide() {
+    if (!this.guideEl) return;
+    this.guideEl.hidden = false;
+    this.guideEl.classList.remove('is-nudge');
+    void this.guideEl.offsetWidth;
+    this.guideEl.classList.add('is-nudge');
+    this.guideEl.addEventListener('animationend', () => {
+      this.guideEl.classList.remove('is-nudge');
+    }, { once: true });
   }
 
   getSelectedOptions() {
@@ -1085,9 +1123,6 @@ class ProductVariantPicker extends HTMLElement {
     selected.forEach((value, index) => {
       const label = this.querySelector(`[data-option-selected="${index}"]`);
       if (label) label.textContent = value || '';
-      if (value !== null) {
-        this.groups[index]?.classList.remove('is-missing', 'is-shaking');
-      }
     });
 
     // Reference options for stock check: uses selected Fit/Color, or defaults to the first Fit/Color
@@ -1126,6 +1161,7 @@ class ProductVariantPicker extends HTMLElement {
       this.variantIdInput.value = defaultVariant?.id || '';
       this.setButtonState(available ? 'Add to Bag' : 'Sold Out', !available, false);
       this.setBuyNowVisible(available);
+      this.updateGuide([]);
       return;
     }
 
@@ -1137,6 +1173,7 @@ class ProductVariantPicker extends HTMLElement {
       this.variantIdInput.value = '';
       this.setButtonState(this.getPromptLabel(missingNames), false, true);
       this.setBuyNowVisible(false);
+      this.updateGuide(missingNames);
       return;
     }
 
@@ -1146,6 +1183,7 @@ class ProductVariantPicker extends HTMLElement {
       this.variantIdInput.value = '';
       this.setButtonState('Unavailable', true, false);
       this.setBuyNowVisible(false);
+      this.updateGuide([]);
       return;
     }
 
@@ -1156,6 +1194,7 @@ class ProductVariantPicker extends HTMLElement {
       false
     );
     this.setBuyNowVisible(currentVariant.available);
+    this.updateGuide([]);
 
     if (updateUrl) {
       const url = new URL(this.productUrl, window.location.origin);
@@ -1189,33 +1228,6 @@ class ProductVariantPicker extends HTMLElement {
     }
   }
 
-  highlightMissingGroups(shouldShake = false) {
-    const selected = this.getSelectedOptions();
-    let firstMissing = null;
-
-    this.groups.forEach((group, index) => {
-      if (group.hidden) return;
-      const isMissing = selected[index] === null;
-
-      group.classList.toggle('is-missing', isMissing);
-
-      if (isMissing) {
-        if (!firstMissing) firstMissing = group;
-
-        if (shouldShake) {
-          group.classList.remove('is-shaking');
-          void group.offsetWidth;
-          group.classList.add('is-shaking');
-          group.addEventListener('animationend', () => {
-            group.classList.remove('is-shaking');
-          }, { once: true });
-        }
-      }
-    });
-
-    firstMissing?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
   showError(message) {
     if (!this.errorEl) return;
     this.errorEl.textContent = message;
@@ -1234,9 +1246,8 @@ class ProductVariantPicker extends HTMLElement {
     if (!this.variantIdInput?.value) {
       if (this.mobileQuery.matches && !this.classList.contains('is-mobile-open')) {
         this.setMobileOpen(true);
-        requestAnimationFrame(() => this.highlightMissingGroups(false));
       } else {
-        this.highlightMissingGroups(true);
+        this.nudgeGuide();
       }
       return;
     }
