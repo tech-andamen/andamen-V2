@@ -418,8 +418,6 @@
   }
 }
 
-
-
 .pg-mobile-container {
   position: relative;
   width: 100%;
@@ -542,7 +540,6 @@ body.pg-lock-scroll {
     animation-duration: .01ms !important;
   }
 }
-
 
 .pg-mobile-dots {
   display: flex;
@@ -722,7 +719,7 @@ body.pg-lock-scroll {
   background-color: #fff;
   background-repeat: no-repeat;
   border: 2px solid #000;
-  //box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  /* box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2); */
   opacity: 0;
   visibility: hidden;
 }
@@ -731,8 +728,6 @@ body.pg-lock-scroll {
   opacity: 1 !important;
   visibility: visible !important;
 }
-
-
 
 .product-details > * {
   margin-bottom: var(--spacing-3);
@@ -762,7 +757,6 @@ body.pg-lock-scroll {
     flex-direction: row;
   }
 }
-
 
 /* Compact colour swatches for collection and homepage product cards only. */
 .product--color--variants.v3.andamen-card-swatches {
@@ -898,7 +892,6 @@ body.pg-lock-scroll {
     height: 70px;
     border-radius: var(--spacing-2);
   }
-  
   .product--color--variants.v3.andamen-pdp-swatches .product--color--more {
     flex-basis: 64px;
     width: 64px;
@@ -906,12 +899,10 @@ body.pg-lock-scroll {
   }
 }
 
-
 /* =====================================================
    Andamen colour drawer
    Mobile  : bottom sheet that slides up, colours in a horizontal scroll-snap slider
    Desktop : right-hand panel with a responsive grid
-   (no JavaScript needed for any of the layout)
    ===================================================== */
 .color-drawer { position: fixed; inset: 0; z-index: 99999; visibility: hidden; pointer-events: none; transition: visibility 0s linear .35s; }
 .color-drawer.is-open { visibility: visible; pointer-events: auto; transition-delay: 0s; }
@@ -975,7 +966,7 @@ body.pg-lock-scroll {
   cursor: pointer; transition: border-color .2s, color .2s;
 }
 .color-drawer__tabs:not(:has([data-tab="sale"]:not([hidden]))) .color-drawer__tab { text-align: left; padding-left: 0; }
-.color-drawer__tab.is-active {     border-bottom: 1px solid var(--border-light); }
+.color-drawer__tab.is-active { border-bottom: 1px solid var(--border-light); }
 .color-drawer__tab[hidden],
 .color-drawer__families[hidden] { display: none; }
 
@@ -988,7 +979,6 @@ body.pg-lock-scroll {
   overscroll-behavior-x: contain;
 }
 .color-drawer__families::-webkit-scrollbar { display: none; }
-
 
 .color-drawer__result-count { margin-block: 0; font-size: 12px; letter-spacing: .03em; }
 
@@ -1014,7 +1004,6 @@ body.pg-lock-scroll {
   scroll-snap-align: start;
 }
 .color-drawer__item[hidden] { display: none !important; }
-/* the colour you are viewing comes first in the slider */
 .color-drawer__item.is-active { order: -1; }
 
 .color-drawer__img {
@@ -1023,16 +1012,14 @@ body.pg-lock-scroll {
   overflow: hidden;
   transition: transform .25s ease, box-shadow .25s ease;
 }
-.color-drawer__img img { display: block; width: 100%; height: 100%; padding: 0; border: 0; object-fit: cover; object-position: center top; border: 2px solid #fff;}
+.color-drawer__img img { display: block; width: 100%; height: 100%; padding: 0; border: 2px solid #fff; object-fit: cover; object-position: center top; }
 .color-drawer__item.is-active .color-drawer__img { border: 4px solid var(--accent); }
 
 .color-drawer__label { display: block; padding: 0 2px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
 .color-drawer__item.is-active .color-drawer__label { font-weight: 600; }
 .color-drawer__item.is-active .color-drawer__label::after { content: " \00B7  Current"; font-weight: 400; color: #a77737; }
 
-/* discount tags only on the "Colours on sale" tab, unless "Show discount tag in All colors tab" is on */
 .color-drawer:not(.is-sale-tab):not(.color-drawer--badges-all) .color-drawer__img .color-drawer__badge.badges { display: none !important; }
-/* full-width strip along the bottom of the image */
 .color-drawer__img .color-drawer__badge.badges { position: absolute; bottom: 0; left: 0; right: 0; top: auto; z-index: 1; display: flex !important; flex-direction: column; align-items: stretch; width: 100% !important; margin: 0 !important; pointer-events: none; }
 .color-drawer__img .color-drawer__badge .badge { display: flex; justify-content: center; align-items: center; gap: 4px; width: 100%; margin: 0; text-align: center; box-sizing: border-box; font-size: .85rem; padding: .4rem .5rem .35rem; }
 
@@ -1082,18 +1069,18 @@ html.color-drawer-lock { overflow: hidden; }
   .color-drawer__panel, .color-drawer__overlay, .color-drawer__img, .color-drawer__families button { transition: none; }
 }
 
-
 @media screen and (max-width:749px){
   .color-options{
     display: none;
   }
 }
 
-
+/* =====================================================
+   MOBILE: stacked colour overlay on gallery slider
+   ===================================================== */
 .pg-colors { display: none; }
 
 @media screen and (max-width: 749px) {
-  /* The overlay replaces the normal swatches on mobile (the colour drawer stays) */
   .andamen-pdp-swatches,
   .andamen-pdp-color-title { display: none !important; }
 
@@ -1132,12 +1119,10 @@ html.color-drawer-lock { overflow: hidden; }
     cursor: pointer;
   }
 
-  /* 1st swatch: full, on top */
   .pg-colors__toggle {
     z-index: 4;
   }
 
-  /* 2nd & 3rd swatches: stacked 10% peeking out behind 1st */
   .pg-colors__item {
     margin-left: calc(var(--pg-peek) - var(--pg-swatch-size));
     transition: margin-left .35s cubic-bezier(.22, 1, .36, 1), opacity .25s ease;
@@ -1155,7 +1140,6 @@ html.color-drawer-lock { overflow: hidden; }
     pointer-events: none;
   }
 
-  /* Expanded state: fan out */
   .pg-colors.is-open .pg-colors__item {
     margin-left: var(--spacing);
     opacity: 1;
@@ -1171,7 +1155,6 @@ html.color-drawer-lock { overflow: hidden; }
     object-fit: cover;
   }
 
-  /* "+N" drawer button: hidden until expanded */
   .pg-colors__more {
     flex: 0 0 auto;
     height: var(--pg-swatch-size);
@@ -1206,7 +1189,6 @@ html.color-drawer-lock { overflow: hidden; }
     pointer-events: auto;
   }
 
-  /* (+) button at the end of the stack */
   .pg-colors__plus {
     position: relative;
     z-index: 5;
@@ -1244,17 +1226,17 @@ html.color-drawer-lock { overflow: hidden; }
   .pg-colors__item, .pg-colors__more, .pg-colors__plus { transition: none; }
 }
 
-
-
-
-
-
-
 /* =====================================================
-   Product Variant Picker & Add to Cart
+   Product Variant Picker & Add to Cart (Desktop + Mobile)
    ===================================================== */
 .pvp {
   display: block;
+}
+
+.pvp *,
+.pvp *::before,
+.pvp *::after {
+  box-sizing: border-box;
 }
 
 .pvp-options {
@@ -1270,6 +1252,14 @@ html.color-drawer-lock { overflow: hidden; }
   border: 0;
 }
 
+.pvp-group[hidden] {
+  display: none !important;
+}
+
+/* Order: Size 1st, Fit 2nd */
+.pvp-group--size { order: 1; }
+.pvp-group--fit  { order: 2; }
+
 .pvp-label {
   display: flex;
   align-items: center;
@@ -1283,14 +1273,9 @@ html.color-drawer-lock { overflow: hidden; }
   font-weight: 600;
 }
 
-.pvp-values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-1);
-}
-
 .pvp-value {
   position: relative;
+  min-width: 0;
 }
 
 .pvp-value input[type="radio"] {
@@ -1301,21 +1286,18 @@ html.color-drawer-lock { overflow: hidden; }
 }
 
 .pvp-pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 48px;
-  min-height: 40px;
-  padding: var(--spacing-1) var(--spacing-2);
+  width: 100%;
   border: 1px solid var(--border-light);
-  border-radius: var(--spacing-1);
+  border-radius: 10px;
   background: #fff;
   color: var(--text-color);
-  font-size: var(--fs-paragraph);
-  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   user-select: none;
-  transition: border-color .15s ease, background .15s ease, color .15s ease, opacity .15s ease;
+  transition: border-color .15s ease, background-color .15s ease, opacity .15s ease;
 }
 
 .pvp-pill:hover {
@@ -1327,27 +1309,121 @@ html.color-drawer-lock { overflow: hidden; }
   outline-offset: 2px;
 }
 
+/* Selected state: soft warm tint + accent border */
 .pvp-value input[type="radio"]:checked + .pvp-pill {
   border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
+  background: #faf5ec;
+  color: var(--text-color);
+  box-shadow: inset 0 0 0 0.5px var(--accent);
+}
+
+/* Size: horizontal row of compact tiles with stacked stock count */
+.pvp-group--size .pvp-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 8px;
+}
+
+.pvp-group--size .pvp-pill {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 54px;
+  padding: 8px 4px;
+}
+
+.pvp-group--size .pvp-pill__name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.pvp-pill__stock {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--text-color);
+  opacity: .55;
+  white-space: nowrap;
+}
+
+/* Fit: wide equal-width buttons */
+.pvp-group--fit .pvp-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.pvp-group--fit .pvp-pill {
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 /* Unavailable / Sold out combination */
 .pvp-value.is-unavailable .pvp-pill {
-  opacity: .45;
+  opacity: .5;
   border-style: dashed;
+  background: #fafafa;
+}
+
+.pvp-value.is-unavailable .pvp-pill__name {
   text-decoration: line-through;
 }
 
-.pvp-value.is-unavailable input[type="radio"]:checked + .pvp-pill {
-  opacity: .7;
-  background: #f5f5f3;
-  color: var(--text-color);
-  border-color: #999;
+.pvp-value.is-unavailable .pvp-pill__stock {
+  color: #b42318;
+  opacity: 1;
 }
 
-/* Form & Add to Cart button */
+.pvp-value.is-unavailable input[type="radio"]:checked + .pvp-pill {
+  opacity: .75;
+  background: #f5f5f3;
+  border-color: #999;
+  box-shadow: none;
+}
+
+/* Dynamic Header Guide banner */
+.pvp-guide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--spacing-3);
+  padding: 9px 12px;
+  border: 1px solid rgba(167, 119, 55, .28);
+  border-radius: 8px;
+  background: #fdf6eb;
+  color: #5c401b;
+  font-size: 12px;
+  line-height: 1.3;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+
+.pvp-guide[hidden] {
+  display: none !important;
+}
+
+.pvp-guide__icon {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.pvp-guide.is-nudge {
+  border-color: var(--accent);
+  background: #faecd6;
+  animation: pvp-shake .38s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes pvp-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+
+/* Form & action buttons */
 .pvp-form {
   display: flex;
   flex-direction: column;
@@ -1358,6 +1434,19 @@ html.color-drawer-lock { overflow: hidden; }
   margin: 0;
   color: #b42318;
   font-size: var(--fs-paragraph);
+}
+
+.pvp-actions {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing-2);
+  width: 100%;
+}
+
+.pvp-actions > .pvp-atc,
+.pvp-actions > .pvp-buy-now {
+  flex: 1 1 0%;
+  min-width: 0;
 }
 
 .pvp-atc {
@@ -1415,38 +1504,6 @@ html.color-drawer-lock { overflow: hidden; }
   to { transform: rotate(360deg); }
 }
 
-.pvp-group[hidden] {
-  display: none !important;
-}
-
-.pvp-options.is-shaking {
-  animation: pvp-shake .4s cubic-bezier(.36, .07, .19, .97) both;
-}
-
-@keyframes pvp-shake {
-  10%, 90% { transform: translateX(-2px); }
-  20%, 80% { transform: translateX(4px); }
-  30%, 50%, 70% { transform: translateX(-6px); }
-  40%, 60% { transform: translateX(6px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pvp-options.is-shaking { animation: none; }
-}
-
-.pvp-actions {
-  display: flex;
-  align-items: stretch;
-  gap: var(--spacing-2);
-  width: 100%;
-}
-
-.pvp-actions > .pvp-atc,
-.pvp-actions > .pvp-buy-now {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
 .pvp-buy-now {
   display: inline-flex;
   align-items: center;
@@ -1475,15 +1532,17 @@ html.color-drawer-lock { overflow: hidden; }
   display: none !important;
 }
 
-/* Hide mobile-only sheet chrome & stock labels on desktop */
+/* Desktop defaults: hide mobile-only chrome */
 .pvp-backdrop,
 .pvp-sheet__header,
-.pvp-pill__stock {
+.pvp-sticky-price,
+.pvp-reopen,
+.pvp-buy-now__icon {
   display: none;
 }
 
+/* ---------- Mobile sticky bottom bar & slide-up sheet ---------- */
 @media screen and (max-width: 749px) {
-  /* Leave room at the bottom of the page for the sticky bar */
   .product-details {
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
@@ -1521,7 +1580,7 @@ html.color-drawer-lock { overflow: hidden; }
     border-radius: 16px 16px 0 0;
   }
 
-  /* Slides up from bottom when open, slides back down when closed */
+  /* Slide up from bottom on open, slide back down on close */
   .pvp-sheet {
     display: block;
     max-height: 0;
@@ -1577,70 +1636,10 @@ html.color-drawer-lock { overflow: hidden; }
     cursor: pointer;
   }
 
-  /* Full-width rows instead of inline buttons */
-  .pvp-values {
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .pvp-value {
-    width: 100%;
-  }
-
-  .pvp-pill {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 14px;
-    text-align: left;
-  }
-
-  .pvp-pill__stock {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 400;
-    opacity: .75;
-  }
-
-  .pvp-value.is-unavailable .pvp-pill {
-    text-decoration: none;
-  }
-
-  .pvp-value.is-unavailable .pvp-pill__name {
-    text-decoration: line-through;
-  }
-
-  .pvp-value.is-unavailable .pvp-pill__stock {
-    color: #b42318;
-    opacity: 1;
-  }
-
-  .pvp-value input[type="radio"]:checked + .pvp-pill .pvp-pill__stock {
-    color: inherit;
-    opacity: .9;
-  }
-}
-
-/* Desktop defaults: hide mobile sticky price, reopen box, and Buy Now icon */
-.pvp-sticky-price,
-.pvp-reopen,
-.pvp-buy-now__icon {
-  display: none;
-}
-
-@media screen and (max-width: 749px) {
-  .pvp-sticky-wrap {
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-  }
-
   .pvp-actions {
-    display: flex;
     flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
-    width: 100%;
   }
 
   /* Compact stacked price on the left */
@@ -1691,20 +1690,6 @@ html.color-drawer-lock { overflow: hidden; }
     cursor: pointer;
   }
 
-  .pvp-actions > .pvp-atc {
-    flex: 1 1 0%;
-    width: auto;
-    min-width: 0;
-    min-height: 44px;
-    height: 44px;
-    padding: 0 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: .04em;
-    white-space: nowrap;
-  }
-
   .pvp-reopen__top {
     display: flex;
     align-items: center;
@@ -1742,10 +1727,11 @@ html.color-drawer-lock { overflow: hidden; }
     display: none !important;
   }
 
-  /* ADD TO BAG button */
+  /* ADD TO BAG always fills remaining width */
   .pvp-actions > .pvp-atc {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     width: auto;
+    min-width: 0;
     min-height: 44px;
     height: 44px;
     padding: 0 12px;
@@ -1755,8 +1741,6 @@ html.color-drawer-lock { overflow: hidden; }
     letter-spacing: .04em;
     white-space: nowrap;
   }
-
-  
 
   /* Icon-only Buy Now button on mobile */
   .pvp-actions > .pvp-buy-now {
@@ -1787,45 +1771,7 @@ html.color-drawer-lock { overflow: hidden; }
   .pvp-backdrop {
     transition: none;
   }
-}
 
-
-/* Order: Size first, Fit second */
-.pvp-group--size { order: 1; }
-.pvp-group--fit { order: 2; }
-
-/* Option 1: Dynamic Header Guide banner */
-.pvp-guide {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: var(--spacing-3);
-  padding: 9px 12px;
-  border: 1px solid rgba(167, 119, 55, .28);
-  border-radius: 8px;
-  background: #fdf6eb;
-  color: #5c401b;
-  font-size: 12px;
-  line-height: 1.3;
-  transition: border-color .2s ease, background-color .2s ease;
-}
-
-.pvp-guide[hidden] {
-  display: none !important;
-}
-
-.pvp-guide__icon {
-  flex: 0 0 auto;
-  color: var(--accent);
-}
-
-.pvp-guide.is-nudge {
-  border-color: var(--accent);
-  background: #faecd6;
-  animation: pvp-shake .38s cubic-bezier(.36, .07, .19, .97) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
   .pvp-guide.is-nudge {
     animation: none;
   }
