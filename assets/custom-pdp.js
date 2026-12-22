@@ -975,7 +975,10 @@ class ProductVariantPicker extends HTMLElement {
     this.initialized = true;
 
     const jsonEl = this.querySelector('[data-pvp-variants]');
+    const invEl = this.querySelector('[data-pvp-inventory]');
     this.variants = jsonEl ? JSON.parse(jsonEl.textContent) : [];
+    this.inventory = invEl ? JSON.parse(invEl.textContent) : {};
+
     this.optionsWrap = this.querySelector('[data-pvp-options]');
     this.groups = Array.from(this.querySelectorAll('.pvp-group'));
     this.form = this.querySelector('[data-pvp-form]');
@@ -985,6 +988,7 @@ class ProductVariantPicker extends HTMLElement {
     this.buyNowBtn = this.querySelector('[data-pvp-buy-now]');
     this.errorEl = this.querySelector('[data-pvp-error]');
     this.productUrl = this.dataset.productUrl || window.location.pathname;
+    this.mobileQuery = window.matchMedia('(max-width: 749px)');
 
     this.addEventListener('change', event => {
       if (event.target.matches('[data-option-input]')) {
@@ -992,9 +996,16 @@ class ProductVariantPicker extends HTMLElement {
       }
     });
 
+    this.querySelector('[data-pvp-close]')?.addEventListener('click', () => this.setMobileOpen(false));
+    this.querySelector('[data-pvp-backdrop]')?.addEventListener('click', () => this.setMobileOpen(false));
+
     this.form?.addEventListener('submit', event => this.onSubmit(event));
 
     this.onOptionChange(false);
+  }
+
+  setMobileOpen(open) {
+    this.classList.toggle('is-mobile-open', open);
   }
 
   setBuyNowVisible(visible) {
@@ -1023,11 +1034,26 @@ class ProductVariantPicker extends HTMLElement {
     ) || null;
   }
 
+  findMatchingVariant(partialOptions) {
+    return this.variants.find(variant =>
+      partialOptions.every((val, index) => val === null || variant.options[index] === val)
+    ) || null;
+  }
+
   hasAvailableMatch(partialOptions) {
     return this.variants.some(variant =>
       variant.available &&
       partialOptions.every((val, index) => val === null || variant.options[index] === val)
     );
+  }
+
+  getStockLabel(variant) {
+    if (!variant || !variant.available) return 'Out of stock';
+
+    const inv = this.inventory[String(variant.id)];
+    if (!inv || !inv.tracked) return 'In stock';
+    if (inv.qty > 0) return `${inv.qty} ${inv.qty === 1 ? 'piece' : 'pieces'} left`;
+    return inv.policy === 'continue' ? 'In stock' : 'Out of stock';
   }
 
   onOptionChange(updateUrl = true) {
@@ -1038,6 +1064,7 @@ class ProductVariantPicker extends HTMLElement {
       if (label) label.textContent = value || '';
     });
 
+    // Reference options for stock check: uses selected Fit/Color, or defaults to the first Fit/Color
     const stockReference = selected.map((value, index) => {
       if (value !== null) return value;
       const name = this.groups[index]?.dataset.optionName || '';
@@ -1046,11 +1073,22 @@ class ProductVariantPicker extends HTMLElement {
 
     this.querySelectorAll('[data-option-input]').forEach(input => {
       const optIndex = Number(input.dataset.optionIndex);
+      const optName = this.groups[optIndex]?.dataset.optionName || '';
       const testOptions = stockReference.slice();
       testOptions[optIndex] = input.value;
 
       const available = this.hasAvailableMatch(testOptions);
-      input.closest('.pvp-value')?.classList.toggle('is-unavailable', !available);
+      const valueWrap = input.closest('.pvp-value');
+      valueWrap?.classList.toggle('is-unavailable', !available);
+
+      // Update piece count on each Size row for the active (or first) Fit
+      if (optName === 'size') {
+        const stockEl = valueWrap?.querySelector('[data-pvp-stock]');
+        if (stockEl) {
+          const matchedVariant = this.findMatchingVariant(testOptions);
+          stockEl.textContent = this.getStockLabel(matchedVariant);
+        }
+      }
     });
 
     this.clearError();
@@ -1070,7 +1108,6 @@ class ProductVariantPicker extends HTMLElement {
 
     if (missingNames.length > 0) {
       this.variantIdInput.value = '';
-      // Keep button clickable so tapping it triggers the shake
       this.setButtonState(this.getPromptLabel(missingNames), false, true);
       this.setBuyNowVisible(false);
       return;
@@ -1150,9 +1187,13 @@ class ProductVariantPicker extends HTMLElement {
   async onSubmit(event) {
     event.preventDefault();
 
-    // If Size or Fit hasn't been picked yet, shake the variant picker
+    // On mobile, first tap opens the Size/Fit rows inside the sticky wrapper
     if (!this.variantIdInput?.value) {
-      this.shakePicker();
+      if (this.mobileQuery.matches && !this.classList.contains('is-mobile-open')) {
+        this.setMobileOpen(true);
+      } else {
+        this.shakePicker();
+      }
       return;
     }
 
@@ -1186,6 +1227,8 @@ class ProductVariantPicker extends HTMLElement {
       if (!response.ok) {
         throw new Error(data.description || data.message || 'Could not add item to bag.');
       }
+
+      this.setMobileOpen(false);
 
       if (cartDrawer && typeof cartDrawer.renderContents === 'function') {
         cartDrawer.renderContents(data);
