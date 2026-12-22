@@ -60,6 +60,11 @@ class ProductGallery extends HTMLElement {
     this.buildMagnifier();
     this.bindEvents();
     this.initCollapse();
+
+    this.reopenBtn = this.querySelector('[data-pvp-reopen]');
+    this.reopenText = this.querySelector('[data-pvp-reopen-text]');
+
+    this.reopenBtn?.addEventListener('click', () => this.setMobileOpen(true));
   }
 
   buildMagnifier() {
