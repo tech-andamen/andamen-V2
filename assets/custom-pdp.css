@@ -1414,3 +1414,22 @@ html.color-drawer-lock { overflow: hidden; }
 @keyframes pvp-spin {
   to { transform: rotate(360deg); }
 }
+
+.pvp-group[hidden] {
+  display: none !important;
+}
+
+.pvp-options.is-shaking {
+  animation: pvp-shake .4s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes pvp-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-6px); }
+  40%, 60% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pvp-options.is-shaking { animation: none; }
+}
