@@ -1511,26 +1511,40 @@ html.color-drawer-lock { overflow: hidden; }
     bottom: 0;
     z-index: 999;
     background: #fff;
-    padding: var(--spacing-3) var(--spacing-4) calc(var(--spacing-3) + env(safe-area-inset-bottom, 0px));
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--border-light);
     box-shadow: 0 -6px 24px rgba(0, 0, 0, .1);
+    transition: border-radius .3s ease;
   }
 
   .pvp.is-mobile-open .pvp-sticky-wrap {
     border-radius: 16px 16px 0 0;
   }
 
-  /* Collapsed by default; expands inside the same sticky wrapper */
+  /* Slides up from bottom when open, slides back down when closed */
   .pvp-sheet {
-    display: none;
-    max-height: 62dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    margin-bottom: var(--spacing-3);
+    display: block;
+    max-height: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(16px);
+    transition:
+      max-height .32s cubic-bezier(.32, .72, 0, 1),
+      margin-bottom .32s cubic-bezier(.32, .72, 0, 1),
+      transform .32s cubic-bezier(.32, .72, 0, 1),
+      opacity .22s ease;
   }
 
   .pvp.is-mobile-open .pvp-sheet {
-    display: block;
+    max-height: 62dvh;
+    margin-bottom: var(--spacing-3);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
   }
 
   .pvp-sheet__header {
