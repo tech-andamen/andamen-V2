@@ -990,6 +990,7 @@ class ProductVariantPicker extends HTMLElement {
     this.variantIdInput = this.querySelector('[data-pvp-variant-id]');
     this.submitBtn = this.querySelector('[data-pvp-submit]');
     this.submitText = this.querySelector('[data-pvp-submit-text]');
+    this.buyNowBtn = this.querySelector('[data-pvp-buy-now]');
     this.reopenBtn = this.querySelector('[data-pvp-reopen]');
     this.reopenText = this.querySelector('[data-pvp-reopen-text]');
     this.errorEl = this.querySelector('[data-pvp-error]');
@@ -1013,6 +1014,11 @@ class ProductVariantPicker extends HTMLElement {
 
   setMobileOpen(open) {
     this.classList.toggle('is-mobile-open', open);
+  }
+
+  setBuyNowVisible(visible) {
+    if (!this.buyNowBtn) return;
+    this.buyNowBtn.hidden = !visible;
   }
 
   updateReopenTrigger(selected) {
@@ -1111,6 +1117,7 @@ class ProductVariantPicker extends HTMLElement {
       const available = Boolean(defaultVariant?.available);
       this.variantIdInput.value = defaultVariant?.id || '';
       this.setButtonState(available ? 'Add to Bag' : 'Sold Out', !available, false);
+      this.setBuyNowVisible(available);
       return;
     }
 
@@ -1121,6 +1128,7 @@ class ProductVariantPicker extends HTMLElement {
     if (missingNames.length > 0) {
       this.variantIdInput.value = '';
       this.setButtonState(this.getPromptLabel(missingNames), false, true);
+      this.setBuyNowVisible(false);
       return;
     }
 
@@ -1129,6 +1137,7 @@ class ProductVariantPicker extends HTMLElement {
     if (!currentVariant) {
       this.variantIdInput.value = '';
       this.setButtonState('Unavailable', true, false);
+      this.setBuyNowVisible(false);
       return;
     }
 
@@ -1138,6 +1147,7 @@ class ProductVariantPicker extends HTMLElement {
       !currentVariant.available,
       false
     );
+    this.setBuyNowVisible(currentVariant.available);
 
     if (updateUrl) {
       const url = new URL(this.productUrl, window.location.origin);
