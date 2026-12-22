@@ -24,6 +24,14 @@
           >&times;</button>
         </div>
 
+        <div class="pvp-guide" data-pvp-guide role="status" aria-live="polite" hidden>
+          <svg class="pvp-guide__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 11v5M12 8.2h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="pvp-guide__text" data-pvp-guide-text>Please select a size and fit to continue</span>
+        </div>
+
         <div class="pvp-options" data-pvp-options>
           {%- for option in product.options_with_values -%}
             {%- liquid
