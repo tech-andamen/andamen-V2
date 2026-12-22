@@ -674,11 +674,25 @@ h2, .h2{
 
 .pills {
   flex: 0 0 auto;
-  min-height: 38px; padding: 8px 16px;
-  border: 1px solid #ddd8cc; border-radius: 999px;
-  color: inherit; background: #fff;
-  font: inherit; font-size: 13px; line-height: 1.2; white-space: nowrap;
-  cursor: pointer; transition: background .2s, border-color .2s;
+  min-height: 38px; 
+  padding: 8px 16px;
+  border: 1px solid #ddd8cc; 
+  border-radius: 50px;
+  color: inherit; 
+  background: #fff;
+  font: inherit; 
+  font-size: 13px; 
+  line-height: 1.2; 
+  white-space: nowrap;
+  cursor: pointer; 
+  transition: background .2s, border-color .2s;
 }
-.pills button:hover { border-color: #B99A5B; }
-.pills button.is-active { border-color: #B99A5B; background: #F5EBD7; }
+
+.pills button:hover { 
+  border-color: var(--accent); 
+}
+
+.pills button.is-active { 
+  background:var(--accent); 
+  color: #fff;
+}
