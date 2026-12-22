@@ -77,41 +77,42 @@
         {% if product.featured_image %}
           {{ product.featured_image | image_url: width: 160 | image_tag: loading: 'eager', alt: product.title, widths: '80, 120, 160' }}
         {% endif %}
-        <span class="pg-colors__plus" aria-hidden="true"></span>
       </button>
 
-      <div class="pg-colors__panel">
-        <div class="pg-colors__inner">
-          {% for swatch_entry in swatch_entries %}
-            {% liquid
-              assign linked_product = swatch_entry
-              if swatch_source == 'legacy_handles'
-                assign product_handle = swatch_entry | strip | downcase
-                assign linked_product = all_products[product_handle]
-              endif
-            %}
-            {% if linked_product.handle != product.handle and linked_product.available and linked_product.published_at != blank and linked_product.url != blank %}
-              {% assign ov_total = ov_total | plus: 1 %}
-              {% if effective_limit == blank or ov_shown < effective_limit %}
-                {% assign ov_shown = ov_shown | plus: 1 %}
-                <a href="{{ linked_product.url }}" class="pg-colors__item" aria-label="{{ linked_product.title | escape }}">
-                  {% if linked_product.featured_image %}
-                    {{ linked_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: linked_product.title, widths: '80, 120, 160' }}
-                  {% endif %}
-                </a>
+      {% for swatch_entry in swatch_entries %}
+        {% liquid
+          assign linked_product = swatch_entry
+          if swatch_source == 'legacy_handles'
+            assign product_handle = swatch_entry | strip | downcase
+            assign linked_product = all_products[product_handle]
+          endif
+        %}
+        {% if linked_product.handle != product.handle and linked_product.available and linked_product.published_at != blank and linked_product.url != blank %}
+          {% assign ov_total = ov_total | plus: 1 %}
+          {% if effective_limit == blank or ov_shown < effective_limit %}
+            {% assign ov_shown = ov_shown | plus: 1 %}
+            <a href="{{ linked_product.url }}" class="pg-colors__item" aria-label="{{ linked_product.title | escape }}">
+              {% if linked_product.featured_image %}
+                {{ linked_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: linked_product.title, widths: '80, 120, 160' }}
               {% endif %}
-            {% endif %}
-          {% endfor %}
-
-          {% assign ov_remaining = ov_total | minus: ov_shown %}
-          {% if effective_limit and ov_remaining > 0 %}
-            {%- comment -%} Opens the same colour drawer rendered by the normal swatches below {%- endcomment -%}
-            <button type="button" class="pg-colors__more js-color-drawer-open" data-drawer="color-drawer-{{ product.id }}">
-              +{{ ov_remaining }}
-            </button>
+            </a>
           {% endif %}
-        </div>
-      </div>
+        {% endif %}
+      {% endfor %}
+
+      {% assign ov_remaining = ov_total | minus: ov_shown %}
+      {% if effective_limit and ov_remaining > 0 %}
+        <button type="button" class="pg-colors__more js-color-drawer-open" data-drawer="color-drawer-{{ product.id }}">
+          +{{ ov_remaining }}
+        </button>
+      {% endif %}
+
+      <button
+        type="button"
+        class="pg-colors__plus"
+        aria-expanded="false"
+        aria-label="Toggle colour options"
+      ></button>
     </div>
 
     <script>
@@ -121,7 +122,9 @@
 
         function setOpen(box, open) {
           box.classList.toggle('is-open', open);
-          box.querySelector('.pg-colors__toggle').setAttribute('aria-expanded', String(open));
+          box.querySelectorAll('.pg-colors__toggle, .pg-colors__plus').forEach(function (btn) {
+            btn.setAttribute('aria-expanded', String(open));
+          });
         }
 
         function closeAll(except) {
@@ -130,7 +133,6 @@
           });
         }
 
-        // pointerdown so swiping the slider or touching the page also collapses it
         document.addEventListener('pointerdown', function (event) {
           closeAll(event.target.closest('.pg-colors'));
         });
@@ -139,8 +141,14 @@
           var box = event.target.closest('.pg-colors');
           if (!box) return;
 
-          if (event.target.closest('.pg-colors__toggle')) {
-            setOpen(box, !box.classList.contains('is-open'));
+          if (!box.classList.contains('is-open')) {
+            event.preventDefault();
+            setOpen(box, true);
+            return;
+          }
+
+          if (event.target.closest('.pg-colors__toggle, .pg-colors__plus')) {
+            setOpen(box, false);
           } else if (event.target.closest('.js-color-drawer-open')) {
             setOpen(box, false);
           }
@@ -151,6 +159,7 @@
         });
       })();
     </script>
+
   {% else %}
   {% if is_pdp %}
     {% assign varient_color = product.selected_or_first_available_variant.option1 %}
