@@ -1099,7 +1099,7 @@ html.color-drawer-lock { overflow: hidden; }
 
   .pg-colors {
     --pg-swatch-size: 46px;
-    --pg-peek: var(--spacing-2);
+    --pg-peek: var(--spacing-3);
 
     position: absolute;
     bottom: var(--spacing-4);
