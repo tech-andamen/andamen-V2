@@ -50,6 +50,231 @@
 %}
 
 {% if eligible_swatch_count > 1 %}
+  {% if overlay and is_pdp %}
+    {%- comment -%}
+      MOBILE IMAGE-SLIDER OVERLAY
+      Usage (inside .pg-mobile-container in product-gallery.liquid):
+        {% render 'product-colors', product: product, overlay: true %}
+      Collapsed: the current colour + a "+" badge. Tap: expands sideways to show the
+      other colours (same order and limit as the normal swatches). Tap elsewhere: collapses.
+    {%- endcomment -%}
+    {% liquid
+      assign ov_shown = 0
+      assign ov_total = 0
+      if product.available
+        assign ov_shown = 1
+        assign ov_total = 1
+      endif
+    %}
+
+    <div class="pg-colors" data-pg-colors>
+      <button
+        type="button"
+        class="pg-colors__toggle"
+        aria-expanded="false"
+        aria-label="Show colour options"
+      >
+        {% if product.featured_image %}
+          {{ product.featured_image | image_url: width: 160 | image_tag: loading: 'eager', alt: product.title, widths: '80, 120, 160' }}
+        {% endif %}
+        <span class="pg-colors__plus" aria-hidden="true"></span>
+      </button>
+
+      <div class="pg-colors__panel">
+        <div class="pg-colors__inner">
+          {% for swatch_entry in swatch_entries %}
+            {% liquid
+              assign linked_product = swatch_entry
+              if swatch_source == 'legacy_handles'
+                assign product_handle = swatch_entry | strip | downcase
+                assign linked_product = all_products[product_handle]
+              endif
+            %}
+            {% if linked_product.handle != product.handle and linked_product.available and linked_product.published_at != blank and linked_product.url != blank %}
+              {% assign ov_total = ov_total | plus: 1 %}
+              {% if effective_limit == blank or ov_shown < effective_limit %}
+                {% assign ov_shown = ov_shown | plus: 1 %}
+                <a href="{{ linked_product.url }}" class="pg-colors__item" aria-label="{{ linked_product.title | escape }}">
+                  {% if linked_product.featured_image %}
+                    {{ linked_product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: linked_product.title, widths: '80, 120, 160' }}
+                  {% endif %}
+                </a>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+
+          {% assign ov_remaining = ov_total | minus: ov_shown %}
+          {% if effective_limit and ov_remaining > 0 %}
+            {%- comment -%} Opens the same colour drawer rendered by the normal swatches below {%- endcomment -%}
+            <button type="button" class="pg-colors__more js-color-drawer-open" data-drawer="color-drawer-{{ product.id }}">
+              +{{ ov_remaining }} colors
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .pg-colors { display: none; }
+
+      @media screen and (max-width: 749px) {
+        /* The overlay replaces the normal swatches on mobile (the colour drawer stays) */
+        .andamen-pdp-swatches,
+        .andamen-pdp-color-title { display: none !important; }
+
+        .pg-colors {
+          position: absolute;
+          top: 12px;
+          left: 12px;
+          z-index: 6;
+          display: flex;
+          align-items: center;
+          max-width: calc(100% - 24px);
+          padding: 4px;
+          border-radius: 999px;
+          background: rgba(255,255,255,.9);
+          -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+          box-shadow: 0 2px 12px rgba(0,0,0,.14);
+          opacity: var(--pg-controls, 1);
+        }
+
+        .pg-colors__toggle,
+        .pg-colors__item {
+          position: relative;
+          flex: 0 0 auto;
+          width: 40px;
+          height: 40px;
+          min-height: 0;
+          margin: 0;
+          padding: 0;
+          border: 2px solid #fff;
+          border-radius: 50%;
+          background: #f5f5f3;
+          cursor: pointer;
+        }
+
+        .pg-colors__toggle img,
+        .pg-colors__item img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          object-fit: cover;
+        }
+
+        .pg-colors__plus {
+          position: absolute;
+          right: -5px;
+          bottom: -5px;
+          width: 18px;
+          height: 18px;
+          border: 2px solid #fff;
+          border-radius: 50%;
+          background: #222;
+          transition: transform .3s ease;
+        }
+
+        .pg-colors__plus::before,
+        .pg-colors__plus::after {
+          content: "";
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          background: #fff;
+          transform: translate(-50%, -50%);
+        }
+
+        .pg-colors__plus::before { width: 8px; height: 1.5px; }
+        .pg-colors__plus::after { width: 1.5px; height: 8px; }
+
+        .pg-colors.is-open .pg-colors__plus { transform: rotate(45deg); }
+
+        /* Horizontal expand: the panel grows from 0 to its natural width */
+        .pg-colors__panel {
+          display: grid;
+          grid-template-columns: 0fr;
+          min-width: 0;
+          transition: grid-template-columns .35s cubic-bezier(.22, 1, .36, 1);
+        }
+
+        .pg-colors.is-open .pg-colors__panel { grid-template-columns: 1fr; }
+
+        .pg-colors__inner {
+          display: flex;
+          align-items: center;
+          min-width: 0;
+          overflow: hidden;
+          opacity: 0;
+          transition: opacity .2s ease;
+        }
+
+        .pg-colors.is-open .pg-colors__inner {
+          opacity: 1;
+          transition: opacity .3s ease .08s;
+        }
+
+        .pg-colors__inner > * { margin-left: 8px; }
+
+        .pg-colors__more {
+          flex: 0 0 auto;
+          height: 40px;
+          padding: 0 14px;
+          border: 0;
+          border-radius: 999px;
+          color: #fff;
+          background: #222;
+          font-size: 12px;
+          line-height: 1;
+          white-space: nowrap;
+          cursor: pointer;
+        }
+
+        .pg-colors:not(.is-open) .pg-colors__inner { pointer-events: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pg-colors__panel, .pg-colors__inner, .pg-colors__plus { transition: none; }
+      }
+    </style>
+    <script>
+      (function () {
+        if (window.__pgColorsBound) return;
+        window.__pgColorsBound = true;
+
+        function setOpen(box, open) {
+          box.classList.toggle('is-open', open);
+          box.querySelector('.pg-colors__toggle').setAttribute('aria-expanded', String(open));
+        }
+
+        function closeAll(except) {
+          document.querySelectorAll('.pg-colors.is-open').forEach(function (box) {
+            if (box !== except) setOpen(box, false);
+          });
+        }
+
+        // pointerdown so swiping the slider or touching the page also collapses it
+        document.addEventListener('pointerdown', function (event) {
+          closeAll(event.target.closest('.pg-colors'));
+        });
+
+        document.addEventListener('click', function (event) {
+          var box = event.target.closest('.pg-colors');
+          if (!box) return;
+
+          if (event.target.closest('.pg-colors__toggle')) {
+            setOpen(box, !box.classList.contains('is-open'));
+          } else if (event.target.closest('.js-color-drawer-open')) {
+            setOpen(box, false);
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') closeAll(null);
+        });
+      })();
+    </script>
+  {% else %}
   {% if is_pdp %}
     {% assign varient_color = product.selected_or_first_available_variant.option1 %}
     <h6 class="varient__title color-varients-title quick-add-hidden andamen-pdp-color-title">
@@ -452,5 +677,6 @@
         });
       })();
     </script>
+  {% endif %}
   {% endif %}
 {% endif %}
