@@ -975,6 +975,18 @@ if (!customElements.get('product-gallery')) {
 
 
 class ProductVariantPicker extends HTMLElement {
+  updateReopenTrigger(selected) {
+    if (!this.reopenBtn || !this.reopenText) return;
+
+    const visibleParts = this.groups
+      .map((group, index) => (group.hidden ? null : selected[index]))
+      .filter(Boolean);
+
+    const ready = this.groups.length > 0 && selected.every(val => val !== null);
+    this.reopenText.textContent = visibleParts.join(' / ');
+    this.reopenBtn.hidden = !ready;
+  }
+
   connectedCallback() {
     if (this.initialized) return;
     this.initialized = true;
@@ -991,8 +1003,6 @@ class ProductVariantPicker extends HTMLElement {
     this.submitBtn = this.querySelector('[data-pvp-submit]');
     this.submitText = this.querySelector('[data-pvp-submit-text]');
     this.buyNowBtn = this.querySelector('[data-pvp-buy-now]');
-    this.reopenBtn = this.querySelector('[data-pvp-reopen]');
-    this.reopenText = this.querySelector('[data-pvp-reopen-text]');
     this.errorEl = this.querySelector('[data-pvp-error]');
     this.productUrl = this.dataset.productUrl || window.location.pathname;
     this.mobileQuery = window.matchMedia('(max-width: 749px)');
@@ -1003,7 +1013,6 @@ class ProductVariantPicker extends HTMLElement {
       }
     });
 
-    this.reopenBtn?.addEventListener('click', () => this.setMobileOpen(true));
     this.querySelector('[data-pvp-close]')?.addEventListener('click', () => this.setMobileOpen(false));
     this.querySelector('[data-pvp-backdrop]')?.addEventListener('click', () => this.setMobileOpen(false));
 
@@ -1019,18 +1028,6 @@ class ProductVariantPicker extends HTMLElement {
   setBuyNowVisible(visible) {
     if (!this.buyNowBtn) return;
     this.buyNowBtn.hidden = !visible;
-  }
-
-  updateReopenTrigger(selected) {
-    if (!this.reopenBtn || !this.reopenText) return;
-
-    const visibleParts = this.groups
-      .map((group, index) => (group.hidden ? null : selected[index]))
-      .filter(Boolean);
-
-    const ready = this.groups.length > 0 && selected.every(val => val !== null);
-    this.reopenText.textContent = visibleParts.join(' / ');
-    this.reopenBtn.hidden = !ready;
   }
 
   getSelectedOptions() {
@@ -1082,11 +1079,9 @@ class ProductVariantPicker extends HTMLElement {
     selected.forEach((value, index) => {
       const label = this.querySelector(`[data-option-selected="${index}"]`);
       if (label) label.textContent = value || '';
-      if (value !== null) {
-        this.groups[index]?.classList.remove('is-missing', 'is-shaking');
-      }
     });
 
+    // Reference options for stock check: uses selected Fit/Color, or defaults to the first Fit/Color
     const stockReference = selected.map((value, index) => {
       if (value !== null) return value;
       const name = this.groups[index]?.dataset.optionName || '';
@@ -1103,6 +1098,7 @@ class ProductVariantPicker extends HTMLElement {
       const valueWrap = input.closest('.pvp-value');
       valueWrap?.classList.toggle('is-unavailable', !available);
 
+      // Update piece count on each Size row for the active (or first) Fit
       if (optName === 'size') {
         const stockEl = valueWrap?.querySelector('[data-pvp-stock]');
         if (stockEl) {
@@ -1184,33 +1180,6 @@ class ProductVariantPicker extends HTMLElement {
     }
   }
 
-  highlightMissingGroups(shouldShake = false) {
-    const selected = this.getSelectedOptions();
-    let firstMissing = null;
-
-    this.groups.forEach((group, index) => {
-      if (group.hidden) return;
-      const isMissing = selected[index] === null;
-
-      group.classList.toggle('is-missing', isMissing);
-
-      if (isMissing) {
-        if (!firstMissing) firstMissing = group;
-
-        if (shouldShake) {
-          group.classList.remove('is-shaking');
-          void group.offsetWidth;
-          group.classList.add('is-shaking');
-          group.addEventListener('animationend', () => {
-            group.classList.remove('is-shaking');
-          }, { once: true });
-        }
-      }
-    });
-
-    firstMissing?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
   shakePicker() {
     if (!this.optionsWrap) return;
     this.optionsWrap.classList.remove('is-shaking');
@@ -1236,6 +1205,7 @@ class ProductVariantPicker extends HTMLElement {
   async onSubmit(event) {
     event.preventDefault();
 
+    // On mobile, first tap opens the Size/Fit rows inside the sticky wrapper
     if (!this.variantIdInput?.value) {
       if (this.mobileQuery.matches && !this.classList.contains('is-mobile-open')) {
         this.setMobileOpen(true);
