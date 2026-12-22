@@ -1112,9 +1112,11 @@ class ProductVariantPicker extends HTMLElement {
     if (!variant || !variant.available) return 'Sold out';
 
     const inv = this.inventory[String(variant.id)];
-    if (!inv || !inv.tracked) return 'In stock';
-    if (inv.qty > 0) return `${inv.qty} ${inv.qty === 1 ? 'piece' : 'pieces'}`;
-    return inv.policy === 'continue' ? 'In stock' : 'Sold out';
+    if (!inv || !inv.tracked) return '';
+    if (inv.qty > 0 && inv.qty < 10) {
+      return `${inv.qty} ${inv.qty === 1 ? 'piece' : 'pieces'}`;
+    }
+    return '';
   }
 
   onOptionChange(updateUrl = true) {
