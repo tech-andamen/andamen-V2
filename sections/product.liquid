@@ -45,6 +45,87 @@
   </div>
 </product-info>
 
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const submitButton = document.querySelector('.product-form__submit');
+    
+    // Only attach the listener if the submit button actually exists on the page
+    if (submitButton) {
+      submitButton.addEventListener('click', function() {      
+        setTimeout(function() {
+          const cartNotification = document.getElementById('cart-notification');
+          
+          // Only add classes if the cart notification element exists
+          if (cartNotification) {
+            cartNotification.classList.add('active', 'animate');
+          }
+        }, 1000);
+      });
+    }
+  });
+
+  function copyCode() {
+      var copyText = document.getElementById("discountCode").innerText;
+      var copyButton = document.getElementById("copyButton");
+  
+      var tempTextArea = document.createElement("textarea");
+      tempTextArea.value = copyText;
+      document.body.appendChild(tempTextArea);
+  
+      tempTextArea.select();
+      document.execCommand("copy");
+  
+      document.body.removeChild(tempTextArea);
+  
+      // Change button text to "Copied!"
+      copyButton.innerText = "Copied!";
+      
+      // Reset back to "Copy" after 2 seconds
+      
+      setTimeout(() => {
+          copyButton.innerText = "Copy";
+      }, 2000);
+      
+  }
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.querySelector('#product-form-template--17297556701397__main');
+  if (!form) return;
+
+  const insideBtnSpan = form.querySelector(".selected-variant-inside");
+  const mobileBox = document.querySelector(".selected-variant-mobile");
+
+  function updateSelectedOptions() {
+    const selectedColor = document.querySelector('input[name="Color"]:checked')?.value || "";
+    const selectedSize  = document.querySelector('input[name="Size"]:checked')?.value || "";
+    const selectedFit   = document.querySelector('input[name="Fit"]:checked')?.value || "";
+
+    const finalLabel = [selectedSize, selectedFit]
+      .filter(v => v !== "")
+      .join("-");
+
+    if (insideBtnSpan) {
+      insideBtnSpan.textContent = finalLabel ? `${finalLabel}` : "";
+    }
+
+    if (mobileBox) {
+      mobileBox.textContent = finalLabel ? `Selected: ${finalLabel}` : "";
+      mobileBox.style.display = finalLabel ? "" : "none";
+    }
+  }
+
+  ["Color", "Size", "Fit"].forEach(optionName => {
+    document.querySelectorAll(`input[name="${optionName}"]`).forEach(radio => {
+      radio.addEventListener("change", updateSelectedOptions);
+    });
+  });
+
+  updateSelectedOptions();
+});
+</script>
+
 {% schema %}
 {
   "name": "Product Section",
