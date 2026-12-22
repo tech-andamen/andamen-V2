@@ -73,22 +73,45 @@
 
     <p class="pvp-error" data-pvp-error role="alert" hidden></p>
 
-    <button
-      type="submit"
-      name="add"
-      class="pvp-atc{% unless product.has_only_default_variant %} is-incomplete{% endunless %}"
-      data-pvp-submit
-      {% if product.has_only_default_variant and current_variant.available == false %}disabled{% endif %}
-    >
-      <span class="pvp-atc__text" data-pvp-submit-text>
-        {%- if product.has_only_default_variant -%}
-          {%- if current_variant.available -%}Add to Bag{%- else -%}Sold Out{%- endif -%}
-        {%- else -%}
-          Select Size / Fit
-        {%- endif -%}
-      </span>
-      <span class="pvp-atc__spinner" aria-hidden="true"></span>
-    </button>
+    <div class="pvp-actions">
+      <button
+        type="submit"
+        name="add"
+        class="pvp-atc{% unless product.has_only_default_variant %} is-incomplete{% endunless %}"
+        data-pvp-submit
+        {% if product.has_only_default_variant and current_variant.available == false %}disabled{% endif %}
+      >
+        <span class="pvp-atc__text" data-pvp-submit-text>
+          {%- if product.has_only_default_variant -%}
+            {%- if current_variant.available -%}Add to Bag{%- else -%}Sold Out{%- endif -%}
+          {%- else -%}
+            Select Size / Fit
+          {%- endif -%}
+        </span>
+        <span class="pvp-atc__spinner" aria-hidden="true"></span>
+      </button>
+
+      {%- if settings.goBuynowEnable -%}
+        <button
+          type="button"
+          onclick="onBuyNowClick(this)"
+          id="gokwik-buy-now"
+          class="pvp-buy-now"
+          data-pvp-buy-now
+          data-section-id="{{ section.id }}"
+          data-section-type="{{ section.type }}"
+          data-template="{{ template.name | default: template }}"
+          data-page-type="{{ request.page_type }}"
+          data-position="{{ section.settings.tracking_label }}"
+          {% if settings.hideFlow %}
+            style="display:none !important;"
+          {% endif %}
+          {% unless product.has_only_default_variant and current_variant.available %}hidden{% endunless %}
+        >
+          {{ settings.buynow-titile }}
+        </button>
+      {%- endif -%}
+    </div>
   {%- endform -%}
 
   <script type="application/json" data-pvp-variants>
