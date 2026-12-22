@@ -1646,6 +1646,6 @@ html.color-drawer-lock { overflow: hidden; }
 
   .pvp-reopen[hidden],
   .pvp.is-mobile-open .pvp-reopen {
-    display: none;
+    display: none !important;
   }
 }
