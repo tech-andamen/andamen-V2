@@ -94,18 +94,26 @@
       
 
       <div class="pvp-actions">
-        {%- render 'product-price',product: product -%}
+        <div class="pvp-sticky-price">
+          {%- render 'product-price', product: product -%}
+        </div>
+
         <button
-            type="button"
-            class="pvp-reopen"
-            data-pvp-reopen
-            aria-label="Change size or fit"
-            hidden
+          type="button"
+          class="pvp-reopen"
+          data-pvp-reopen
+          aria-label="Change size or fit"
+          hidden
         >
-            <span data-pvp-reopen-text></span>
-            <span class="pvp-reopen__action">Change</span>
+          <span class="pvp-reopen__top">
+            <span class="pvp-reopen__value" data-pvp-reopen-text></span>
+            <svg class="pvp-reopen__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="pvp-reopen__sub">Change size &amp; fit</span>
         </button>
-        
+
         <button
           type="submit"
           name="add"
@@ -123,26 +131,28 @@
           <span class="pvp-atc__spinner" aria-hidden="true"></span>
         </button>
 
-        
-          <button
-            type="button"
-            onclick="onBuyNowClick(this)"
-            id="gokwik-buy-now"
-            class="pvp-buy-now"
-            data-pvp-buy-now
-            data-section-id="{{ section.id }}"
-            data-section-type="{{ section.type }}"
-            data-template="{{ template.name | default: template }}"
-            data-page-type="{{ request.page_type }}"
-            data-position="{{ section.settings.tracking_label }}"
-            {% if settings.hideFlow %}
-              style="display:none !important;"
-            {% endif %}
-            {% unless product.has_only_default_variant and current_variant.available %}hidden{% endunless %}
-          >
-            Buy Now
-          </button>
-        
+        <button
+          type="button"
+          onclick="onBuyNowClick(this)"
+          id="gokwik-buy-now"
+          class="pvp-buy-now"
+          data-pvp-buy-now
+          aria-label="Buy Now"
+          data-section-id="{{ section.id }}"
+          data-section-type="{{ section.type }}"
+          data-template="{{ template.name | default: template }}"
+          data-page-type="{{ request.page_type }}"
+          data-position="{{ section.settings.tracking_label }}"
+          {% if settings.hideFlow %}
+            style="display:none !important;"
+          {% endif %}
+          {% unless product.has_only_default_variant and current_variant.available %}hidden{% endunless %}
+        >
+          <span class="pvp-buy-now__text">Buy Now</span>
+          <svg class="pvp-buy-now__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+            <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
     {%- endform -%}
   </div>
