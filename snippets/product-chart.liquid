@@ -1,0 +1,1570 @@
+{% if body_chart != '' %}
+<div class="size__guide quick-add-hidden">                  
+    <div class="open__find">
+        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/tshirt.png?v=1787122735" style="height: 16px;margin-right: 6px;">
+        <span>FIND MY SIZE</span>
+    </div>
+    |
+    <div class="open__guide">
+        <i class="and-ruler"></i>
+        <span>Size Chart</span>
+    </div>
+</div>
+{% endif %}
+
+<style>
+  .size__guide{
+    gap: 1rem;
+    color: #ccc;
+  }
+  .open__guide,
+  .open__find{
+    cursor: pointer; 
+    display: flex;
+    align-items: center;
+    color: #111;
+  }
+
+  .open__guide i,
+  .open__find i{
+    font-size: 1.8rem;
+    line-height: 1;
+    position: relative;
+    top: -1px;
+    transform: rotate(-45deg);
+    margin-right: 0.3rem;
+  }
+
+  .open__guide span,
+  .open__find span{
+    border-bottom: 1px solid #111;
+    padding-bottom: 0.2rem;
+    line-height: 1;
+    text-transform: uppercase;
+    font-size: var(--font-s);
+    letter-spacing: var(--lls);
+  }
+
+  .open__find{
+    color: #a77737;
+  }
+
+  .open__find span{
+    border-bottom: 1px solid #a77737;
+  }
+  
+  .guide__overlay{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0);
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.5s ease;
+  }
+  
+  .guide__overlay.active{
+    background: rgba(0, 0, 0, 0.4);
+    opacity: 1;
+    visibility: visible;
+    display: block;
+  }
+
+  .size__guide__popup,
+  .size__find__popup{
+    position: fixed;
+    top: 6%;
+    left: 50%;
+    transform: translate(-50%, 10%);
+    max-width: 80rem;
+    width: 95%;
+    background: #fff;
+    z-index: 11;
+    padding: 2rem;
+    max-height: 90vh;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+
+  .size__find__popup{
+    width: 400px;
+  }
+
+  @media screen and (max-width: 768px){
+    .size__guide__popup,
+    .size__find__popup{
+      bottom: 0;
+      top: auto;
+      width: 100%;
+      height: 100vh;
+    }
+
+    .size__find__popup{
+      height: auto;
+    }
+  }
+
+  /* QA fix: pop-ups are moved to <body>, so they must sit above the sticky header (z-index 4) */
+  body > .guide__overlay{
+    z-index: 1000;
+  }
+
+  body > .size__guide__popup,
+  body > .size__find__popup{
+    z-index: 1001;
+  }
+
+  .size__guide__popup.active,
+  .size__find__popup.active{
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0%);
+  }
+
+  .close__guide,
+  .close__find{
+    position: absolute;
+    right: 0;
+    top: 0;
+    font-size: 2rem;
+    padding: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .guide-table-container{
+    margin-top: 2rem;
+  }
+
+  .guide {
+    width: 100%;
+  }
+  
+  .guide-links {
+    border-bottom: 1px solid #ccc;
+  }
+  
+  .guide-link {
+    padding: 1rem 0;
+    cursor: pointer;
+    text-align: center;
+    border: none;
+    background-color: transparent;
+    outline: none;
+    transition: all 0.3s ease;
+    border-bottom: 2px solid #fff;
+    margin-right: 1.2rem;
+    opacity: 1;
+    font-size: var(--fss);
+    color: var(--color-foreground);
+    text-transform: uppercase;
+    letter-spacing: var(--lls);
+  }
+  
+  .guide-link.active {
+    opacity: 1;
+    border-bottom: 2px solid #111;
+    //font-weight: bold;
+  }
+  
+  .guide-content {
+    display: none;
+    padding: 1rem 0;
+    border: none;
+  }
+  
+  .guide-content.active {
+    display: block;
+    overflow: hidden;
+    overflow-y: scroll;
+    max-height: 80vh;
+  }
+
+  .guide-content::-webkit-scrollbar{
+    display: none;
+    width: 0px
+  }
+
+
+  .guide-content p,
+  .guide-content li{
+    font-size: var(--font-m);
+    line-height: 1.7;
+  }
+
+
+  .guide__accordion {
+    width: 100%;
+  }
+  
+  .guide__accordion__item {
+    padding: 0.5rem 0;
+    border-bottom: 0.1rem solid rgba(var(--color-button), 0.1);
+  }
+  
+  .guide__accordion__header {
+    width: 100%;
+    padding: 1rem 0;
+    background: transparent;
+    text-align: left;
+    border: none;
+    outline: none;
+    cursor: pointer;    
+    font-size: calc(var(--font-heading-scale) * 1.4rem);
+    line-height: 1.65;
+    font-family: var(--font-heading-family);
+  }
+  
+  .guide__accordion__content {
+    padding: 0.5rem 0 0;
+    display: none;
+    max-height: max-content;
+    overflow: hidden;
+    transition: max-height 0.5s ease-out, padding 0.5s ease-out;
+    font-size: calc(var(--font-body-scale) * 1.2rem);
+    line-height: 1.75;
+  }
+
+  .guide__accordion__content p {
+    padding: 0 0 1rem;
+    margin: 0;
+  }
+
+  .table__header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 2rem 0 1rem;
+  }
+
+  .table__header .title{
+    margin: 0;
+    font-size: var(--fss);
+    line-height: 1.3;
+    letter-spacing: var(--lls);
+    text-transform: uppercase;
+  }
+
+  .spots {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  
+  .spots .spot {
+    visibility: hidden;
+    width: 140px;
+    background-color: black;
+    color: #fff;
+    text-align: center;
+    border-radius: 5px;
+    padding: 5px 0;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%; /* Position above the button */
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  
+  .spots:hover .spot {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .measure__grid{
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  @media screen and (min-width: 1100px){
+    .measure__grid{
+      display: grid;
+    }
+  }
+
+  .measure__grid ol{
+    padding-left: 2.4rem;
+  }
+
+  .measure__grid .spots-container{
+    position: relative;
+  }
+
+  .measure__grid .spots-container img{
+    width: 100%;
+  }
+
+
+
+
+  .hotspot-container {
+    position: relative;
+    display: inline-block;
+    position: absolute;
+  }
+  
+  .hotspot {
+    background-color: #111;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: var(--font-heading-family);
+    width: 1.85rem;
+    line-height: 1;
+    height: 1.8rem;
+  }
+  
+  .hotspot .hotspottext {
+    visibility: hidden;
+    width: 20rem;
+    background-color: black;
+    color: #fff;
+    text-align: left;
+    border-radius: 0;
+    padding: 0.6rem 1rem;
+    position: absolute;
+    z-index: 1;
+    bottom: -50%;
+    left: -50%;
+    transform: translateX(-95%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 1rem;
+    line-height: 1.3;
+    font-family: var(--font-body-family);
+  }
+  
+  .hotspot:hover .hotspottext {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .hotspot01{
+    top: 21%;
+    left: 60%;
+  }
+
+  .hotspot02{
+    top: 28%;
+    left: 75%;
+  }
+
+  .hotspot03{
+    top: 40%;
+    left: 72%;
+  }
+
+  .hotspot04{
+    top: 64%;
+    left: 71%;
+  }
+
+  .hotspot05{
+    top: 8%;
+    left: 68%;
+  }
+
+  .hotspot06{
+    top: 15%;
+    left: 69%;
+  }
+
+  .hotspot07{
+    top: 40%;
+    left: 78%;
+  }
+
+  .guide-content table{
+    width: 100%;
+    text-align: center;
+    border-left: 1px solid;
+    border-right: 1px solid;
+    border-collapse: collapse;
+    border: .1rem solid rgba(var(--color-foreground), .1);
+  }
+
+  .guide-content table td, .guide-content table th{
+    padding: 1rem;
+    border: .1rem solid rgba(var(--color-foreground), .06);
+    font-size: 12px;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  .guide-content table tr th:first-child,
+  .guide-content table tr td:first-child{
+    text-align: left;
+    width: 20rem;
+  }
+
+  @media screen and (max-width: 768px){
+    .guide-content table td, .guide-content table th{
+      padding: 0.5em;
+    }
+
+    .guide-content table tr th:first-child,
+    .guide-content table tr td:first-child{
+      text-align: left;
+      width: 8rem;
+      line-height: 1.4;
+      font-size: 1.2rem;
+    }
+  }
+
+  .measurements{
+    display: flex;
+    justify-content: end;
+    margin: 0 0 -3rem;
+    gap: 1rem;
+  }
+
+  .units{
+    display: flex;
+  }
+
+  .units.table_2{
+    display: none !important;
+  }
+
+  .units label.unit{
+    font-size: 1rem;
+    //font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    //opacity: 0.4;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    line-height: 1;
+    padding: 4px 6px;
+  }
+
+  .units label.unit:first-child{
+    border-right: none;
+  }
+
+  .units label.unit:last-child{
+    border-left: none;
+  }
+
+  .units label.unit.selected-label{
+    background: rgba(var(--color-foreground));
+    color: rgba(var(--color-background));
+    border-color: rgba(var(--color-foreground));
+  }
+
+  .units label.unit input {
+    display: none;
+  }
+
+  .data__cell{
+    max-width: 7rem;
+    width: 7rem;
+  }
+
+  @media screen and (max-width: 500px){
+    .data__cell{
+      max-width: 4.8rem;
+      width: 4.8rem;
+    }
+  }
+
+
+
+  .accordion{
+    border: none !important;
+    margin: 0 !important;
+  }
+  .accordion__tab {
+    position: relative;
+  }
+  .accordion__tab input {
+    position: absolute;
+    opacity: 0;
+    z-index: -1;
+  }
+  .accordion__content {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-in-out;
+    border-bottom: 1px solid rgba(var(--color-foreground), 0.1);
+  }
+  .accordion__tab input:checked ~ .accordion__content {
+    max-height: 100rem;
+  }
+  
+  .accordion {
+    border: none;
+    background: transparent;
+  }
+  .accordion__label{
+    display: flex;
+    cursor: pointer;
+    font-size: calc(var(--font-heading-scale)* 1.4rem);
+    font-family: var(--font-heading-family);
+  }
+  .accordion__label {
+    justify-content: space-between;
+    padding: 1.4rem 0;
+    line-height: 1.5;
+  }
+  .accordion__label::after {
+    content: "\e908";
+    width: 1.5em;
+    height: 1.5em;
+    text-align: center;
+    transform: rotate(90deg);
+    transition: all 0.35s;
+    font-family: andamen !important;
+  }
+  .accordion__tab input:checked + .accordion__label{
+    font-weight: 600 !important;
+  }
+  .accordion__tab input:checked + .accordion__label::after {
+    transform: rotate(270deg);
+  }
+  .accordion__content p {
+    margin: 0;
+    padding: 0 0 1rem;
+  }
+  .accordion__close {
+    justify-content: flex-end;
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+  }
+  
+  .accordion__tab input:not(:checked) + .accordion__label:hover::after {
+    //animation: bounce .5s infinite;
+  }
+
+  .fit-guide img{
+    width: 100%;
+  }
+
+
+
+/* Highlight row */
+table.sizeTable tr:hover > * {
+    background: #f5f5f5;
+}
+
+/* Highlight hovered cell */
+table.sizeTable td:hover,
+table.sizeTable th:hover {
+    background: #ffd966;
+    cursor: pointer;
+}
+
+/* Column 1 */
+table.sizeTable:has(td:nth-child(1):hover, th:nth-child(1):hover) tr > *:nth-child(1) {
+    background: #f5f5f5;
+}
+
+/* Column 2 */
+table.sizeTable:has(td:nth-child(2):hover, th:nth-child(2):hover) tr > *:nth-child(2) {
+    background: #f5f5f5;
+}
+
+/* Column 3 */
+table.sizeTable:has(td:nth-child(3):hover, th:nth-child(3):hover) tr > *:nth-child(3) {
+    background: #f5f5f5;
+}
+
+/* Column 4 */
+table.sizeTable:has(td:nth-child(4):hover, th:nth-child(4):hover) tr > *:nth-child(4) {
+    background: #f5f5f5;
+}
+
+/* Column 5 */
+table.sizeTable:has(td:nth-child(5):hover, th:nth-child(5):hover) tr > *:nth-child(5) {
+    background: #f5f5f5;
+}
+
+/* Column 6 */
+table.sizeTable:has(td:nth-child(6):hover, th:nth-child(6):hover) tr > *:nth-child(6) {
+    background: #f5f5f5;
+}
+
+/* Keep hovered cell highlighted */
+table.sizeTable td:hover,
+table.sizeTable th:hover {
+    background: #a7773730 !important;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.size-chart-size.is-adding{
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+p.help-text {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.2px;
+}
+</style>
+
+
+
+{% capture size_chart %}
+
+  <div class="measurements">    
+    
+    <div class="units measurement-type">
+        <label class="unit"><input type="radio" name="type" value="Garment" checked>Garment</label>
+        <label class="unit"><input type="radio" name="type" value="Body">Body</label>
+    </div>
+    
+    <div class="units table_{{ forloop.index }}">
+        <label class="unit"><input type="radio" name="units" value="Inches" checked>Inches</label>
+        <label class="unit"><input type="radio" name="units" value="CM">CM</label>
+    </div>
+  </div>
+
+  <div class="body_measurements" style="display: none">
+    {% for table in body_chart.tables %}
+    <div class="table__header">
+      <div class="title">{{ table.title }}</div>
+    </div>
+    
+    <table class="sizeTable">
+      <thead>
+        <tr>
+          {% for header in table.headers %}
+            {% if forloop.first %}
+              <th>{{ header }}</th>
+            {% else %}
+              <th
+                class="size-chart-size"
+                data-size="{{ header | split: ' ' | first }}"
+                data-fit="{{ table.title | remove: ' Fit' | strip }}"
+                tabindex="0"
+                role="button"
+              >{{ header }}</th>
+            {% endif %}
+          {% endfor %}
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for row in table.rows %}
+          <tr>
+            <td>{{ row.label }}</td>
+
+            {% for value in row.values %}
+              {%- assign header_index = forloop.index0 | plus: 1 -%}
+              {%- assign matched_header = table.headers[header_index] -%}
+              <td
+                data-cm="{{ value }}"
+                class="data__cell size-chart-size"
+                data-size="{{ matched_header | split: ' ' | first }}"
+                data-fit="{{ table.title | remove: ' Fit' | strip }}"
+                tabindex="0"
+                role="button"
+              >{{ value }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+  </div>
+
+
+  <div class="garment_measurements">
+    {% for table2 in garment_chart.tables %}
+    <div class="table__header">
+      <div class="title">{{ table2.title }}</div>
+    </div>
+    
+    <table class="sizeTable">
+      <thead>
+        <tr>
+          {% for header2 in table2.headers %}
+            {% if forloop.first %}
+              <th>{{ header2 }}</th>
+            {% else %}
+              <th
+                class="size-chart-size"
+                data-size="{{ header2 | split: ' ' | first }}"
+                data-fit="{{ table2.title | remove: ' Fit' | strip }}"
+                tabindex="0"
+                role="button"
+              >{{ header2 }}</th>
+            {% endif %}
+          {% endfor %}
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for row2 in table2.rows %}
+          <tr>
+            <td>{{ row2.label }}</td>
+
+            {% for value2 in row2.values %}
+              {%- assign header_index2 = forloop.index0 | plus: 1 -%}
+              {%- assign matched_header2 = table2.headers[header_index2] -%}
+              <td
+                data-cm="{{ value2 }}"
+                class="data__cell size-chart-size"
+                data-size="{{ matched_header2 | split: ' ' | first }}"
+                data-fit="{{ table2.title | remove: ' Fit' | strip }}"
+                tabindex="0"
+                role="button"
+              >{{ value2 }}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+  </div>
+
+  <script type="application/json" id="size-chart-product-data">
+    {
+      "optionNames": {{ product.options | json }},
+      "variants": [
+        {%- for variant in product.variants -%}
+          {
+            "id": {{ variant.id | json }},
+            "available": {{ variant.available | json }},
+            "options": {{ variant.options | json }}
+          }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+
+
+  <script>
+    (function () {
+      var dataScript = document.getElementById('size-chart-product-data');
+      var productData = null;
+      try { productData = dataScript ? JSON.parse(dataScript.textContent) : null; } catch (e) { productData = null; }
+
+      function findMatchingVariant(size, fit) {
+        if (!productData) return null;
+
+        var optionNames = productData.optionNames || [];
+        var sizeIndex = optionNames.indexOf('Size');
+        var fitIndex = optionNames.indexOf('Fit');
+        var colorIndex = optionNames.indexOf('Color');
+
+        var currentColorInput = document.querySelector('input[name="Color"]:checked');
+        var currentColor = currentColorInput ? currentColorInput.value : null;
+
+        return productData.variants.find(function (variant) {
+          if (sizeIndex > -1 && variant.options[sizeIndex] !== size) return false;
+          if (fitIndex > -1 && fit && variant.options[fitIndex] !== fit) return false;
+          if (colorIndex > -1 && currentColor && variant.options[colorIndex] !== currentColor) return false;
+          return true;
+        }) || null;
+      }
+
+      function selectVariant(variant, cellEl, size, fit) {
+        var optionNames = productData.optionNames || [];
+        var sizeIndex = optionNames.indexOf('Size');
+        var fitIndex = optionNames.indexOf('Fit');
+
+        // 1. Update the main product variant ID input
+        var variantInput = document.querySelector('form[action*="/cart/add"] input[name="id"], form[action*="/cart/add"] select[name="id"]');
+        if (!variantInput) {
+          alert('Could not find the product variant input on this page.');
+          return;
+        }
+
+        // Add visual feedback to the clicked cell
+        cellEl.classList.add('is-selected');
+
+        variantInput.value = variant.id;
+
+        // 2. Select the correct Size input/radio/dropdown on the page if present
+        if (sizeIndex > -1) {
+          var sizeValue = variant.options[sizeIndex];
+          var sizeInput = document.querySelector('input[name="Size"][value="' + sizeValue + '"], input[name="option-' + sizeIndex + '"][value="' + sizeValue + '"], select[name="Size"] option[value="' + sizeValue + '"], select[name="option-' + sizeIndex + '"] option[value="' + sizeValue + '"]');
+          
+          if (sizeInput) {
+            if (sizeInput.tagName === 'OPTION') {
+              sizeInput.parentElement.value = sizeValue;
+              sizeInput.parentElement.dispatchEvent(new Event('change', { bubbles: true }));
+            } else {
+              sizeInput.checked = true;
+              sizeInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+        }
+
+        // 3. Select the correct Fit input/radio/dropdown on the page if present
+        if (fitIndex > -1 && fit) {
+          var fitValue = variant.options[fitIndex];
+          var fitInput = document.querySelector('input[name="Fit"][value="' + fitValue + '"], input[name="option-' + fitIndex + '"][value="' + fitValue + '"], select[name="Fit"] option[value="' + fitValue + '"], select[name="option-' + fitIndex + '"] option[value="' + fitValue + '"]');
+          
+          if (fitInput) {
+            if (fitInput.tagName === 'OPTION') {
+              fitInput.parentElement.value = fitValue;
+              fitInput.parentElement.dispatchEvent(new Event('change', { bubbles: true }));
+            } else {
+              fitInput.checked = true;
+              fitInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+        }
+
+        // 4. Finally, trigger change on the main variant input so the theme updates prices/images
+        var event = new Event('change', { bubbles: true });
+        variantInput.dispatchEvent(event);
+      }
+
+      document.addEventListener('click', function (e) {
+        var cell = e.target.closest('.size-chart-size');
+        if (!cell) return;
+
+        var size = cell.dataset.size;
+        var fit = cell.dataset.fit;
+
+        var variant = findMatchingVariant(size, fit);
+
+        if (!variant) {
+          alert("This size/fit isn't available in your currently selected color.");
+          return;
+        }
+        if (!variant.available) {
+          alert('This size is currently out of stock in this color.');
+          return;
+        }
+
+        selectVariant(variant, cell, size, fit);
+
+        $("body").removeClass("overflow-disable");
+        $(".guide__overlay").removeClass("active");
+        $(".size__guide__popup").removeClass("active");
+        $("#link-measure").removeClass("active");
+        $("#link-faq").removeClass("active");
+        $("#measure").removeClass("active");
+        $("#faq").removeClass("active");
+        $("#guide").addClass("active");
+        $("#link-guide").addClass("active");
+        $(".section-header.shopify-section-group-header-group").removeClass("lower");
+      });
+    })();
+  </script>
+
+  {% comment %}
+  <script>
+  // ADDS THE PRODUCT THE CART WHEN A SIZE IS CLICKED
+  (function () {
+    var dataScript = document.getElementById('size-chart-product-data');
+    var productData = null;
+    try { productData = dataScript ? JSON.parse(dataScript.textContent) : null; } catch (e) { productData = null; }
+
+    function findMatchingVariant(size, fit) {
+      if (!productData) return null;
+
+      var optionNames = productData.optionNames || [];
+      var sizeIndex = optionNames.indexOf('Size');
+      var fitIndex = optionNames.indexOf('Fit');
+      var colorIndex = optionNames.indexOf('Color');
+
+      var currentColorInput = document.querySelector('input[name="Color"]:checked');
+      var currentColor = currentColorInput ? currentColorInput.value : null;
+
+      return productData.variants.find(function (variant) {
+        if (sizeIndex > -1 && variant.options[sizeIndex] !== size) return false;
+        if (fitIndex > -1 && fit && variant.options[fitIndex] !== fit) return false;
+        if (colorIndex > -1 && currentColor && variant.options[colorIndex] !== currentColor) return false;
+        return true;
+      }) || null;
+    }
+
+    function addVariantToCart(variant, cellEl) {
+      var cart = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+
+      var config = typeof fetchConfig === 'function' ? fetchConfig('javascript') : {
+        method: 'POST',
+        headers: { Accept: 'application/json' }
+      };
+      config.headers['X-Requested-With'] = 'XMLHttpRequest';
+      delete config.headers['Content-Type'];
+
+      var formData = new FormData();
+      formData.append('id', variant.id);
+      formData.append('quantity', 1);
+      if (cart) {
+        formData.append('sections', cart.getSectionsToRender().map(function (section) { return section.id; }));
+        formData.append('sections_url', window.location.pathname);
+      }
+      config.body = formData;
+
+      cellEl.classList.add('is-adding');
+
+      fetch(window.routes.cart_add_url, config)
+        .then(function (response) { return response.json(); })
+        .then(function (response) {
+          if (response.status) {
+            alert(response.description || response.message || 'Could not add this to your bag.');
+            return;
+          }
+          if (cart) {
+            cart.renderContents(response);
+          } else {
+            window.location = window.routes.cart_url;
+          }
+        })
+        .catch(function () {
+          alert('Something went wrong adding this to your bag. Please try again.');
+        })
+        .finally(function () {
+          cellEl.classList.remove('is-adding');
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+      var cell = e.target.closest('.size-chart-size');
+      if (!cell) return;
+
+      var size = cell.dataset.size;
+      var fit = cell.dataset.fit;
+
+      var variant = findMatchingVariant(size, fit);
+
+      if (!variant) {
+        alert("This size/fit isn't available in your currently selected color.");
+        return;
+      }
+      if (!variant.available) {
+        alert('This size is currently out of stock in this color.');
+        return;
+      }
+
+      addVariantToCart(variant, cell);
+    });
+  })();
+  </script>
+  {% endcomment %}
+
+
+
+{% endcapture %}
+
+{% capture faqs %}
+
+  <section class="accordion">
+    
+    <div class="accordion__tab">
+      <input type="radio" name="accordion" id="rd1">
+      <label for="rd1" class="accordion__label">What is the difference between slim fit and regular fit?</label>
+      <div class="accordion__content">
+        <p><b>Regular Fit:</b> Regular fit refers to a standard fit that provides a comfortable and relaxed silhouette. It is designed specifically to have more room in the body and sleeves, allowing for ease of movement. Our regular fit garments have a straight cut and are not overly tailored or tapered. They provide a more classic, traditional look and are suitable for individuals who prefer a looser fit or have a broader body type.</p>
+        <p><b>Slim Fit:</b> Slim fit refers to a more closely fitted style that has a narrower cut through the body and sleeves. Our slim fit garments are designed to have a more streamlined and modern appearance. They are tailored to follow the natural contours of the body, creating a more fitted and tapered silhouette. Slim fit shirts are narrower in the chest, waist, and sleeves compared to regular fit shirts. This style is often preferred by individuals who prefer a more form-fitting look or have a slimmer body type.</p>
+      </div>
+    </div>
+    
+    <div class="accordion__tab">
+      <input type="radio" name="accordion" id="rd2">
+      <label for="rd2" class="accordion__label">If I fall between sizes, which size should I go for?</label>
+      <div class="accordion__content">
+        <p>Size up for a more relaxed fit.</p>
+      </div>
+    </div>
+
+    <div class="accordion__tab">
+      <input type="radio" name="accordion" id="rd3">
+      <label for="rd3" class="accordion__label">Based on the size selected in the size guide, how likely is it to fit me?</label>
+      <div class="accordion__content">
+        <p>95% of our customers who follow the size guide find their garments fit them perfectly. We've designed our size guide to be a reliable and accurate tool to help you select the right size, ensuring your satisfaction with your purchase.</p>
+      </div>
+    </div>
+
+    <div class="accordion__tab">
+      <input type="radio" name="accordion" id="rd4">
+      <label for="rd4" class="accordion__label">Refer to how to measure section.</label>
+      <div class="accordion__content">
+        <p>Refer to how to measure.</p>
+      </div>
+    </div>
+
+    <div class="accordion__tab">
+      <input type="radio" name="accordion" id="rd5">
+      <label for="rd5" class="accordion__label">Why are elasticated pants in alphabetical sizing?</label>
+      <div class="accordion__content">
+        <p>Any elasticated style will normally cover a range of 2 sizes providing a flexible and adjustable fit.</p>
+      </div>
+    </div>
+
+    <div class="accordion__tab">
+      <input type="radio" name="accordion" id="rd6">
+      <label for="rd6" class="accordion__label">Can I return or exchange if I’m not happy with the fit?</label>
+      <div class="accordion__content">
+        <p>Refer to our return and exchange policy</p>
+      </div>
+    </div>
+    
+  </section>
+
+{% endcapture %}
+
+
+{% capture measure %}
+  <div class="measure__grid">
+    <div class="left">
+      {% render 'product-size-finder-v2'
+        body_chart: body_chart, 
+        garment_chart: garment_chart,
+        product: product
+      %}
+    </div>
+    <div class="right">
+      <div class="spots-container">
+        
+      {% if product.type == 'Bomber Jacket' or
+            product.type == 'Cardigan' or
+            product.type == 'Crew Neck' or
+            product.type == 'Henley' or
+            product.type == 'Hoodie' or
+            product.type == 'Jacket' or
+            product.type == 'Long length Kurta' or
+            product.type == 'Medium Length Kurta' or
+            product.type == 'Mock Neck' or
+            product.type == 'Mock neck' or
+            product.type == 'Nehru Jacket' or
+            product.type == 'Overshirt' or
+            product.type == 'Pathani Kurta' or
+            product.type == 'Polo' or
+            product.type == 'Pullover' or
+            product.type == 'Shacket' or
+            product.type == 'Shirt' or
+            product.type == 'Short Length Kurta' or
+            product.type == 'Sweater' or
+            product.type == 'T-Shirt'
+      %}
+        
+        <div class="hotspot-container hotspot01">
+          <button class="hotspot">i
+            <span class="hotspottext">Measure around your neck, below your Adam’s apple (this is where your collar would normally sit). The tape should be resting lightly around your neck with one finger under it to allow room for comfort.</span>
+          </button>
+        </div>
+
+        <div class="hotspot-container hotspot02">
+          <button class="hotspot">i
+            <span class="hotspottext">Measure the distance between the outer edges of your shoulders. This is where the horizontal part of your shoulder meets the vertical part of your arm.</span>
+          </button>
+        </div>
+
+        <div class="hotspot-container hotspot03">
+          <button class="hotspot">i
+            <span class="hotspottext">Wrap the measuring tape around the fullest part of your chest, ensuring its snug but not tight.</span>
+          </button>
+        </div>
+
+        <div class="hotspot-container hotspot04">
+          <button class="hotspot">i
+            <span class="hotspottext">Measure the narrowest part of your waist, usually just above your belly button.</span>
+          </button>
+        </div>
+        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/tops_856e23ac-d338-44c2-8195-b378053d08f3.jpg">
+        
+      {% else %}
+        
+        <div class="hotspot-container hotspot05">
+          <button class="hotspot">i
+            <span class="hotspottext">Measure the narrowest part of your waist, usually just above your belly button.</span>
+          </button>
+        </div>
+
+        <div class="hotspot-container hotspot06">
+          <button class="hotspot">i
+            <span class="hotspottext">Wrap the tape around the widest part of your hip area.</span>
+          </button>
+        </div>
+
+        <div class="hotspot-container hotspot07">
+          <button class="hotspot">i
+            <span class="hotspottext">Start from your waist and extend the tape down to your ankle.</span>
+          </button>
+        </div>
+        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/bottoms_367d0fb5-219f-43ff-8454-16703dc31b58.jpg">
+        
+      {% endif %}
+        
+      </div>
+    </div>
+  </div>
+{% endcapture %}
+
+{% capture tips %}
+  <div class="quick-tips">
+    <h6>Quick Tips</h6>
+    <ul>
+      <li>Use a soft measuring tape, keep it snug but not tight.</li>
+      <li>Stand straight and relax your shoulder.</li>
+      <li>A mirror and someone to assist you (optional but helpful).</li>
+    </ul>
+  </div>
+{% endcapture %}
+
+{% capture measurements %}
+  {% if measurement_key == 'body_waist-inseam_length-outseam_length-low_hip_width-thigh' %}
+    <div class="measurement-points">
+      <div>
+        <div class="number">1</div>
+        <div><h6>Body Waist</h6><p>Measure around your natural waistline.</p></div>
+      </div>
+      <div>
+        <div class="number">2</div>
+        <div><h6>Inseam Length</h6><p>Measure from the crotch seam to the ankle.</p></div>
+      </div>
+      <div>
+        <div class="number">3</div>
+        <div><h6>Outseam Length</h6><p>Measure from the natural waistline to the ankle.</p></div>
+      </div>
+      <div>
+        <div class="number">4</div>
+        <div><h6>Low Hip Width</h6><p>Measure around the fullest part of your hips.</p></div>
+      </div>
+      <div>
+        <div class="number">5</div>
+        <div><h6>Thigh</h6><p>Measure around the fullest part of your upper thigh.</p></div>
+      </div>
+    </div>
+  
+  
+  {% elsif measurement_key == 'body_waist-inseam_length-outseam_length-low_hip_width' %}
+    <div class="measurement-points">
+      <div>
+        <div class="number">1</div>
+        <div><h6>Body Waist</h6><p>Measure around your natural waistline.</p></div>
+      </div>
+      <div>
+        <div class="number">2</div>
+        <div><h6>Inseam Length</h6><p>Measure from the crotch seam to the ankle.</p></div>
+      </div>
+      <div>
+        <div class="number">3</div>
+        <div><h6>Outseam Length</h6><p>Measure from the natural waistline to the ankle.</p></div>
+      </div>
+      <div>
+        <div class="number">4</div>
+        <div><h6>Low Hip Width</h6><p>Measure around the fullest part of your hips.</p></div>
+      </div>
+    </div>
+
+    {% elsif measurement_key == 'shoulder-chest-bottom-front_length-sleeve_length' %}
+    <div class="measurement-points">
+      <div>
+        <div class="number">1</div>
+        <div><h6>Shoulder</h6><p>Measure across back shoulder tips.</p></div>
+      </div>
+      <div>
+        <div class="number">2</div>
+        <div><h6>Chest</h6><p>Measure around fullest chest part.</p></div>
+      </div>
+      <div>
+        <div class="number">3</div>
+        <div><h6>Bottom</h6><p>Measure across the bottom hem edge.</p></div>
+      </div>
+      <div>
+        <div class="number">4</div>
+        <div><h6>Front Length</h6><p>Measure from high shoulder to hem.</p></div>
+      </div>
+      <div>
+        <div class="number">5</div>
+        <div><h6>Sleeve Length</h6><p>Measure from shoulder seam to cuff.</p></div>
+      </div>
+    </div>
+
+    {% elsif measurement_key == 'shoulder-chest-waist-front_length-sleeve_length-hip' %}
+    <div class="measurement-points">
+      <div>
+        <div class="number">1</div>
+        <div><h6>Shoulder</h6><p>Measure across back shoulder tips.</p></div>
+      </div>
+      <div>
+        <div class="number">2</div>
+        <div><h6>Chest</h6><p>Measure around fullest chest part.</p></div>
+      </div>
+      <div>
+        <div class="number">3</div>
+        <div><h6>Waist</h6><p>Measure around natural waistline.</p></div>
+      </div>
+      <div>
+        <div class="number">4</div>
+        <div><h6>Front Length</h6><p>Measure from high shoulder to hem.</p></div>
+      </div>
+      <div>
+        <div class="number">5</div>
+        <div><h6>Sleeve Length</h6><p>Measure from shoulder seam to cuff.</p></div>
+      </div>
+    </div>
+
+    {% elsif measurement_key == 'collar-shoulder-chest-bottom-front_length-sleeve_length' %}
+    <div class="measurement-points">
+      <div>
+        <div class="number">1</div>
+        <div><h6>Collar</h6><p>Measure around neck base.</p></div>
+      </div>
+      <div>
+        <div class="number">2</div>
+        <div><h6>Shoulder</h6><p>Measure across back shoulder tips.</p></div>
+      </div>
+      <div>
+        <div class="number">3</div>
+        <div><h6>Chest</h6><p>Measure around fullest chest part.</p></div>
+      </div>
+      <div>
+        <div class="number">4</div>
+        <div><h6>Bottom</h6><p>Measure across the bottom hem edge.</p></div>
+      </div>
+      <div>
+        <div class="number">5</div>
+        <div><h6>Front Length</h6><p>Measure from high shoulder to hem.</p></div>
+      </div>
+      <div>
+        <div class="number">6</div>
+        <div><h6>Sleeve Length</h6><p>Measure from shoulder seam to cuff.</p></div>
+      </div>
+    </div>
+
+    {% elsif measurement_key == 'collar-shoulder-chest-waist-front_length-sleeve_length' %}
+    <div class="measurement-points">
+      <div>
+        <div class="number">1</div>
+        <div><h6>Collar</h6><p>Measure around neck base.</p></div>
+      </div>
+      <div>
+        <div class="number">2</div>
+        <div><h6>Shoulder</h6><p>Measure across back shoulder tips.</p></div>
+      </div>
+      <div>
+        <div class="number">3</div>
+        <div><h6>Chest</h6><p>Measure around fullest chest part.</p></div>
+      </div>
+      <div>
+        <div class="number">4</div>
+        <div><h6>Waist</h6><p>Measure around natural waistline.</p></div>
+      </div>
+      <div>
+        <div class="number">5</div>
+        <div><h6>Front Length</h6><p>Measure from high shoulder to hem.</p></div>
+      </div>
+      <div>
+        <div class="number">6</div>
+        <div><h6>Sleeve Length</h6><p>Measure from shoulder seam to cuff.</p></div>
+      </div>
+    </div>
+  
+  {% endif %}
+{% endcapture %}
+
+
+<div class="guide__overlay"></div>
+
+<div class="size__find__popup" data-key="{{ key }}" data-fit="{{ final_fit_string }}">
+  <div class="close__find close-animate"><i class="and-cancel"></i></div>
+  {% render 'product-size-finder-v2'
+    body_chart: body_chart, 
+    garment_chart: garment_chart,
+    product: product
+  %}
+</div>
+
+<div class="size__guide__popup" data-key="{{ key }}" data-fit="{{ final_fit_string }}">
+  <div class="close__guide close-animate"><i class="and-cancel"></i></div>
+  
+  <div class="guide">
+    
+    <div class="guide-links">
+      <button class="guide-link active" id="link-guide" data-tab="guide">Size Guide</button>
+      <button class="guide-link" id="link-measure" data-tab="measure">How to Measure</button>
+      <button class="guide-link" id="link-faq" data-tab="faq">FAQs</button>
+    </div>
+    
+    <div class="guide-content active" id="guide">
+      
+      {% if fit_options_string == 'relaxed' %}
+        <p class="help-text">Our Relaxed fits are designed with extra ease for effortless movement and all-day comfort.</p>
+      {% elsif fit_options_string == 'regular' %}
+        <p class="help-text">Our sizes are engineered for Indian men. Our Regular fit has been iterated & perfected over years of testing.</p>
+      {% elsif fit_options_string == 'slim' %}
+        <p class="help-text">Our sizes are engineered for Indian men. Our Slim fit has been iterated & perfected over years of testing.</p>
+      {% else %}
+        <p class="help-text">Our sizes are engineered for Indian men. Every fit has been iterated & perfected over years of testing, resulting in two base fits: Slim and Regular.</p>
+      {% endif %}
+      
+           
+      <div class="guide-table-container">
+        {{ size_chart }}
+      </div>
+      
+      {% if fit_options_string == 'relaxed' %}
+        <p>For a roomier fit, pick your usual size; for a more snug fit, size down.</p>
+      {% else %}
+        {% comment %}
+        <p>All measurements are body measurements.<br>
+        Incase you run between sizes, <b>size up for a relaxed fit or a size down for a snug fit.</b></p>
+        {% endcomment %}
+      {% endif %}
+
+      {% comment %} <div class="fit-guide">
+        <img src="{{ final_fit_string | append: '.jpg' | file_url }}" class="small-hide" onerror="this.style.display='none';">
+        <img src="{{ final_fit_string | append: '_mobile.jpg' | file_url }}" class="large-up-hide" onerror="this.style.display='none';">
+      </div> {% endcomment %}
+      
+    </div>
+    
+    <div class="guide-content" id="measure">
+      <p>Get the right fit by taking accurate measurements. Choose how you’d like to measure below.</p>
+      <div class="large-up-hide">{{ tips }}</div>
+      <div class="measure-guide">
+        <div class="sketch">
+          <div class="title">
+            <h6>garment measurement</h6>
+            <p>Measure a similar shirt you already own.</p>
+            <div class="large-up-hide">{{ measurements }}</div>
+          </div>
+          <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/{{guide_key}}-garment.jpg?v=1">
+        </div>
+
+        <div class="sketch">
+          <div class="title">
+            <h6>Body measurement</h6>
+            <p>Measure your body directly without clothing.</p>
+            <div class="large-up-hide">{{ measurements }}</div>
+          </div>
+          <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/{{guide_key}}-body.jpg?v=1">
+        </div>
+        
+        <div class="small-hide">
+          {{ tips }}
+          <div>{{ measurements }}</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="guide-content" id="faq">
+      {{ faqs }}
+    </div>
+
+  </div>
+
+</div>
+
+
+<script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    const tabLinks = document.querySelectorAll(".guide-link");
+    const tabContents = document.querySelectorAll(".guide-content");
+  
+    tabLinks.forEach((link) => {
+      link.addEventListener("click", function () {
+        // Remove active class from all tab links and contents
+        tabLinks.forEach((item) => item.classList.remove("active"));
+        tabContents.forEach((item) => item.classList.remove("active"));
+  
+        // Add active class to clicked tab link and corresponding tab content
+        this.classList.add("active");
+        const tabId = this.getAttribute("data-tab");
+        document.getElementById(tabId).classList.add("active");
+      });
+    });
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const accordionHeaders = document.querySelectorAll(".guide__accordion__header");
+  
+    accordionHeaders.forEach(header => {
+      header.addEventListener("click", function () {
+        // Remove the active class from all content sections
+        const activeContent = document.querySelector(".guide__accordion__content.active");
+        if (activeContent && activeContent !== this.nextElementSibling) {
+          activeContent.classList.remove("active");
+          activeContent.style.display = "none";
+        }
+  
+        // Toggle the active class on the clicked content section
+        const content = this.nextElementSibling;
+        if (content.classList.contains("active")) {
+          content.classList.remove("active");
+          content.style.display = "none";
+        } else {
+          content.classList.add("active");
+          content.style.display = "block";
+        }
+      });
+    });
+  });
+
+  // Conversion factors
+  const cmToInches = 0.393701;
+
+  function convertTableUnits(toUnit) {
+    const tables = document.querySelectorAll('.sizeTable');
+    tables.forEach(table => {
+      const rows = table.getElementsByTagName('tr');
+      for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].getElementsByTagName('td');
+        for (let j = 1; j < cells.length; j++) {
+          let value = parseFloat(cells[j].getAttribute('data-cm'));
+          if (toUnit === 'Inches') {
+            value = (value * cmToInches).toFixed(1);
+          } else {
+            value = value.toFixed(1);
+          }
+          cells[j].textContent = parseFloat(value);
+        }
+      }
+    });
+  }
+
+  document.querySelectorAll('input[name="units"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      convertTableUnits(this.value);
+    });
+  });
+
+  convertTableUnits('Inches');
+    
+  // Size Chart / Find My Size pop-up: open, close, click-outside and Esc (plain JS, no jQuery)
+  (function () {
+    var body = document.body;
+
+    // QA fix: the pop-ups live inside the sticky product column (z-index 2), so they could never
+    // stack above the sticky header and the column's text showed through the nav bar.
+    // Move the overlay and pop-ups to <body> so they sit above the whole page.
+    // Inside the quick-add modal the "Find my size" / "Size chart" buttons are hidden (.quick-add-hidden),
+    // and the modal is emptied on close, which also deletes this snippet's <style>. If the pop-ups were
+    // moved to <body> they would be left behind unstyled at the bottom of the page, so only move them on the product page.
+    document.querySelectorAll(".guide__overlay, .size__guide__popup, .size__find__popup").forEach(function (el) {
+      if (el.parentElement !== body && !el.closest("quick-add-modal")) body.appendChild(el);
+    });
+
+    var overlay = document.querySelector(".guide__overlay");
+    var guidePopup = document.querySelector(".size__guide__popup");
+    var findPopup = document.querySelector(".size__find__popup");
+    var header = document.querySelector(".section-header.shopify-section-group-header-group");
+
+    function openPopup(popup) {
+      if (!popup) return;
+      body.classList.add("overflow-disable");
+      if (overlay) overlay.classList.add("active");
+      popup.classList.add("active");
+    }
+
+    function closeBase(popup) {
+      body.classList.remove("overflow-disable");
+      if (overlay) overlay.classList.remove("active");
+      if (popup) popup.classList.remove("active");
+      if (header) header.classList.remove("lower"); // clean up in case another script added it
+    }
+
+    function resetGuideTabs() {
+      ["link-measure", "link-faq", "measure", "faq"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove("active");
+      });
+      ["guide", "link-guide"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add("active");
+      });
+    }
+
+    function closeGuide() {
+      closeBase(guidePopup);
+      resetGuideTabs();
+    }
+
+    function closeFind() {
+      closeBase(findPopup);
+    }
+
+    function closeActivePopups() {
+      if (guidePopup && guidePopup.classList.contains("active")) closeGuide();
+      if (findPopup && findPopup.classList.contains("active")) closeFind();
+    }
+
+    document.querySelectorAll(".open__guide").forEach(function (btn) {
+      btn.addEventListener("click", function () { openPopup(guidePopup); });
+    });
+
+    document.querySelectorAll(".open__find").forEach(function (btn) {
+      btn.addEventListener("click", function () { openPopup(findPopup); });
+    });
+
+    document.querySelectorAll(".close__guide").forEach(function (btn) {
+      btn.addEventListener("click", closeGuide);
+    });
+
+    document.querySelectorAll(".close__find").forEach(function (btn) {
+      btn.addEventListener("click", closeFind);
+    });
+
+    // Close when clicking outside the pop-up (on the dark overlay)
+    if (overlay) {
+      overlay.addEventListener("click", function (e) {
+        if (e.target === overlay) closeActivePopups();
+      });
+    }
+
+    // Close on Esc key
+    document.addEventListener("keydown", function (e) {
+      if ((e.key === "Escape" || e.key === "Esc") && overlay && overlay.classList.contains("active")) {
+        closeActivePopups();
+      }
+    });
+  })();
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const garmentSection = document.querySelector('.garment_measurements');
+    const bodySection = document.querySelector('.body_measurements');
+
+    function updateSelectedLabels(groupName) {
+        document.querySelectorAll(`input[name="${groupName}"]`).forEach(input => {
+            input.closest('label').classList.toggle('selected-label', input.checked);
+        });
+    }
+
+    function toggleMeasurements() {
+        const garmentChecked = document.querySelector('input[name="type"][value="Garment"]').checked;
+
+        garmentSection.style.display = garmentChecked ? 'inherit' : 'none';
+        bodySection.style.display = garmentChecked ? 'none' : 'inherit';
+    }
+
+    // Handle all radio groups
+    document.querySelectorAll('input[name="type"], input[name="units"]').forEach(input => {
+        input.addEventListener('change', function () {
+            updateSelectedLabels(this.name);
+
+            if (this.name === 'type') {
+                toggleMeasurements();
+            }
+        });
+    });
+
+    // Initial state
+    updateSelectedLabels('type');
+    updateSelectedLabels('units');
+    toggleMeasurements();
+});
+
+
+
+</script>
