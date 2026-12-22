@@ -791,6 +791,7 @@ class ProductGallery extends HTMLElement {
       if (item) this.openLightbox(Number(item.dataset.pgOpen), item);
     });
 
+    this.mainContent = document.getElementById('MainContent');
     this.progress = 0;
     this.activeSlide = 0;
     this.mobileQuery = window.matchMedia('(max-width: 749px)');
@@ -820,6 +821,7 @@ class ProductGallery extends HTMLElement {
       this.progress = 0;
       this.column.classList.remove('is-collapsing');
       this.dock.classList.remove('is-collapsing', 'is-collapsed');
+      this.mainContent?.classList.remove('pg-thumbs-active');
       this.style.removeProperty('--pg-controls');
       return;
     }
@@ -874,6 +876,7 @@ class ProductGallery extends HTMLElement {
     this.column.classList.toggle('is-collapsing', progress > 0);
     this.dock.classList.toggle('is-collapsing', progress > 0);
     this.dock.classList.toggle('is-collapsed', progress > 0.999);
+    this.mainContent?.classList.toggle('pg-thumbs-active', progress > 0);
     this.style.setProperty('--pg-controls', Math.max(0, 1 - progress * 5));
     // Once collapsed the dock is already bar-sized, so no scaling is needed
     this.backdrop.style.transform = progress > 0.999
@@ -935,6 +938,7 @@ class ProductGallery extends HTMLElement {
     this.collapseObserver.disconnect();
     cancelAnimationFrame(this.collapseFrame);
     this.dock.remove();
+    this.mainContent?.classList.remove('pg-thumbs-active');
   }
 
   disconnectedCallback() {
