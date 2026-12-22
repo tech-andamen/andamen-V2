@@ -22,7 +22,7 @@
 
       {%- if product_type != "packaging_material" -%}
         <div class="color-options">
-          {%- render 'product-colors', product: product, append_url: append_url -%}
+          {%- render 'product-colors', product: product, append_url: append_url, overlay: true -%}
         </div>
       {%- endif -%}
 
