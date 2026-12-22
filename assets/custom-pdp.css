@@ -1347,6 +1347,11 @@ html.color-drawer-lock { overflow: hidden; }
   white-space: nowrap;
 }
 
+.pvp-pill__stock[hidden],
+.pvp-pill__stock:empty {
+  display: none;
+}
+
 /* Fit: wide equal-width buttons */
 .pvp-group--fit .pvp-values {
   display: grid;
