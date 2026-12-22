@@ -4,6 +4,9 @@
   {%- assign append_url = '' -%}
 {%- endif -%}
 
+<script src="{{ 'product-info.js' | asset_url }}" defer="defer"></script>
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+
 <product-info
   id="ProductInfo-{{ section.id }}"
   data-section="{{ section.id }}"
