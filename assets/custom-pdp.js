@@ -1181,6 +1181,33 @@ class ProductVariantPicker extends HTMLElement {
     }
   }
 
+  highlightMissingGroups(shouldShake = false) {
+    const selected = this.getSelectedOptions();
+    let firstMissing = null;
+
+    this.groups.forEach((group, index) => {
+      if (group.hidden) return;
+      const isMissing = selected[index] === null;
+
+      group.classList.toggle('is-missing', isMissing);
+
+      if (isMissing) {
+        if (!firstMissing) firstMissing = group;
+
+        if (shouldShake) {
+          group.classList.remove('is-shaking');
+          void group.offsetWidth;
+          group.classList.add('is-shaking');
+          group.addEventListener('animationend', () => {
+            group.classList.remove('is-shaking');
+          }, { once: true });
+        }
+      }
+    });
+
+    firstMissing?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
   shakePicker() {
     if (!this.optionsWrap) return;
     this.optionsWrap.classList.remove('is-shaking');
