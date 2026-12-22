@@ -1109,6 +1109,7 @@ class ProductVariantPicker extends HTMLElement {
     });
 
     this.clearError();
+    this.updateReopenTrigger(selected);
 
     if (!this.groups.length) {
       const defaultVariant = this.variants[0];
