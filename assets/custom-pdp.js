@@ -1082,6 +1082,9 @@ class ProductVariantPicker extends HTMLElement {
     selected.forEach((value, index) => {
       const label = this.querySelector(`[data-option-selected="${index}"]`);
       if (label) label.textContent = value || '';
+      if (value !== null) {
+        this.groups[index]?.classList.remove('is-missing', 'is-shaking');
+      }
     });
 
     const stockReference = selected.map((value, index) => {
