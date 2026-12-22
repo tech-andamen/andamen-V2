@@ -1692,7 +1692,7 @@ html.color-drawer-lock { overflow: hidden; }
   }
 
   .pvp-actions > .pvp-atc {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     width: auto;
     min-width: 0;
     min-height: 44px;
@@ -1756,11 +1756,7 @@ html.color-drawer-lock { overflow: hidden; }
     white-space: nowrap;
   }
 
-  /* When reopen box is visible, size ADD TO BAG to its content so everything fits */
-  .pvp-actions:has(.pvp-reopen:not([hidden])) > .pvp-atc {
-    flex: 0 0 auto;
-    padding: 0 14px;
-  }
+  
 
   /* Icon-only Buy Now button on mobile */
   .pvp-actions > .pvp-buy-now {
