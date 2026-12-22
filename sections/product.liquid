@@ -9,6 +9,10 @@
     data-zoom-on-hover
   {% endif %}
 >
+  {{ 'component-product-variant-picker.css' | asset_url | stylesheet_tag }}
+  {{ 'component-swatch-input.css' | asset_url | stylesheet_tag }}
+  {{ 'component-swatch.css' | asset_url | stylesheet_tag }}
+
   {%- if collection -%}
     {%- assign append_url = collection.url -%}
   {%- else -%}
