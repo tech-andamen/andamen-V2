@@ -1,0 +1,563 @@
+<style>
+  .product-form__buttons .product-form__submit{
+    padding: 0 2rem;
+  }
+  .product-form__buttons .product-form__submit .and-bag-add{
+    font-size: 2rem;
+    margin-right: 0.5rem;
+  }
+
+  .restock--text{
+    padding: 0rem 1rem;
+    visibility: hidden;
+    height: 0;
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+
+  .restock--text.active{
+    padding: 2rem 1rem;
+    visibility: visible;
+    height: auto;
+    opacity: 1;
+  }
+
+  .restock--text p{
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin: 0.5rem 0 0;
+  }
+
+  .restock--text h6{
+    display: flex;
+    gap: 0.2rem;
+  }
+
+  .restock--text h6 i{
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  quick-add-modal .restock--text{
+    display: none;
+  }
+
+  .notify--me:not(.show){
+    display: none;
+  }
+
+  .notify--me.show{
+    display: inline-flex;
+  }
+
+  .notify--me.hide{
+    display: none !important;
+    opacity: 0;
+    visibility: hidden;
+    height: 0;
+    transition: all 0.3s ease-in-out;
+  }
+   #view_similar {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+#view_similar.show {
+  display: flex;
+  opacity: 1;
+}
+
+@media screen and (min-width: 769px){
+  #view_similar.show {
+    margin-top: 1rem;
+  }
+}
+</style>
+
+{% if product.tags contains 'NO_REX' %}
+  <div class="sale__info">No Return/Exchange</div>
+{% endif %}
+
+<div {{ block.shopify_attributes }} class="add_to_bag_buttons">
+  {%- if product != blank -%}
+    {%- liquid
+      assign gift_card_recipient_feature_active = false
+      if product.gift_card?
+        assign gift_card_recipient_feature_active = true
+      endif
+
+      assign show_dynamic_checkout = false
+      if block.settings.show_dynamic_checkout and gift_card_recipient_feature_active == false
+        assign show_dynamic_checkout = true
+      endif
+    -%}
+
+    <product-form
+      class="product-form"
+      data-hide-errors="{{ gift_card_recipient_feature_active }}"
+      data-section-id="{{ section.id }}"
+    >
+      <div class="product-form__error-message-wrapper" role="alert" hidden>
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          class="icon icon-error"
+          viewBox="0 0 13 13"
+        >
+          <circle cx="6.5" cy="6.50049" r="5.5" stroke="white" stroke-width="2"/>
+          <circle cx="6.5" cy="6.5" r="5.5" fill="#EB001B" stroke="#EB001B" stroke-width="0.7"/>
+          <path d="M5.87413 3.52832L5.97439 7.57216H7.02713L7.12739 3.52832H5.87413ZM6.50076 9.66091C6.88091 9.66091 7.18169 9.37267 7.18169 9.00504C7.18169 8.63742 6.88091 8.34917 6.50076 8.34917C6.12061 8.34917 5.81982 8.63742 5.81982 9.00504C5.81982 9.37267 6.12061 9.66091 6.50076 9.66091Z" fill="white"/>
+          <path d="M5.87413 3.17832H5.51535L5.52424 3.537L5.6245 7.58083L5.63296 7.92216H5.97439H7.02713H7.36856L7.37702 7.58083L7.47728 3.537L7.48617 3.17832H7.12739H5.87413ZM6.50076 10.0109C7.06121 10.0109 7.5317 9.57872 7.5317 9.00504C7.5317 8.43137 7.06121 7.99918 6.50076 7.99918C5.94031 7.99918 5.46982 8.43137 5.46982 9.00504C5.46982 9.57872 5.94031 10.0109 6.50076 10.0109Z" fill="white" stroke="#EB001B" stroke-width="0.7">
+        </svg>
+        <span class="product-form__error-message"></span>
+      </div>
+
+      {%- form 'product',
+        product,
+        id: product_form_id,
+        class: 'form',
+        novalidate: 'novalidate',
+        data-type: 'add-to-cart-form'
+      -%}
+        <input
+          type="hidden"
+          name="id"
+          value="{{ product.selected_or_first_available_variant.id }}"
+          {% if product.selected_or_first_available_variant.available == false or quantity_rule_soldout %}
+            disabled
+          {% endif %}
+          class="product-variant-id"
+        >
+
+        <input
+          type="hidden"
+          name="sku"
+          id="p_sku"
+          value="{{ product.selected_or_first_available_variant.sku }}"
+          class="product-variant-sku"          
+        >
+
+        {%- if gift_card_recipient_feature_active -%}
+          {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
+        {%- endif -%}
+
+          {%- liquid
+            assign check_against_inventory = true
+            if product.selected_or_first_available_variant.inventory_management != 'shopify' or product.selected_or_first_available_variant.inventory_policy == 'continue'
+              assign check_against_inventory = false
+            endif
+            if product.selected_or_first_available_variant.quantity_rule.min > product.selected_or_first_available_variant.inventory_quantity and check_against_inventory
+              assign quantity_rule_soldout = true
+            endif
+          -%}
+          {% capture buy__buttons %}
+
+            {% assign price_check = product.price | divided_by: 100 %}            
+            {% if price_check >= 1 %}
+
+              {% if template != 'wrap' %}
+              {% comment %}
+              <div class="selected--variant">
+                <div class="">
+                  <span class="selected-variant-inside"></span> selected
+                </div>
+                <a href="#ProductInfo-{{section.id}}" class="change--variant">
+                  Change
+                </a>
+              </div>
+              {% endcomment %}
+              {% endif %}
+
+              {% if settings.variant_selector and product.has_only_default_variant == false %}
+              <a href="#ProductInfo-{{section.id}}" class="select_size_fit_button hide button button--full-width button--secondary">
+                Select Size & Fit
+              </a>
+              {% endif %}
+
+              <div class="product-form__buttons{% if settings.variant_selector and product.has_only_default_variant == false %} hidden{% endif %}">
+                                
+                <button
+                  id="ProductSubmitButton-{{ section_id }}"
+                  type="submit"
+                  name="add"
+
+                  data-product-handle="{{ product.handle }}"
+                  data-product-price="{{ product.price | money }}"
+                  data-product-variant="{{ product.price | money }}"
+                  data-page="{{ product.price | money }}"
+                  data-widget="{{ product.price | money }}"
+
+                  data-ciq-zone="{{template}}"
+                  data-ciq-id="add_to_cart"
+                  data-ciq-label="{{ product.title | escape }}"
+                  data-ciq-target="{{ product.handle }}"
+                  
+                  class="product-form__submit button button--full-width {% if show_dynamic_checkout %}button--secondary{% else %}button--primary{% endif %}"
+                  {% if product.selected_or_first_available_variant.available == false or quantity_rule_soldout %}
+                    disabled
+                  {% endif %}
+                >
+                  
+                    {%- if product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
+                      <i class="and-bag-add"></i>
+                      Add To Bag
+                    {%- else -%}
+                      <i class="and-bag-add"></i>
+                      Add To Bag
+                    {%- endif -%}
+                  
+                  {%- render 'loading-spinner' -%}
+                </button>
+
+                {% if template != 'wrap' %}
+                  {% render 'gokwik-buy-now' %}
+                {% endif %}
+
+                <div id="notify-size-error" style="display:none; color:#d32f2f; font-size:12px; margin-top:8px;"></div>
+<div id="notify-fit-error" style="display:none; color:#d32f2f; font-size:12px; margin-top:8px;"></div>
+                {% if customer == null %}
+                <div id="notify_me" class="notify--me button button--full-width button--primary" onclick="handleKpAndShopifyLogin(window.location.pathname)">Notify Me</div>              
+                {% else %}
+                  <div id="notify_me" class="notify--me button button--full-width button--primary" onclick="notifyMe(this)">Notify Me</div>              
+                {% endif %}
+                
+                {% render 'notify-me-form' %}
+
+                {% if product.selected_or_first_available_variant.available == false or quantity_rule_soldout %}
+                  <a id="view_similar" class="button button--full-width button--secondary" href="#shopify-section-template--17297556701397__recommended_products_NKjp9q">View Similar</a>
+                {% endif %} 
+              </div>
+
+              <p class="cta--usp">Free Shipping • 60-Day Returns & Exchanges • Ships in 24 Hours</p>
+            {% endif %}
+             
+          {% endcapture %}
+
+          {% if settings.login_to_buy %}
+            {% if product.metafields.custom.login_to_buy == true %}
+              {% if customer == null %}
+                 
+                <div id="" class="button button--primary button--full-width login--loader" onclick="handleKpAndShopifyLogin(window.location.pathname);">
+                  Login To Buy
+                  <div class="loading__spinner hidden">
+                    <svg aria-hidden="true" focusable="false" class="spinner" viewBox="0 0 66 66" xmlns="http://www.w3.org/2000/svg">
+                      <circle class="path" fill="none" stroke-width="6" cx="33" cy="33" r="30" style="stroke: #fff;"></circle>
+                    </svg>
+                  </div>
+                </div>
+                
+            
+              {% else %}
+                {{ buy__buttons }}
+              {% endif %}
+            {% else %}
+              {{ buy__buttons }}
+            {% endif %}
+            
+          {% else %}
+            {{ buy__buttons }}
+          {% endif %}
+
+        <a target="_blank" class="view__details animated__text__button" href="{{ product.url }}">View Details & Offers</a>
+      {%- endform -%}
+    </product-form>
+  {%- else -%}
+    <div class="product-form">
+      <div class="product-form__buttons form">
+        <button
+          type="submit"
+          name="add"
+          class="product-form__submit button button--full-width button--primary"
+          disabled
+        >
+          {{ 'products.product.sold_out' | t }}
+        </button>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if show_pickup_availability -%}
+    {{ 'component-pickup-availability.css' | asset_url | stylesheet_tag }}
+
+    {%- assign pick_up_availabilities = product.selected_or_first_available_variant.store_availabilities
+      | where: 'pick_up_enabled', true
+    -%}
+
+    <pickup-availability
+      class="product__pickup-availabilities no-js-hidden quick-add-hidden"
+      {% if product.selected_or_first_available_variant.available and pick_up_availabilities.size > 0 %}
+        available
+      {% endif %}
+      data-root-url="{{ routes.root_url }}"
+      data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+      data-has-only-default-variant="{{ product.has_only_default_variant }}"
+      data-product-page-color-scheme="gradient color-{{ section.settings.color_scheme }}"
+    >
+      <template>
+        <pickup-availability-preview class="pickup-availability-preview">
+          {% render 'icon-unavailable' %}
+          <div class="pickup-availability-info">
+            <p class="caption-large">{{ 'products.product.pickup_availability.unavailable' | t }}</p>
+            <button class="pickup-availability-button link link--text underlined-link">
+              {{ 'products.product.pickup_availability.refresh' | t }}
+            </button>
+          </div>
+        </pickup-availability-preview>
+      </template>
+    </pickup-availability>
+
+    <script src="{{ 'pickup-availability.js' | asset_url }}" defer="defer"></script>
+
+    <script>
+      $(document).on('click', '.login--loader', function() {    
+        $('.login--loader .loading__spinner').removeClass('hidden');    
+      });
+    </script>
+  {%- endif -%}
+</div>
+
+
+<script>
+(function (buttonContainer) {
+  if (!buttonContainer || buttonContainer.dataset.notifyInitialized === 'true') return;
+  buttonContainer.dataset.notifyInitialized = 'true';
+  const submitBtn = buttonContainer.querySelector(".product-form__submit");
+  const notifyBtn = buttonContainer.querySelector("#notify_me");
+  const notifyForm = buttonContainer.querySelector("#notify--form");
+  const viewSimilarBtn = buttonContainer.querySelector("#view_similar");
+  const restockPopup = buttonContainer.querySelector("#restock--text");
+  const overlay = buttonContainer.querySelector("#notifyOverlay");
+
+  if (!submitBtn) return;
+
+  let disabledTimeout;
+
+  function handleDisabledState() {
+    clearTimeout(disabledTimeout);
+
+    const sectionScope = buttonContainer.closest('quick-add-modal') || buttonContainer.closest('section') || document;
+    const variantPicker = sectionScope.querySelector('variant-selects');
+    const currentVariant = variantPicker?.currentVariant || (variantPicker && (() => {
+      const selectedOptions = Array.from(variantPicker.querySelectorAll('select, fieldset'), (element) =>
+        element.tagName === 'SELECT'
+          ? element.value
+          : element.querySelector('input:checked')?.value
+      );
+      if (selectedOptions.some((value) => value === undefined)) return null;
+      return variantPicker.getVariantData().find((variant) =>
+        variant.options.every((option, index) => option === selectedOptions[index])
+      );
+    })());
+
+    const variantSoldOut = currentVariant ? !currentVariant.available : !variantPicker && submitBtn.disabled;
+    if (!submitBtn.disabled || !variantSoldOut) {
+      submitBtn.classList.remove("permanently-disabled");
+      if (viewSimilarBtn) viewSimilarBtn.classList.remove("show");
+      if (notifyBtn) notifyBtn.classList.remove("show");
+      return;
+    }
+
+    disabledTimeout = setTimeout(() => {
+      if (!submitBtn.isConnected || !submitBtn.disabled) return;
+      const latestVariant = variantPicker?.currentVariant || currentVariant;
+      if (variantPicker && (!latestVariant || latestVariant.available)) return;
+      submitBtn.classList.add("permanently-disabled");
+      if (viewSimilarBtn) viewSimilarBtn.classList.add("show");
+      if (notifyBtn) notifyBtn.classList.add("show");
+    }, 1200);
+  }
+
+  handleDisabledState();
+
+  const observer = new MutationObserver(handleDisabledState);
+  observer.observe(submitBtn, { attributes: true, attributeFilter: ["disabled"] });
+  
+  window.notifyMe = function (element) {
+  const scope = element.closest('quick-add-modal') || element.closest('section') || document;
+  const sizeChecked = scope.querySelector('input[name="Size"]:checked');
+  const fitChecked = scope.querySelector('input[name="Fit"]:checked');
+  const sizeField = scope.querySelector('input[name="Size"]');
+  const fitField = scope.querySelector('input[name="Fit"]');
+
+  const notifyForm = element.closest('.add_to_bag_buttons')?.querySelector("#notify--form");
+  const notifyBtn = element;
+
+  // Optional: add message elements
+  const sizeError = element.closest('.add_to_bag_buttons')?.querySelector("#notify-size-error");
+  const fitError = element.closest('.add_to_bag_buttons')?.querySelector("#notify-fit-error");
+
+  if (!sizeChecked) {
+    if (sizeError) {
+      sizeError.style.display = "block";
+      sizeError.textContent = "Please select a size first.";
+    } else {
+      alert("Please select a size first.");
+    }
+
+    if (fitError) fitError.style.display = "none";
+
+    if (sizeField) {
+      sizeField.closest('fieldset')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }
+
+    return;
+  }
+
+  if (fitField && !fitChecked) {
+    if (fitError) {
+      fitError.style.display = "block";
+      fitError.textContent = "Please select a fit first.";
+    } else {
+      alert("Please select a fit first.");
+    }
+
+    if (sizeError) sizeError.style.display = "none";
+
+    if (fitField) {
+      fitField.closest('fieldset')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }
+
+    return;
+  }
+
+  // success
+  if (sizeError) sizeError.style.display = "none";
+  if (fitError) fitError.style.display = "none";
+
+  if (notifyForm && notifyBtn) {
+    notifyForm.classList.add("show");
+    notifyBtn.classList.add("hide");
+  }
+};
+
+  window.notifymeRemove = function () {
+    if (restockPopup && overlay) {
+      overlay.classList.remove("active");
+      restockPopup.classList.remove("active");
+      if (viewSimilarBtn) viewSimilarBtn.style.display = "flex";
+      document.body.classList.remove("popup-open");
+    }
+  };
+
+  if (viewSimilarBtn) {
+    viewSimilarBtn.addEventListener("click", (e) => {
+      const target = document.querySelector(viewSimilarBtn.getAttribute("href"));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+})(document.currentScript.previousElementSibling);
+</script>
+
+
+{% if settings.variant_selector %}
+<script>
+
+
+// /*
+document.addEventListener('change', function(e) {
+
+  const form = e.target.closest('form');
+  if (!form) return;
+
+  const variantInput = form.querySelector('.product-variant-id');
+  const addButtons = form.querySelector('.product-form__buttons');
+  const selectButton = form.querySelector('.select_size_fit_button');
+
+  if (!variantInput || !addButtons || !selectButton) return;
+
+  setTimeout(() => {
+
+    if (!variantInput.value) {
+      selectButton.classList.remove('hidden');
+      addButtons.classList.add('hidden');
+    } else {
+      selectButton.classList.add('hidden');
+      addButtons.classList.remove('hidden');
+    }
+
+  }, 50);
+
+}); 
+ // */ 
+
+
+
+</script>
+{% endif %}
+
+{%- if settings.login_to_buy and customer == null -%}
+  {%- comment -%}
+    Logged in to KwikPass, but Shopify doesn't know the customer yet: GoKwik finishes the Shopify login
+    a few seconds after the OTP and the page then shows "Select Size & Fit" / "Add To Bag".
+    Meanwhile show "Logging you in…" with the spinner instead of "Login To Buy" (display only).
+    If the Shopify login hasn't finished after 12 seconds, the button goes back to "Login To Buy".
+  {%- endcomment -%}
+  <script>
+    (function () {
+      function kwikpassToken() {
+        try {
+          if (sessionStorage.getItem('isLogout') === 'true') return null;
+          if (typeof getValueFromCookiesOrLocalStorage === 'function' && window.merchantInfo) {
+            var t =
+              (typeof XGokwikUniToken === 'function' && getValueFromCookiesOrLocalStorage(XGokwikUniToken())) ||
+              (typeof XGokwikCoreToken === 'function' && getValueFromCookiesOrLocalStorage(XGokwikCoreToken(window.merchantInfo.environment)));
+            if (t) return t;
+          }
+          return localStorage.getItem('KWIKSESSIONTOKEN');
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setLabel(btn, text) {
+        for (var n = btn.firstChild; n; n = n.nextSibling) {
+          if (n.nodeType === 3 && n.nodeValue.trim()) {
+            n.nodeValue = '\n' + text + '\n';
+            return;
+          }
+        }
+      }
+
+      function showLoggingIn() {
+        if (!kwikpassToken()) return;
+        document.querySelectorAll('.login--loader:not([data-logging-in])').forEach(function (btn) {
+          var spinner = btn.querySelector('.loading__spinner');
+          btn.setAttribute('data-logging-in', '');
+          btn.setAttribute('aria-busy', 'true');
+          setLabel(btn, 'Logging you in…');
+          if (spinner) {
+            // Spinner to the left of the text (it is normally centred on top of the label).
+            spinner.style.cssText = 'position:static;order:-1;margin-right:0.8rem;';
+            spinner.classList.remove('hidden');
+          }
+          setTimeout(function () {
+            if (!btn.isConnected) return;
+            btn.removeAttribute('data-logging-in');
+            btn.removeAttribute('aria-busy');
+            setLabel(btn, 'Login To Buy');
+            if (spinner) {
+              spinner.classList.add('hidden');
+              spinner.style.cssText = '';
+            }
+          }, 12000);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', showLoggingIn);
+      } else {
+        showLoggingIn();
+      }
+    })();
+  </script>
+{%- endif -%}
