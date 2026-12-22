@@ -674,17 +674,12 @@ h2, .h2{
 
 .pills button{
   flex: 0 0 auto;
-  min-height: 38px; 
-  padding: 8px 16px;
-  border: 1px solid #ddd8cc; 
+  min-height: 30px;
+  padding: var(--spacing) var(--spacing-2);
+  border: 1px solid #ddd8cc;
   border-radius: 50px;
-  color: inherit; 
-  background: #fff;
-  font: inherit; 
-  font-size: 13px; 
-  line-height: 1.2; 
   white-space: nowrap;
-  cursor: pointer; 
+  cursor: pointer;
   transition: background .2s, border-color .2s;
 }
 
