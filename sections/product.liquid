@@ -4,36 +4,43 @@
   {%- assign append_url = '' -%}
 {%- endif -%}
 
-{%- assign product_form_id = 'product-form-' | append: section.id -%}
-<div class="product-info container">
-  <div class="row">
-    <div class="product-gallery col-12 col-lg-7">
-      {%- render 'product-gallery', product: product, section: section -%}
-    </div>
-    <div class="product-details col-12 col-lg-5">
-      <div class="product-title">
-        <h1 class="h3 my-0">{{ product.title }}</h1>
-        <div class="small-text quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
+<product-info
+  id="ProductInfo-{{ section.id }}"
+  data-section="{{ section.id }}"
+  data-url="{{ product.url }}"
+  class="product__info-container{% if section.settings.enable_sticky_info %} product__column-sticky{% endif %}"
+>
+  {%- assign product_form_id = 'product-form-' | append: section.id -%}
+  <div class="product-info container">
+    <div class="row">
+      <div class="product-gallery col-12 col-lg-7">
+        {%- render 'product-gallery', product: product, section: section -%}
       </div>
-      {%- render 'product-price',product: product -%}
-      {%- if product_type != "packaging_material" -%}
-        {% render 'product-features' %}
-      {%- endif -%}
-      {%- render 'product-description' -%}
-
-      {%- if product_type != "packaging_material" -%}
-        <div class="color-options">
-          {%- render 'product-colors', product: product, append_url: append_url -%}
+      <div class="product-details col-12 col-lg-5">
+        <div class="product-title">
+          <h1 class="h3 my-0">{{ product.title }}</h1>
+          <div class="small-text quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
         </div>
-      {%- endif -%}
+        {%- render 'product-price',product: product -%}
+        {%- if product_type != "packaging_material" -%}
+          {% render 'product-features' %}
+        {%- endif -%}
+        {%- render 'product-description' -%}
 
-      {%- render 'product-variants', product_form_id: product_form_id, body_chart: body_chart, garment_chart: garment_chart, key: final_string, measurement_key: measurement_key, guide_key: guide_key -%}
+        {%- if product_type != "packaging_material" -%}
+          <div class="color-options">
+            {%- render 'product-colors', product: product, append_url: append_url -%}
+          </div>
+        {%- endif -%}
 
-      {%- render 'product-buttons', product: product, product_form_id: product_form_id, section_id: section.id, show_pickup_availability: true -%}
+        {%- render 'product-variants', product_form_id: product_form_id, body_chart: body_chart, garment_chart: garment_chart, key: final_string, measurement_key: measurement_key, guide_key: guide_key -%}
 
+        {%- render 'product-buttons', product: product, product_form_id: product_form_id, section_id: section.id, show_pickup_availability: true -%}
+
+      </div>
     </div>
   </div>
-</div>
+</product-info>
 
 {% schema %}
 {
