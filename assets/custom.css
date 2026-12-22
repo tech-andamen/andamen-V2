@@ -672,7 +672,7 @@ h2, .h2{
   font-size: calc(var(--fs-subheading) * 0.8);
 }
 
-.pills {
+.pills button{
   flex: 0 0 auto;
   min-height: 38px; 
   padding: 8px 16px;
