@@ -1197,7 +1197,7 @@ html.color-drawer-lock { overflow: hidden; }
 
   .pg-colors.is-open .pg-colors__more {
     width: var(--pg-swatch-size);
-    margin-left: 8px;
+    margin-left: var(--spacing);
     padding: 0 var(--spacing-3);
     opacity: 1;
     pointer-events: auto;
