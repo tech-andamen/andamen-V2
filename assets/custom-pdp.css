@@ -418,9 +418,7 @@
   }
 }
 
-.pg-thumbs-active .color-options{
-  display: none;
-}
+
 
 .pg-mobile-container {
   position: relative;
@@ -963,3 +961,10 @@ html.color-drawer-lock { overflow:hidden; }
   .color-drawer__label { font-size:11px; }
 }
 @media(prefers-reduced-motion:reduce) { .color-drawer__panel,.color-drawer__overlay,.color-drawer__families button { transition:none; } }
+
+
+@media screen and (max-width:768px){
+  .color-options{
+    display: none;
+  }
+}
