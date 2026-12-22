@@ -1109,12 +1109,12 @@ class ProductVariantPicker extends HTMLElement {
   }
 
   getStockLabel(variant) {
-    if (!variant || !variant.available) return 'Out of stock';
+    if (!variant || !variant.available) return 'Sold out';
 
     const inv = this.inventory[String(variant.id)];
     if (!inv || !inv.tracked) return 'In stock';
-    if (inv.qty > 0) return `${inv.qty} ${inv.qty === 1 ? 'piece' : 'pieces'} left`;
-    return inv.policy === 'continue' ? 'In stock' : 'Out of stock';
+    if (inv.qty > 0) return `${inv.qty} ${inv.qty === 1 ? 'piece' : 'pieces'}`;
+    return inv.policy === 'continue' ? 'In stock' : 'Sold out';
   }
 
   onOptionChange(updateUrl = true) {
