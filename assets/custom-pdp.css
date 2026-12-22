@@ -1609,43 +1609,149 @@ html.color-drawer-lock { overflow: hidden; }
   }
 }
 
-.pvp-reopen {
+/* Desktop defaults: hide mobile sticky price, reopen box, and Buy Now icon */
+.pvp-sticky-price,
+.pvp-reopen,
+.pvp-buy-now__icon {
   display: none;
 }
 
 @media screen and (max-width: 749px) {
+  .pvp-sticky-wrap {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
   .pvp-actions {
     display: flex;
-    align-items: stretch;
-    gap: var(--spacing-2);
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
     width: 100%;
   }
 
-  .pvp-actions .pvp-atc {
+  /* Compact stacked price on the left */
+  .pvp-sticky-price {
+    display: block;
+    flex: 0 0 auto;
+    line-height: 1.15;
+  }
+
+  .pvp-sticky-price .product-price {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .pvp-sticky-price .sale-price {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  .pvp-sticky-price .product-price > :not(.sale-price) {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .pvp-sticky-price .small-text {
+    font-size: 9px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  /* Middle "XXL / Regular — Change size & fit" selector box */
+  .pvp-reopen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-color);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pvp-reopen__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
     min-width: 0;
   }
 
-  .pvp-reopen {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 48px;
-    padding: 0 12px;
-    border: 1px solid var(--border-light);
-    border-radius: var(--spacing-1);
-    background: #fff;
-    color: var(--text-color);
-    font-size: var(--fs-paragraph);
-    font-weight: 500;
+  .pvp-reopen__value {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
     white-space: nowrap;
-    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pvp-reopen__chevron {
+    flex: 0 0 auto;
+    color: var(--text-color);
+  }
+
+  .pvp-reopen__sub {
+    font-size: 10px;
+    line-height: 1.2;
+    opacity: .6;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .pvp-reopen[hidden],
   .pvp.is-mobile-open .pvp-reopen {
     display: none !important;
+  }
+
+  /* ADD TO BAG button */
+  .pvp-actions > .pvp-atc {
+    flex: 1 1 auto;
+    width: auto;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  /* When reopen box is visible, size ADD TO BAG to its content so everything fits */
+  .pvp-actions:has(.pvp-reopen:not([hidden])) > .pvp-atc {
+    flex: 0 0 auto;
+    padding: 0 14px;
+  }
+
+  /* Icon-only Buy Now button on mobile */
+  .pvp-actions > .pvp-buy-now {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #e6dcc8;
+    border-radius: 8px;
+    background: #fdfaf3;
+    color: var(--accent);
+  }
+
+  .pvp-buy-now__text {
+    display: none;
+  }
+
+  .pvp-buy-now__icon {
+    display: block;
   }
 }
