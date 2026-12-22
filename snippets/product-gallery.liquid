@@ -214,6 +214,11 @@
             </svg>
           </button>
 
+          {%- comment -%} Colour options overlay (mobile only, hidden by CSS on desktop) {%- endcomment -%}
+          {%- if product.metafields.custom.color_variants != blank or product.metafields.custom.swatch_group_v2 != blank or product.metafields.custom.color_group_id != blank or product.metafields.custom.color_group_ref != blank -%}
+            {%- render 'product-colors', product: product, overlay: true -%}
+          {%- endif -%}
+
       </div>
     </div>
 
