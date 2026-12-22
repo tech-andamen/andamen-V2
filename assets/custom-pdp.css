@@ -1608,3 +1608,44 @@ html.color-drawer-lock { overflow: hidden; }
     opacity: .9;
   }
 }
+
+.pvp-reopen {
+  display: none;
+}
+
+@media screen and (max-width: 749px) {
+  .pvp-actions {
+    display: flex;
+    align-items: stretch;
+    gap: var(--spacing-2);
+    width: 100%;
+  }
+
+  .pvp-actions .pvp-atc {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pvp-reopen {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--spacing-1);
+    background: #fff;
+    color: var(--text-color);
+    font-size: var(--fs-paragraph);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .pvp-reopen[hidden],
+  .pvp.is-mobile-open .pvp-reopen {
+    display: none;
+  }
+}
