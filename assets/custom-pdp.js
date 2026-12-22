@@ -1149,7 +1149,9 @@ class ProductVariantPicker extends HTMLElement {
         const stockEl = valueWrap?.querySelector('[data-pvp-stock]');
         if (stockEl) {
           const matchedVariant = this.findMatchingVariant(testOptions);
-          stockEl.textContent = this.getStockLabel(matchedVariant);
+          const label = this.getStockLabel(matchedVariant);
+          stockEl.textContent = label;
+          stockEl.hidden = !label;
         }
       }
     });
