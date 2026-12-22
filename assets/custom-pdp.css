@@ -1102,7 +1102,7 @@ html.color-drawer-lock { overflow: hidden; }
     --pg-peek: var(--spacing-3);
 
     position: absolute;
-    bottom: var(--spacing-4);
+    bottom: calc(var(--spacing-4)*2);
     right: var(--spacing-4);
     z-index: 6;
     display: flex;
