@@ -1,0 +1,253 @@
+<div class="varient__options size-selector">
+    <div class="size__fit__title__wrapper" chart-key="{{key }}">
+
+        <div class="stock__wrapper">
+            
+            {% if template != 'wrap' %}<h6 class="varient__title">Select Size & Fit</h6>{% else %}<h6 class="varient__title">Select Gift Box</h6>{% endif %}
+
+            <div class="product__inventory" id="Inventory-{{ section.id }}" role="status">
+
+                {% if product.selected_or_first_available_variant.inventory_management == 'shopify' %}
+
+                    {% assign qty = product.selected_or_first_available_variant.inventory_quantity %}
+                    
+                    {% if qty <= 0 %}
+                        <span class="low__stock danger">Out of Stock</span>
+                    {% elsif qty <= 5 %}
+                        <span class="low__stock">
+                            Only <span>{{ qty }}</span> left in <span>{{ product.selected_or_first_available_variant.option2 }}-{{ product.selected_or_first_available_variant.option3 }}</span>
+                        </span>
+                    {% elsif qty < 10 %}
+                        {% comment %}<span class="low__stock">Last few left</span>{% endcomment %}
+                    {% endif %}
+
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% if template != 'wrap' %}
+          {% render 'product-chart', 
+              body_chart: body_chart, 
+              garment_chart: garment_chart, 
+              key: key,
+              measurement_key: measurement_key,
+              guide_key: guide_key
+          %}        
+          {% endif %}
+
+    </div>
+
+    {% if product.type != 'Jogger' and product.type != 'Shorts' and product.type != 'Trouser' and product.type != 'Churidar Pyjama' and product.type != 'Pathani Pyjama' and product.type != 'Pyjama' %}
+        <style>
+            .garment-info{
+                margin: -7px 0 7px 0;
+                color: #a77737;
+            }
+        </style>
+        <div class="garment-info"></div>
+    {% endif %}
+
+    
+    <div class="garment-measurement" style="display:none;">
+        <script type="application/json" class="garment-measurement-data">{{ garment_chart | json }}</script>
+        Garment Measurement: Chest <span class="garment-chest-value"></span> Inch
+    </div>
+    
+    {%- unless product.has_only_default_variant -%}
+    <variant-selects
+        id="variant-selects-{{ section.id }}"
+        class="no-js-hidden {{class}}"
+        data-section="{{ section.id }}"
+        data-url="{{ product.url }}"
+        {% if update_url == false %}
+        data-update-url="false"
+        {% endif %}
+        {{ block.shopify_attributes }}
+    >
+        {%- for option in product.options_with_values -%}
+            {%- liquid
+                assign swatch_count = option.values | map: 'swatch' | compact | size
+            -%}
+            <fieldset class="js product-form__input product-form__input--pill fieldset--{{ option.name | downcase }}">
+                {% render 'product-variant-options',
+                    product: product,
+                    option: option,
+                    block: block,
+                    picker_type: 'button',
+                    body_chart: body_chart, 
+                    garment_chart: garment_chart
+                %}
+            </fieldset>
+        {%- endfor -%}
+
+        <script type="application/json">
+        {{ product.variants | json }}
+        </script>
+
+    </variant-selects>
+    {%- endunless -%}
+
+    <div class="model-info quick-add-hidden">{{ product.metafields.custom.model_info | strip_html }}</div>
+
+    <noscript class="product-form__noscript-wrapper-{{ section.id }}">
+        <div class="product-form__input{% if product.has_only_default_variant %} hidden{% endif %}">
+            <label class="form__label" for="Variants-{{ section.id }}">
+            {{- 'products.product.product_variants' | t -}}
+            </label>
+            <div class="select">
+            <select
+                name="id"
+                id="Variants-{{ section.id }}"
+                class="select__select"
+                form="{{ product_form_id }}"
+            >
+                {%- for variant in product.variants -%}
+                <option
+                    {% if variant == product.selected_or_first_available_variant %}
+                    selected="selected"
+                    {% endif %}
+                    {% if variant.available == false %}
+                    disabled
+                    {% endif %}
+                    value="{{ variant.id }}"
+                >
+                    {%- liquid
+                    echo variant.title
+                    echo variant.price | money | strip_html | prepend: ' - '
+                    if variant.available == false
+                        echo 'products.product.sold_out' | t | prepend: ' - '
+                    endif
+                    if variant.quantity_rule.increment > 1
+                        echo 'products.product.quantity.multiples_of' | t: quantity: variant.quantity_rule.increment | prepend: ' - '
+                    endif
+                    if variant.quantity_rule.min > 1
+                        echo 'products.product.quantity.minimum_of' | t: quantity: variant.quantity_rule.min | prepend: ' - '
+                    endif
+                    if variant.quantity_rule.max != null
+                        echo 'products.product.quantity.maximum_of' | t: quantity: variant.quantity_rule.max | prepend: ' - '
+                    endif
+                    # TODO: enable theme-check once `item_count_for_variant` is accepted as valid filter
+                    # theme-check-disable
+                    assign cart_quantity = cart | item_count_for_variant: variant.id
+                    # theme-check-enable
+                    if cart_quantity > 0
+                        echo 'products.product.quantity.in_cart_html' | t: quantity: cart_quantity | prepend: ' - '
+                    endif
+                    -%}
+                </option>
+                {%- endfor -%}
+            </select>
+            
+            {% render 'icon-caret' %}
+            </div>
+        </div>
+    </noscript>
+
+
+    <script>
+    (function () {
+      var container = document.currentScript.closest('.varient__options');
+      if (!container) return;
+
+      function normalizeFitToken(str) {
+        return (str || '')
+          .toLowerCase()
+          .replace(/\bcasual\b|\bformal\b|\bfit\b/g, '')
+          .replace(/[^a-z]/g, '')
+          .trim();
+      }
+
+      function buildGarmentLookup(rawData) {
+        var lookup = [];
+        if (!rawData || !rawData.tables) return lookup;
+
+        rawData.tables.forEach(function (table) {
+          var chestRow = table.rows.find(function (row) {
+            return row.label && row.label.toLowerCase() === 'chest';
+          });
+          if (!chestRow) return;
+
+          var sizes = {};
+          table.headers.slice(1).forEach(function (size, index) {
+            var sizeToken = size.split(' ')[0]; // handles "S (30-31)" style headers
+            sizes[sizeToken] = chestRow.values[index];
+          });
+
+          lookup.push({
+            title: table.title,
+            token: normalizeFitToken(table.title),
+            sizes: sizes
+          });
+        });
+
+        return lookup;
+      }
+
+      function matchTable(lookup, fitValue) {
+        if (!lookup.length) return null;
+        if (!fitValue) return lookup[0];
+
+        var fitToken = normalizeFitToken(fitValue);
+
+        var match = lookup.find(function (entry) {
+          return entry.token === fitToken;
+        });
+        if (match) return match;
+
+        match = lookup.find(function (entry) {
+          return entry.token.indexOf(fitToken) > -1 || fitToken.indexOf(entry.token) > -1;
+        });
+        if (match) return match;
+
+        return lookup[0];
+      }
+
+      function update() {
+        var wrapper = container.querySelector('.garment-measurement');
+        var dataScript = wrapper && wrapper.querySelector('.garment-measurement-data');
+        var valueEl = wrapper && wrapper.querySelector('.garment-chest-value');
+        if (!wrapper || !dataScript || !valueEl) return;
+
+        var rawData;
+        try {
+          rawData = JSON.parse(dataScript.textContent);
+        } catch (e) {
+          wrapper.style.display = 'none';
+          return;
+        }
+
+        var lookup = buildGarmentLookup(rawData);
+
+        var sizeInput = container.querySelector('input[name="Size"]:checked');
+        var fitInput = container.querySelector('input[name="Fit"]:checked');
+
+        var size = sizeInput ? sizeInput.value : null;
+        var matchedTable = matchTable(lookup, fitInput ? fitInput.value : null);
+
+        var cm = (size && matchedTable) ? matchedTable.sizes[size] : undefined;
+
+        if (cm === undefined) {
+          wrapper.style.display = 'none';
+          return;
+        }
+
+        var inches = cm / 2.54;
+        valueEl.textContent = inches.toFixed(1);
+        wrapper.style.display = '';
+      }
+
+      container.addEventListener('change', function (e) {
+        if (e.target.name === 'Size' || e.target.name === 'Fit') {
+          update();
+        }
+      });
+
+      update();
+    })();
+    </script>
+
+    {%- unless product.has_only_default_variant -%}
+      {% render 'size-fit-guide' %}
+    {%- endunless -%}
+</div>
