@@ -1678,8 +1678,9 @@ html.color-drawer-lock { overflow: hidden; }
     display: flex;
     flex-direction: column;
     justify-content: center;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
+    max-width: 38%;
     height: 44px;
     padding: 4px 8px;
     border: 1px solid var(--border-light);
@@ -1688,6 +1689,20 @@ html.color-drawer-lock { overflow: hidden; }
     color: var(--text-color);
     text-align: left;
     cursor: pointer;
+  }
+
+  .pvp-actions > .pvp-atc {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    white-space: nowrap;
   }
 
   .pvp-reopen__top {
@@ -1767,5 +1782,13 @@ html.color-drawer-lock { overflow: hidden; }
 
   .pvp-buy-now__icon {
     display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pvp-sticky-wrap,
+  .pvp-sheet,
+  .pvp-backdrop {
+    transition: none;
   }
 }
