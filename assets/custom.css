@@ -317,12 +317,13 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
 .pills button {
   flex: 0 0 auto;
   min-height: 30px;
-  padding: var(--spacing) var(--spacing-2);
-  border: 1px solid #ddd8cc;
+  padding: var(--spacing) var(--spacing-3);
+  border: 1px solid var(--border-light);
   border-radius: var(--border-rounded);
   white-space: nowrap;
   cursor: pointer;
   transition: background .2s, border-color .2s;
+  background: transparent;
 }
 
 .pills button:hover {
