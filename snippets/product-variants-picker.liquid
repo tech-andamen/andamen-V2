@@ -52,13 +52,6 @@
               data-option-name="{{ option_name_down }}"
               {% if is_color %}hidden{% endif %}
             >
-              <legend class="pvp-label">
-                <span>{{ option.name }}:</span>
-                <strong data-option-selected="{{ forloop.index0 }}">
-                  {%- if auto_select_single -%}{{ option.values.first }}{%- endif -%}
-                </strong>
-              </legend>
-
               <div class="pvp-values">
                 {%- for value in option.values -%}
                   {%- assign input_id = 'pvp-' | append: section.id | append: '-' | append: forloop.parentloop.index0 | append: '-' | append: forloop.index0 -%}
