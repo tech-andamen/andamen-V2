@@ -3,9 +3,6 @@
 :root {
   --accent: #a77737;
   --container-width: 1300px;
-  --section-gap: 40px;
-  --inner-gap: 24px;
-  --side-margin: 16px;
 
   --fs-section-heading: 32px;
   --fs-heading: 22px;
@@ -33,6 +30,10 @@
 
   --icon: 18px;
   --icon-lg: 24px;
+
+  --section-gap: var(--spacing-6);
+  --inner-gap: var(--spacing-5);
+  --side-margin: var(--spacing-4);
 }
 
 * {
