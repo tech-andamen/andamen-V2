@@ -1517,7 +1517,7 @@ html.color-drawer-lock {
   }
 
   .pvp.is-mobile-open .pvp-sticky-wrap {
-    border-radius: calc(var(--border-radius)*3) calc(var(--border-radius)*3) 0 0;
+    border-radius: calc(var(--border-radius)*5) calc(var(--border-radius)*5) 0 0;
   }
 
   .pvp-sheet {
@@ -1527,7 +1527,7 @@ html.color-drawer-lock {
     overflow: hidden;
     opacity: 0;
     pointer-events: none;
-    transform: translateY(calc(var(--border-radius)*3));
+    transform: translateY(calc(var(--border-radius)*5));
     transition: max-height .32s cubic-bezier(.32, .72, 0, 1), margin-bottom .32s cubic-bezier(.32, .72, 0, 1), transform .32s cubic-bezier(.32, .72, 0, 1), opacity .22s ease;
   }
 
