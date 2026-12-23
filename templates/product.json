@@ -19,11 +19,36 @@
         "title_zxdCjp": {
           "type": "title",
           "settings": {}
+        },
+        "price_czcmdC": {
+          "type": "price",
+          "settings": {}
+        },
+        "features_YFVWK7": {
+          "type": "features",
+          "settings": {}
+        },
+        "description_pgra7A": {
+          "type": "description",
+          "settings": {}
+        },
+        "colors_CGen4F": {
+          "type": "colors",
+          "settings": {}
+        },
+        "variants_xK3Gzp": {
+          "type": "variants",
+          "settings": {}
         }
       },
       "block_order": [
         "gallery_6Rjrji",
-        "title_zxdCjp"
+        "title_zxdCjp",
+        "price_czcmdC",
+        "features_YFVWK7",
+        "description_pgra7A",
+        "colors_CGen4F",
+        "variants_xK3Gzp"
       ],
       "name": "Product Section",
       "settings": {}
