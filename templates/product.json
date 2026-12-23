@@ -32,12 +32,12 @@
           "type": "description",
           "settings": {}
         },
-        "variants_xK3Gzp": {
-          "type": "variants",
-          "settings": {}
-        },
         "colors_CGen4F": {
           "type": "colors",
+          "settings": {}
+        },
+        "variants_xK3Gzp": {
+          "type": "variants",
           "settings": {}
         }
       },
@@ -47,8 +47,8 @@
         "price_czcmdC",
         "features_YFVWK7",
         "description_pgra7A",
-        "variants_xK3Gzp",
-        "colors_CGen4F"
+        "colors_CGen4F",
+        "variants_xK3Gzp"
       ],
       "name": "Product Section",
       "settings": {}
