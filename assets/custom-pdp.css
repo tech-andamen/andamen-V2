@@ -1850,6 +1850,7 @@ html.color-drawer-lock {
 }
 
 .pvp-atc-usp{
+  display: block;
   background: #a7773722;
   padding: var(--spacing);
   text-align: center;
@@ -1858,4 +1859,10 @@ html.color-drawer-lock {
   border-radius: 0 0 var(--border-radius) var(--border-radius);
   font-size: calc(var(--fs-paragraph) * 0.85);
   font-weight: 500;
+}
+
+@media (max-width:768px){
+  .pvp-atc-usp{
+    display: none;
+  }
 }
