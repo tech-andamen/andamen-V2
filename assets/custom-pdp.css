@@ -1059,7 +1059,6 @@ html.color-drawer-lock {
   font-size: var(--fs-subheading);
   font-weight: 400;
   letter-spacing: .04em;
-  text-transform: uppercase;
   cursor: pointer;
   transition: background .2s ease, border-color .2s ease, opacity .2s ease;
 }
