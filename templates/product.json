@@ -11,6 +11,15 @@
   "sections": {
     "product_YNTXjt": {
       "type": "product",
+      "blocks": {
+        "gallery_6Rjrji": {
+          "type": "gallery",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "gallery_6Rjrji"
+      ],
       "name": "Product Section",
       "settings": {}
     },
