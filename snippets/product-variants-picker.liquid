@@ -67,7 +67,25 @@
                       {% if auto_select_single and forloop.first %}checked{% endif %}
                     >
                     <label for="{{ input_id }}" class="pvp-pill">
-                      <span class="pvp-pill__name">{{ value }}</span>
+                      <span class="pvp-pill__name">
+                        {%- if product.type != 'Jogger' and product.type != 'Shorts' and product.type != 'Trouser' and product.type != 'Churidar Pyjama' and product.type != 'Pathani Pyjama' and product.type != 'Pyjama' -%}
+                            {%- if value == 'S' -%}
+                                {{ value }}-38
+                            {%- elsif value == 'M' -%}
+                                {{ value }}-40
+                            {%- elsif value == 'L' -%}
+                                {{ value }}-42
+                            {%- elsif value == 'XL' -%}
+                                {{ value }}-44
+                            {%- elsif value == 'XXL' -%}
+                                {{ value }}-46
+                            {%- else -%}
+                                {{ value }}
+                            {%- endif -%}
+                        {%- else -%}
+                            {{ value }}
+                        {%- endif -%}
+                      </span>
                       {%- if option_name_down == 'size' -%}
                         <span class="pvp-pill__stock" data-pvp-stock></span>
                       {%- endif -%}
