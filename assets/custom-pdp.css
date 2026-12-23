@@ -852,8 +852,8 @@ html.color-drawer-lock {
 .pvp-options {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-3);
-  margin-bottom: var(--spacing-3);
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-2);
 }
 
 .pvp-group {
