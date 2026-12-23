@@ -1849,7 +1849,7 @@ html.color-drawer-lock {
   text-align: center;
 }
 
-.pvp-atc-usp{
+.pvp-atc-usp-lg{
   display: block;
   background: #a7773722;
   padding: var(--spacing);
@@ -1862,7 +1862,7 @@ html.color-drawer-lock {
 }
 
 @media (max-width:768px){
-  .pvp-atc-usp{
+  .pvp-atc-usp-lg{
     display: none;
   }
 }
