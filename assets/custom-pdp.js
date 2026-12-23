@@ -1216,7 +1216,7 @@ class ProductVariantPicker extends HTMLElement {
     const needsSize = missingNames.includes('size');
     const needsFit = missingNames.includes('fit');
 
-    if (needsSize && needsFit) return 'Select Size / Fit';
+    if (needsSize && needsFit) return 'Select Size & Fit';
     if (needsSize) return 'Select Size';
     if (needsFit) return 'Select Fit';
 
