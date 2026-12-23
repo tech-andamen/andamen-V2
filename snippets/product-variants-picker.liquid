@@ -138,29 +138,6 @@
           </span>
           <span class="pvp-atc__spinner" aria-hidden="true"></span>
         </button>
-
-        <button
-          type="button"
-          onclick="onBuyNowClick(this)"
-          id="gokwik-buy-now"
-          class="pvp-buy-now"
-          data-pvp-buy-now
-          aria-label="Buy Now"
-          data-section-id="{{ section.id }}"
-          data-section-type="{{ section.type }}"
-          data-template="{{ template.name | default: template }}"
-          data-page-type="{{ request.page_type }}"
-          data-position="{{ section.settings.tracking_label }}"
-          {% if settings.hideFlow %}
-            style="display:none !important;"
-          {% endif %}
-          {% unless product.has_only_default_variant and current_variant.available %}hidden{% endunless %}
-        >
-          <span class="pvp-buy-now__text">Buy Now</span>
-          <svg class="pvp-buy-now__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-            <path d="M13 2L4.5 13.5H12L11 22L19.5 10.5H12L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
       </div>
     {%- endform -%}
   </div>
