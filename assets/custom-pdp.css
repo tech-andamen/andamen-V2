@@ -1349,7 +1349,6 @@ html.color-drawer-lock {
     content: "";
     position: absolute;
     inset: 0;
-    border: 2px solid var(--accent);
     border-radius: var(--border-radius);
   }
 
