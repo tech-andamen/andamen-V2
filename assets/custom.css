@@ -59,8 +59,8 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   font-size: calc(var(--fs-paragraph) * 0.8);
 }
 
-.text-sm {
-  font-size: calc(var(--fs-paragraph) * 0.6);
+.text-xs {
+  font-size: calc(var(--fs-paragraph) * 0.7);
 }
 
 .page-width {
