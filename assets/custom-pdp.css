@@ -900,7 +900,7 @@ html.color-drawer-lock {
   justify-content: center;
   width: 100%;
   border: 1px solid var(--border-light);
-  border-radius: var(--border-rounded);
+  border-radius: var(--border-rdaius);
   background: #fff;
   color: var(--text-color);
   text-align: center;
