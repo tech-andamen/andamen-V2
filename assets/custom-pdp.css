@@ -780,13 +780,14 @@ html.color-drawer-lock {
   width: 100%;
   height: 100%;
   padding: 0;
-  border: 2px solid #fff;
+  border: 1px solid #fff;
   object-fit: cover;
   object-position: center top;
+  border-radius: var(--border-radius);
 }
 
 .color-drawer__item.is-active .color-drawer__img {
-  border: 4px solid var(--accent);
+  border: 1px solid var(--accent);
 }
 
 .color-drawer__label {
