@@ -11,9 +11,6 @@
 
   --text-color: #111;
 
-  --grid-gutter-x: 24px;
-  --grid-gutter-y: 0px;
-
   --spacing: 6px;
   --spacing-1: calc(var(--spacing) * 1);
   --spacing-2: calc(var(--spacing) * 2);
@@ -34,6 +31,8 @@
   --section-gap: var(--spacing-6);
   --inner-gap: var(--spacing-5);
   --side-margin: var(--spacing-4);
+  --grid-gutter-x: var(--spacing-4);
+  --grid-gutter-y: 0;
 }
 
 * {
