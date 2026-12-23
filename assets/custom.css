@@ -332,6 +332,7 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
 .pills button.is-active {
   background: var(--accent);
   color: #fff;
+  border: 1px solid var(--accent);
 }
 
 @media (max-width: 767px) {
