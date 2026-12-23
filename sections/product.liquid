@@ -10,25 +10,32 @@
 
 <div class="product-info container">
   <div class="row">
-    {% for block in section.blocks %}
-      {% case block.type %}
+    {%- for block in section.blocks -%}
+      {%- case block.type -%}
       
-        {% when '@app' %}
-          {% render block %}
+        {%- when '@app' -%}
+          {%- render block -%}
 
-        {% when 'gallery' %}
+        {%- when 'gallery' -%}
           <div class="product-gallery col-12 col-lg-7">
             {%- render 'product-gallery', product: product, section: section -%}
           </div>
         
-      {% endcase %}
-    {% endfor %}
+      {%- endcase -%}
+    {%- endfor -%}
     
-    
-      <div class="product-title">
-        <h1 class="h3 my-0">{{ product.title }}</h1>
-        <div class="small-text quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
-      </div>
+    <div class="product-details col-12 col-lg-5">
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+        
+          {%- when 'title' -%}
+            {%- render block -%}
+          
+        {%- endcase -%}
+      {%- endfor -%}
+
+
+      
       {%- render 'product-price',product: product -%}
       {%- if product_type != "packaging_material" -%}
         {% render 'product-features' %}
