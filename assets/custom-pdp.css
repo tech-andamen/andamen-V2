@@ -1855,7 +1855,7 @@ html.color-drawer-lock {
   padding: var(--spacing);
   text-align: center;
   color: #a77737;
-  margin: -var(--spacing-2) var(--spacing-2);
+  margin: -12px var(--spacing-2);
   border-radius: 0 0 var(--border-radius) var(--border-radius);
   font-size: calc(var(--fs-paragraph) * 0.85);
   font-weight: 500;
