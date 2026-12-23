@@ -7,9 +7,20 @@
 {%- assign product_form_id = 'product-form-' | append: section.id -%}
 <div class="product-info container">
   <div class="row">
-    <div class="product-gallery col-12 col-lg-7">
-      {%- render 'product-gallery', product: product, section: section -%}
-    </div>
+    {% for block in section.blocks %}
+      {% case block.type %}
+      
+        {% when '@app' %}
+          {% render block %}
+
+        {% when 'gallery' %}
+          <div class="product-gallery col-12 col-lg-7">
+            {%- render 'product-gallery', product: product, section: section -%}
+          </div>
+        
+      {% endcase %}
+    {% endfor %}
+    
     <div class="product-details col-12 col-lg-5">
       <div class="product-title">
         <h1 class="h3 my-0">{{ product.title }}</h1>
