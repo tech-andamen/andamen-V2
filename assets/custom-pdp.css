@@ -1644,7 +1644,7 @@ html.color-drawer-lock { overflow: hidden; }
   .pvp-actions {
     flex-wrap: nowrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--spacing-3);
   }
 
   /* Compact stacked price on the left */
