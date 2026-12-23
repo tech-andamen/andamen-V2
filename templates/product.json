@@ -15,10 +15,15 @@
         "gallery_6Rjrji": {
           "type": "gallery",
           "settings": {}
+        },
+        "title_zxdCjp": {
+          "type": "title",
+          "settings": {}
         }
       },
       "block_order": [
-        "gallery_6Rjrji"
+        "gallery_6Rjrji",
+        "title_zxdCjp"
       ],
       "name": "Product Section",
       "settings": {}
