@@ -90,7 +90,7 @@ html.color-drawer-lock {
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: 50%;
+  border-radius: var(--border-circle);
   color: #fff;
   background: rgba(0, 0, 0, .48);
   pointer-events: none;
@@ -168,7 +168,7 @@ html.color-drawer-lock {
   height: 6px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--border-circle);
   background: #fff;
   cursor: pointer;
   transition: width .25s ease, background .25s ease;
@@ -176,7 +176,7 @@ html.color-drawer-lock {
 
 .pg-mobile-dot.is-active {
   width: 18px;
-  border-radius: var(--spacing-2);
+  border-radius: var(--border-radius);
   background: #222;
 }
 
@@ -382,7 +382,7 @@ html.color-drawer-lock {
   padding: 0;
   overflow: hidden;
   border: 3px solid #fff;
-  border-radius: var(--spacing-2);
+  border-radius: var(--border-radius);
   background: transparent;
   opacity: 1;
   cursor: pointer;
@@ -397,7 +397,7 @@ html.color-drawer-lock {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: var(--spacing);
+  border-radius: var(--border-radius);
 }
 
 .pg-thumb-video {
@@ -409,7 +409,7 @@ html.color-drawer-lock {
   justify-content: center;
   width: 25px;
   height: 25px;
-  border-radius: 50%;
+  border-radius: var(--border-circle);
   color: #fff;
   background: rgba(0, 0, 0, .65);
   transform: translate(-50%, -50%);
@@ -460,7 +460,7 @@ html.color-drawer-lock {
   min-width: 0;
   padding: 3px;
   border: 2px solid #dddddd;
-  border-radius: 50%;
+  border-radius: var(--border-circle);
   background: #fff;
   overflow: hidden;
   box-shadow: none;
@@ -481,7 +481,7 @@ html.color-drawer-lock {
   min-width: 0;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--border-circle);
   object-fit: cover;
   object-position: center top;
 }
@@ -496,7 +496,7 @@ html.color-drawer-lock {
   justify-content: center;
   padding: 0 var(--spacing-1);
   border: 1px solid #dddddd;
-  border-radius: 999px;
+  border-radius: var(--border-circle);
   background: #fff;
   color: #202020;
   font-size: 10px;
@@ -533,7 +533,7 @@ html.color-drawer-lock {
   height: 80px;
   min-width: 0;
   border: 2px solid var(--border-light);
-  border-radius: var(--spacing-2);
+  border-radius: var(--border-radius);
   box-shadow: none;
   text-decoration: none;
 }
@@ -667,7 +667,7 @@ html.color-drawer-lock {
   margin-right: -6px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--border-circle);
   color: inherit;
   background: transparent;
   font-size: 28px;
@@ -900,7 +900,7 @@ html.color-drawer-lock {
   justify-content: center;
   width: 100%;
   border: 1px solid var(--border-light);
-  border-radius: 10px;
+  border-radius: var(--border-rounded);
   background: #fff;
   color: var(--text-color);
   text-align: center;
@@ -1002,7 +1002,7 @@ html.color-drawer-lock {
   margin-bottom: var(--spacing-3);
   padding: 9px var(--spacing-2);
   border: 1px solid rgba(167, 119, 55, .28);
-  border-radius: 8px;
+  border-radius: var(--border-radius);
   background: #fdf6eb;
   color: #5c401b;
   font-size: var(--fs-paragraph);
@@ -1091,7 +1091,7 @@ html.color-drawer-lock {
   height: var(--icon);
   border: 2px solid rgba(255, 255, 255, .35);
   border-top-color: #fff;
-  border-radius: 50%;
+  border-radius: var(--border-circle);
   opacity: 0;
   pointer-events: none;
 }
@@ -1223,7 +1223,7 @@ html.color-drawer-lock {
     width: 34px;
     height: 34px;
     padding: 0;
-    border-radius: 50%;
+    border-radius: var(--border-circle);
     color: #fff;
     background: rgba(0, 0, 0, .3);
     transform: translateY(-50%);
@@ -1350,7 +1350,7 @@ html.color-drawer-lock {
     position: absolute;
     inset: 0;
     border: 2px solid var(--accent);
-    border-radius: inherit;
+    border-radius: var(--border-radius);
   }
 
   .pg-colors {
@@ -1364,7 +1364,7 @@ html.color-drawer-lock {
     align-items: center;
     max-width: calc(100% - 24px);
     padding: var(--spacing-2);
-    border-radius: 999px;
+    border-radius: var(--border-circle);
     background: rgba(255, 255, 255, .4);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(4px);
@@ -1382,7 +1382,7 @@ html.color-drawer-lock {
     margin: 0;
     padding: 0;
     border: 2px solid #fff;
-    border-radius: 50%;
+    border-radius: var(--border-circle);
     background: #fff;
     cursor: pointer;
   }
@@ -1418,7 +1418,7 @@ html.color-drawer-lock {
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 50%;
+    border-radius: var(--border-circle);
     object-fit: cover;
   }
 
@@ -1430,7 +1430,7 @@ html.color-drawer-lock {
     margin-left: 0;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--border-circle);
     color: #fff;
     background: var(--accent);
     font-size: var(--fs-subheading);
@@ -1463,7 +1463,7 @@ html.color-drawer-lock {
     margin-left: var(--spacing-1);
     padding: 0;
     border: 2px solid #fff;
-    border-radius: 50%;
+    border-radius: var(--border-circle);
     background: var(--accent);
     cursor: pointer;
     transition: transform .3s ease;
@@ -1563,7 +1563,7 @@ html.color-drawer-lock {
     height: 32px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--border-circle);
     background: transparent;
     font-size: 24px;
     line-height: 1;
@@ -1615,7 +1615,7 @@ html.color-drawer-lock {
     height: 44px;
     padding: 4px 8px;
     border: 1px solid var(--border-light);
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     background: #fff;
     color: var(--text-color);
     text-align: left;
@@ -1666,7 +1666,7 @@ html.color-drawer-lock {
     min-height: 44px;
     height: 44px;
     padding: 0 var(--spacing-2);
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     font-size: var(--fs-paragraph);
     font-weight: 500;
     letter-spacing: .04em;
@@ -1681,7 +1681,7 @@ html.color-drawer-lock {
     height: 44px;
     padding: 0;
     border: 1px solid #e6dcc8;
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     background: #fdfaf3;
     color: var(--accent);
   }
@@ -1713,7 +1713,6 @@ html.color-drawer-lock {
     max-height: none;
     padding: 32px;
     gap: var(--spacing-3);
-    border-radius: 0;
     box-shadow: -10px 0 40px rgba(0, 0, 0, .14);
     transform: translateX(100%);
   }
