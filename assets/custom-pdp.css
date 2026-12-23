@@ -1846,3 +1846,9 @@ html.color-drawer-lock {
 @keyframes pvp-spin {
   to { transform: rotate(360deg); }
 }
+
+.model-info{
+  margin: var(--spacing-2);
+  text-align: center;
+  font-style: italic;
+}
