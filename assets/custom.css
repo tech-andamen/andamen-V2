@@ -670,11 +670,11 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
 }
 
 @media (min-width:1024px){
-  .hide-lg{display: inherit;}
-  .hide-sm{display: none;}
+  .hide-lg{display: none;}
+  .hide-sm{display: inherit;}
 }
 
 @media (max-width:768px){
-  .hide-lg{display: none;}
-  .hide-sm{display: inherit;}
+  .hide-lg{display: inherit;}
+  .hide-sm{display: none;}
 }
