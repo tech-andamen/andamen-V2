@@ -31,7 +31,7 @@
           {%- when 'title' -%}
             <div class="product-title">
               <h1 class="h3 my-0">{{ product.title }}</h1>
-              <div class="small-text quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
+              <div class="text-xs quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
             </div>
 
           {%- when 'price' -%}
