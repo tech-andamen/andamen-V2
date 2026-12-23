@@ -1034,7 +1034,7 @@ class ProductVariantPicker extends HTMLElement {
       .filter(Boolean);
 
     const ready = this.groups.length > 0 && selected.every(val => val !== null);
-    this.reopenText.textContent = visibleParts.join(' / ');
+    this.reopenText.textContent = visibleParts.join('-');
     this.reopenBtn.hidden = !ready;
   }
 
