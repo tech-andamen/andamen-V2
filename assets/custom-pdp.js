@@ -1312,3 +1312,83 @@ class ProductVariantPicker extends HTMLElement {
 if (!customElements.get('product-variant-picker')) {
   customElements.define('product-variant-picker', ProductVariantPicker);
 }
+
+(function () {
+  function initProductDescriptions(scope) {
+    const wrappers = (scope || document).querySelectorAll('.description');
+
+    wrappers.forEach(function (wrapper) {
+      const desc = wrapper.querySelector('.product-description');
+      const toggle = wrapper.querySelector('.read-toggle');
+
+      if (!desc || !toggle || desc.dataset.initialized === 'true') return;
+      desc.dataset.initialized = 'true';
+
+      const limit = parseInt(desc.dataset.limit, 10) || 100;
+      const originalHTML = desc.innerHTML;
+      const originalText = desc.textContent.trim();
+
+      if (originalText.length <= limit) {
+        toggle.hidden = true;
+        return;
+      }
+
+      // Create a shortened copy without removing the original HTML formatting.
+      const preview = desc.cloneNode(true);
+      const walker = document.createTreeWalker(
+        preview,
+        NodeFilter.SHOW_TEXT
+      );
+
+      let remaining = limit;
+      let node;
+      let lastTextNode = null;
+
+      while ((node = walker.nextNode())) {
+        if (remaining <= 0) {
+          node.textContent = '';
+          continue;
+        }
+
+        lastTextNode = node;
+
+        if (node.textContent.length > remaining) {
+          node.textContent = node.textContent.slice(0, remaining);
+          remaining = 0;
+        } else {
+          remaining -= node.textContent.length;
+        }
+      }
+
+      if (lastTextNode) {
+        lastTextNode.textContent = lastTextNode.textContent.replace(/\s+$/, '') + '...';
+      }
+
+      const previewHTML = preview.innerHTML;
+      let expanded = false;
+
+      desc.innerHTML = previewHTML;
+
+      toggle.addEventListener('click', function (event) {
+        event.preventDefault();
+        expanded = !expanded;
+
+        desc.innerHTML = expanded ? originalHTML : previewHTML;
+        toggle.textContent = expanded ? 'Read Less' : 'Read More';
+        toggle.setAttribute('aria-expanded', String(expanded));
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      initProductDescriptions(document);
+    });
+  } else {
+    initProductDescriptions(document);
+  }
+
+  document.addEventListener('shopify:section:load', function (event) {
+    initProductDescriptions(event.target);
+  });
+})();
