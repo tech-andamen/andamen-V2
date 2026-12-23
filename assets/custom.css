@@ -55,10 +55,12 @@ h1, .h1 { font-size: var(--fs-heading); }
 h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
 .h3 { font-size: var(--fs-subheading); }
 
-.small-text {
-  color: inherit;
-  opacity: 0.5;
+.text-sm {
   font-size: calc(var(--fs-paragraph) * 0.8);
+}
+
+.text-sm {
+  font-size: calc(var(--fs-paragraph) * 0.6);
 }
 
 .page-width {
