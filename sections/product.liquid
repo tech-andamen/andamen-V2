@@ -33,13 +33,16 @@
               <h1 class="h3 my-0">{{ product.title }}</h1>
               <div class="small-text quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
             </div>
+
+          {%- when 'price' -%}
+            {%- render 'product-price',product: product -%}
           
         {%- endcase -%}
       {%- endfor -%}
 
 
       
-      {%- render 'product-price',product: product -%}
+      
       {%- if product_type != "packaging_material" -%}
         {% render 'product-features' %}
       {%- endif -%}
