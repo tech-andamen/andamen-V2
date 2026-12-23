@@ -668,3 +668,11 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   .py-lg-3 { padding-block: var(--spacing-3); }
   .py-lg-4 { padding-block: var(--spacing-4); }
 }
+
+.hide-xs{display: inherit;}
+.hide-lg{display: none;}
+
+@media (max-width:768px){
+  .hide-xs{display: none;}
+  .hide-lg{display: inherit;}
+}
