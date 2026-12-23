@@ -63,6 +63,10 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   font-size: calc(var(--fs-paragraph) * 0.8);
 }
 
+.text-bold{
+  font-weight: 500;
+}
+
 .page-width {
   width: 100%;
   max-width: var(--container-width);
