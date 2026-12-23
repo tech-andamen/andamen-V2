@@ -669,8 +669,10 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   .py-lg-4 { padding-block: var(--spacing-4); }
 }
 
-.hide-lg{display: inherit;}
-.hide-sm{display: none;}
+@media (min-width:1024px){
+  .hide-lg{display: inherit;}
+  .hide-sm{display: none;}
+}
 
 @media (max-width:768px){
   .hide-lg{display: none;}
