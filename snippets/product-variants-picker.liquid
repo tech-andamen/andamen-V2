@@ -33,6 +33,7 @@
         </div>
 
         <div class="pvp-options" data-pvp-options>
+          <div class="h4">Select Size & Fit</div>  
           {%- for option in product.options_with_values -%}
             {%- liquid
               assign option_name_down = option.name | downcase | strip
