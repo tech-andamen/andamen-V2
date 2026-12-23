@@ -36,26 +36,27 @@
 
           {%- when 'price' -%}
             {%- render 'product-price',product: product -%}
+
+          {%- when 'features' -%}
+            {%- if product_type != "packaging_material" -%}
+              {%- render 'product-features' -%}
+            {%- endif -%}
+
+          {%- when 'description' -%}
+            {%- render 'product-description' -%}
+
+          {%- when 'colors' -%}
+            {%- if product_type != "packaging_material" -%}
+              <div class="color-options">
+                {%- render 'product-colors', product: product, append_url: append_url -%}
+              </div>
+            {%- endif -%}
+
+          {%- when 'variants' -%}
+            {%- render 'product-variants-picker', product: product, section: section -%}
           
         {%- endcase -%}
       {%- endfor -%}
-
-
-      
-      
-      {%- if product_type != "packaging_material" -%}
-        {% render 'product-features' %}
-      {%- endif -%}
-      {%- render 'product-description' -%}
-
-      {%- if product_type != "packaging_material" -%}
-        <div class="color-options">
-          {%- render 'product-colors', product: product, append_url: append_url -%}
-        </div>
-      {%- endif -%}
-
-      {%- render 'product-variants-picker', product: product, section: section -%}
-      
 
     </div>
   </div>
@@ -92,6 +93,21 @@
     {
       "type": "features",
       "name": "Product Features",
+      "limit": 1
+    },
+    {
+      "type": "description",
+      "name": "Product Description",
+      "limit": 1
+    },
+    {
+      "type": "colors",
+      "name": "Color Options",
+      "limit": 1
+    },
+    {
+      "type": "variants",
+      "name": "Variant Picker",
       "limit": 1
     },
   ],
