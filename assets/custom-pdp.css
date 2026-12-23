@@ -1872,13 +1872,16 @@ html.color-drawer-lock {
 
   .pvp-atc-usp-sm{
     display: block;
-    background: #a7773722;
+    background: #ede5dbf5;
     padding: var(--spacing);
     text-align: center;
     color: #a77737;
-    margin: -12px var(--spacing-2);
     border-radius: var(--border-radius) var(--border-radius) 0 0;
-    font-size: calc(var(--fs-paragraph) * 0.85);
+    font-size: calc(var(--fs-paragraph) * .85);
     font-weight: 500;
+    position: absolute;
+    left: auto;
+    transform: translate(0, -50%);
+    top: -15px;
   }
 }
