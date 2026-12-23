@@ -1056,9 +1056,8 @@ html.color-drawer-lock {
   border-radius: var(--border-radius);
   color: #fff;
   font-family: var(--font-heading);
-  font-size: var(--fs-subheading);
+  font-size: var(--fs-heading);
   font-weight: 400;
-  letter-spacing: .04em;
   cursor: pointer;
   transition: background .2s ease, border-color .2s ease, opacity .2s ease;
 }
