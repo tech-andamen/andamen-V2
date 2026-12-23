@@ -56,11 +56,11 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
 .h3 { font-size: var(--fs-subheading); }
 
 .text-sm {
-  font-size: calc(var(--fs-paragraph) * 0.8);
+  font-size: calc(var(--fs-paragraph) * 0.9);
 }
 
 .text-xs {
-  font-size: calc(var(--fs-paragraph) * 0.75);
+  font-size: calc(var(--fs-paragraph) * 0.8);
 }
 
 .page-width {
