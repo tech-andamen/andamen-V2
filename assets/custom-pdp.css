@@ -2361,6 +2361,7 @@ html.color-drawer-lock {
 
 [data-pdd] .pdd__btn--check:hover:not(:disabled) {
   background: var(--accent);
+  color: #fff;
 }
 
 [data-pdd] .pdd__btn--check:disabled {
