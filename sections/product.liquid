@@ -6,6 +6,12 @@
   endif
 
   assign product_type = product.type | downcase | replace: ' ', '_'
+
+  assign show_block = false
+
+  if product_type != "packaging_material"
+    assign show_block = true
+  endif
 %}
 
 <div class="product-info container">
@@ -38,7 +44,7 @@
             {%- render 'product-price',product: product -%}
 
           {%- when 'features' -%}
-            {%- if product_type != "packaging_material" -%}
+            {%- if show_block -%}
               {%- render 'product-features' -%}
             {%- endif -%}
 
@@ -46,7 +52,7 @@
             {%- render 'product-description' -%}
 
           {%- when 'colors' -%}
-            {%- if product_type != "packaging_material" -%}
+            {%- if show_block -%}
               <div class="color-options">
                 {%- render 'product-colors', product: product, append_url: append_url -%}
               </div>
@@ -54,6 +60,8 @@
 
           {%- when 'variants' -%}
             {%- render 'product-variants-picker', product: product, section: section -%}
+
+          {%- when 'pincode' -%}
           
         {%- endcase -%}
       {%- endfor -%}
