@@ -2263,8 +2263,8 @@ html.color-drawer-lock {
 }
 
 [data-pdd] .pdd__input-wrap:focus-within {
-  //border-color: var(--pdd-accent);
-  //box-shadow: 0 0 0 3px rgba(0, 135, 90, 0.12);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,0,0, 0.12);
 }
 
 [data-pdd] .pdd__icon--input-pin {
