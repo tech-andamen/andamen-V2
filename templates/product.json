@@ -30,7 +30,9 @@
         },
         "description_pgra7A": {
           "type": "description",
-          "settings": {}
+          "settings": {
+            "description": ""
+          }
         },
         "colors_CGen4F": {
           "type": "colors",
@@ -38,6 +40,10 @@
         },
         "variants_xK3Gzp": {
           "type": "variants",
+          "settings": {}
+        },
+        "pincode_RbrdPN": {
+          "type": "pincode",
           "settings": {}
         }
       },
@@ -48,7 +54,8 @@
         "features_YFVWK7",
         "description_pgra7A",
         "colors_CGen4F",
-        "variants_xK3Gzp"
+        "variants_xK3Gzp",
+        "pincode_RbrdPN"
       ],
       "name": "Product Section",
       "settings": {}
