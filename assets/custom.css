@@ -35,6 +35,8 @@
   --side-margin: var(--spacing-4);
   --grid-gutter-x: var(--spacing-4);
   --grid-gutter-y: 0;
+
+  --element-height: 40px;
 }
 
 * {

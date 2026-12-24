@@ -2276,18 +2276,14 @@ html.color-drawer-lock {
 [data-pdd] .pdd__input {
   width: 100%;
   min-width: 0;
-  height: 40px;
-  padding: 0 8px;
+  height: var(--element-height);
+  padding: 0 var(--spacing);
   border: 0;
   background: transparent;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--pdd-text);
   outline: none;
 }
 
 [data-pdd] .pdd__input::placeholder {
-  color: #9ca3af;
   font-weight: 400;
 }
 
