@@ -2367,10 +2367,12 @@ html.color-drawer-lock {
 [data-pdd] .pdd__btn--check:disabled {
   opacity: 0.8;
   cursor: wait;
+  color: #fff;
 }
 
 [data-pdd].pdd--loading .pdd__btn-text {
   visibility: hidden;
+  color: #fff;
 }
 
 [data-pdd] .pdd__loader {
