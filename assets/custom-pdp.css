@@ -2287,6 +2287,33 @@ html.color-drawer-lock {
   font-weight: 400;
 }
 
+/* Prevent theme global focus styles from popping the input out */
+[data-pdd] .pdd__input,
+[data-pdd] .pdd__input:focus,
+[data-pdd] .pdd__input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  height: 40px !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+/* Clean border-only focus state on the outer wrapper (no shadow) */
+[data-pdd] .pdd__input-wrap:focus-within {
+  border-color: var(--pdd-accent);
+  box-shadow: none;
+}
+
+[data-pdd] .pdd__input:-webkit-autofill,
+[data-pdd] .pdd__input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+}
+
 [data-pdd] .pdd__clear {
   display: inline-flex;
   align-items: center;
