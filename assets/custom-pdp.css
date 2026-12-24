@@ -2351,7 +2351,7 @@ html.color-drawer-lock {
   padding: 0 16px;
   border: 0;
   border-radius: var(--border-radius);
-  //background: var(--accent);
+  background: var(--text-color);
   color: #fff;
   cursor: pointer;
   flex: 0 0 auto;
