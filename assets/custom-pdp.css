@@ -2246,7 +2246,7 @@ html.color-drawer-lock {
 [data-pdd] .pdd__form-row {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: var(--spacing);
   min-width: 0;
 }
 
