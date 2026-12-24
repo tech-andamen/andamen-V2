@@ -2412,14 +2412,12 @@ html.color-drawer-lock {
 [data-pdd] .pdd__btn--change {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 7px;
+  gap: var(--spacing);
+  padding: var(--spacing);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius);
   background: #ffffff;
-  color: var(--pdd-accent);
-  font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   flex: 0 0 auto;
   transition: border-color 0.15s ease, background-color 0.15s ease;
