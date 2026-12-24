@@ -1146,6 +1146,7 @@ html.color-drawer-lock {
     border-radius: calc(var(--spacing-4) * 2) calc(var(--spacing-4) * 2) 0 0;
     margin-bottom: -1px;
     padding-block: var(--grid-gutter-x);
+    padding-inline: var(--spacing-4);
     padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 
@@ -2223,7 +2224,7 @@ html.color-drawer-lock {
   --pdd-accent-ring: #6ee7b7;
   --pdd-pill-bg: #eef2f6;
   --pdd-pill-text: #374151;
-  
+
   margin-top: var(--spacing-6);
 }
 
