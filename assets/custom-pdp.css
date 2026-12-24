@@ -2446,8 +2446,9 @@ html.color-drawer-lock {
 
 [data-pdd] .pdd__divider {
   height: 1px;
-  background: var(--pdd-divider);
+  background: var(--border-light);
   margin: 12px 0;
+  display: block;
 }
 
 [data-pdd] .pdd__result-body {
