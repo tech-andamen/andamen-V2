@@ -2256,15 +2256,15 @@ html.color-drawer-lock {
   align-items: center;
   flex: 1 1 auto;
   min-width: 0;
-  border: 1px solid #cbd5e1;
-  border-radius: var(--pdd-radius-control);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius);
   background: #ffffff;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 [data-pdd] .pdd__input-wrap:focus-within {
-  border-color: var(--pdd-accent);
-  box-shadow: 0 0 0 3px rgba(0, 135, 90, 0.12);
+  //border-color: var(--pdd-accent);
+  //box-shadow: 0 0 0 3px rgba(0, 135, 90, 0.12);
 }
 
 [data-pdd] .pdd__icon--input-pin {
