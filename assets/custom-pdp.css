@@ -2214,28 +2214,6 @@ html.color-drawer-lock {
 
 /* Product Pincode / Delivery Estimator — Max Width 400px */
 [data-pdd] {
-  --pdd-bg: #ffffff;
-  --pdd-border: #e5e7eb;
-  --pdd-divider: #f1f5f9;
-  --pdd-text: #1f2937;
-  --pdd-text-muted: #4b5563;
-  --pdd-accent: #00875a;
-  --pdd-accent-hover: #006f4a;
-  --pdd-accent-soft: #e6f6f0;
-  --pdd-accent-ring: #6ee7b7;
-  --pdd-pill-bg: #eef2f6;
-  --pdd-pill-text: #374151;
-  --pdd-error: #b3261e;
-  --pdd-error-soft: #fef2f2;
-  --pdd-error-ring: #fecaca;
-  --pdd-radius-card: 12px;
-  --pdd-radius-control: 8px;
-  --pdd-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-
-  width: 100%;
-  box-sizing: border-box;
-  font-family: inherit;
-  color: var(--pdd-text);
   margin-top: var(--spacing-6);
 }
 
