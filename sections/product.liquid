@@ -62,8 +62,13 @@
             {%- if show_block -%}
               {%- render 'product-variants-picker', product: product, section: section -%}
             {%- endif -%}
-            
+
           {%- when 'pincode' -%}
+            {%- if show_block -%}
+              {%- if product.available -%}
+                {%- render 'product-pincode', product: product, section: section -%}
+              {%- endif -%}
+            {%- endif -%}
           
         {%- endcase -%}
       {%- endfor -%}
