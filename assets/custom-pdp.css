@@ -2360,7 +2360,7 @@ html.color-drawer-lock {
 }
 
 [data-pdd] .pdd__btn--check:hover:not(:disabled) {
-  background: var(--pdd-accent-hover);
+  background: red;
 }
 
 [data-pdd] .pdd__btn--check:disabled {
