@@ -2228,11 +2228,9 @@ html.color-drawer-lock {
 }
 
 [data-pdd] .pdd__card {
-  background: var(--pdd-bg);
-  border: 1px solid var(--pdd-border);
-  border-radius: var(--pdd-radius-card);
-  box-shadow: var(--pdd-shadow);
-  padding: 14px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-3);
 }
 
 /* ---------- Form State ---------- */
