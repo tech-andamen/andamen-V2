@@ -2351,7 +2351,7 @@ html.color-drawer-lock {
   padding: 0 16px;
   border: 0;
   border-radius: var(--border-radius);
-  background: var(--accent);
+  //background: var(--accent);
   color: #fff;
   cursor: pointer;
   flex: 0 0 auto;
@@ -2360,7 +2360,7 @@ html.color-drawer-lock {
 }
 
 [data-pdd] .pdd__btn--check:hover:not(:disabled) {
-  background: red;
+  background: var(--accent);
 }
 
 [data-pdd] .pdd__btn--check:disabled {
