@@ -2214,6 +2214,10 @@ html.color-drawer-lock {
 
 /* Product Pincode / Delivery Estimator — Max Width 400px */
 [data-pdd] {
+  --pdd-error: #b3261e;
+  --pdd-error-soft: #fef2f2;
+  --pdd-error-ring: #fecaca;
+  
   margin-top: var(--spacing-6);
 }
 
