@@ -2217,6 +2217,10 @@ html.color-drawer-lock {
   --pdd-error: #b3261e;
   --pdd-error-soft: #fef2f2;
   --pdd-error-ring: #fecaca;
+  --pdd-accent: #00875a;
+  --pdd-accent-hover: #006f4a;
+  --pdd-accent-soft: #e6f6f0;
+  --pdd-accent-ring: #6ee7b7;
   
   margin-top: var(--spacing-6);
 }
