@@ -1,11 +1,10 @@
 {%- comment -%}
-  Product Pincode / Delivery Check
-  - Self-contained markup and JavaScript.
-  - Uses data-pdd-* hooks; styling classes are optional.
-  - Reads the current Shopify variant SKU when possible.
-  - If size/fit is not selected, uses the first available variant matching
-    the selected options (or the first available variant as a final fallback).
+  Product Pincode / Delivery Check (Card Redesign - Max Width 400px)
+  - Preserves all data-pdd-* hooks and Shopify variant SKU resolution.
+  - Includes inline clear button, contextual Change action, and integrated urgency note.
 {%- endcomment -%}
+
+{{ 'product-pincode.css' | asset_url | stylesheet_tag }}
 
 <div
   class="check_delivery pdd pdd--pdp"
@@ -13,526 +12,158 @@
   data-default-sku="{{ product.selected_or_first_available_variant.sku | escape }}"
   data-product-id="{{ product.id }}"
 >
-  <label class="pdd__label" data-pdd-label>Check delivery</label>
+  <div class="pdd__card">
+    {%- comment -%} STATE 01: FORM / CHANGE PINCODE {%- endcomment -%}
+    <div class="pdd__view pdd__view--form" data-pdd-form>
+      <label class="pdd__header-label" for="pdd-input-{{ product.id }}" data-pdd-label>
+        <svg class="pdd__icon pdd__icon--pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+          <circle cx="12" cy="9.5" r="2.5"/>
+        </svg>
+        <span>Deliver to Pincode</span>
+      </label>
 
-  <div class="pdd__row pdd__row--form" data-pdd-form>
-    <svg class="pdd__icon pdd__icon--pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
-      <circle cx="12" cy="9.5" r="2.5"/>
-    </svg>
+      <div class="pdd__form-row">
+        <div class="pdd__input-wrap">
+          <svg class="pdd__icon pdd__icon--input-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+            <circle cx="12" cy="9.5" r="2.5"/>
+          </svg>
 
-    <input
-      type="text"
-      inputmode="numeric"
-      name="pincode_text"
-      class="pdd__input"
-      data-pdd-input
-      autocomplete="postal-code"
-      autocorrect="off"
-      autocapitalize="off"
-      spellcheck="false"
-      placeholder="Enter pin code to check delivery"
-      maxlength="6"
-      pattern="[0-9]{6}"
-      aria-label="Enter 6-digit pincode"
-    >
+          <input
+            id="pdd-input-{{ product.id }}"
+            type="text"
+            inputmode="numeric"
+            name="pincode_text"
+            class="pdd__input"
+            data-pdd-input
+            autocomplete="postal-code"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Enter 6-digit pincode"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            aria-label="Enter 6-digit pincode"
+          >
 
-    <button type="button" class="pdd__action pdd__btn pdd__btn--check checkPincode" data-pdd-check>
-      Check
-    </button>
+          <button
+            type="button"
+            class="pdd__clear"
+            data-pdd-clear
+            aria-label="Clear pincode"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
 
-    <span class="checkPincode_loader" data-pdd-loader hidden aria-hidden="true">
-      {%- render 'loading-spinner' -%}
-    </span>
-  </div>
-
-  <div class="pdd__status-wrap" aria-live="polite" aria-atomic="true">
-    <div class="pdd__row pdd__row--result pdd__row--valid" data-pdd-success hidden>
-      <svg class="pdd__icon pdd__icon--state" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
-        <circle cx="11" cy="11" r="11" fill="#2F7D32"/>
-        <path d="M6.5 11.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="pdd__text">
-        <p class="pdd__line1"><span data-pdd-prefix>Get it by</span> <strong data-pdd-date></strong></p>
-        <p class="pdd__line2">to <span data-pdd-pin></span></p>
+        <button type="button" class="pdd__action pdd__btn pdd__btn--check checkPincode" data-pdd-check>
+          <span class="pdd__btn-text">CHECK</span>
+          <span class="checkPincode_loader pdd__loader" data-pdd-loader hidden aria-hidden="true">
+            {%- render 'loading-spinner' -%}
+          </span>
+        </button>
       </div>
-      <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">Change</button>
+
+      <p class="pdd__status" data-pdd-status role="status" aria-live="polite"></p>
+
+      <p class="pdd__note pdd__note--form" data-pdd-note>
+        <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+        <span>Order by <strong>2 pm</strong> for earliest delivery</span>
+      </p>
     </div>
 
-    <div class="pdd__row pdd__row--result pdd__row--error" data-pdd-error-row hidden>
-      <svg class="pdd__icon pdd__icon--state" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
-        <circle cx="11" cy="11" r="11" fill="#B3261E"/>
-        <path d="M7.7 7.7l6.6 6.6M14.3 7.7l-6.6 6.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <div class="pdd__text">
-        <p class="pdd__line1" data-pdd-error-message></p>
-        <p class="pdd__line2">to <span data-pdd-error-pin></span></p>
+    {%- comment -%} STATE 02: ACTIVE DELIVERY ESTIMATE (SUCCESS) {%- endcomment -%}
+    <div class="pdd__view pdd__view--result pdd__view--valid" data-pdd-success hidden aria-live="polite" aria-atomic="true">
+      <div class="pdd__result-top">
+        <div class="pdd__location">
+          <svg class="pdd__icon pdd__icon--pin-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+            <circle cx="12" cy="9.5" r="2.5"/>
+          </svg>
+          <span>Delivering to <strong data-pdd-pin></strong></span>
+        </div>
+
+        <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">
+          <svg class="pdd__icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          <span>Change</span>
+        </button>
       </div>
-      <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">Change</button>
+
+      <div class="pdd__divider" aria-hidden="true"></div>
+
+      <div class="pdd__result-body">
+        <div class="pdd__badge-icon pdd__badge-icon--success" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <rect x="1" y="3" width="15" height="13" rx="1"/>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/>
+            <circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+
+        <div class="pdd__text">
+          <p class="pdd__line1">
+            <span data-pdd-prefix>Get it by</span>
+            <strong class="pdd__date" data-pdd-date></strong>
+            <span class="pdd__pill" data-pdd-badge>Guaranteed</span>
+          </p>
+          <p class="pdd__note pdd__note--inline">
+            <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+            <span>Order by <strong>2 pm</strong> for earliest delivery</span>
+          </p>
+        </div>
+      </div>
     </div>
 
-    <p class="pdd__status" data-pdd-status role="status"></p>
-  </div>
+    {%- comment -%} STATE 03: ERROR / NON-SERVICEABLE {%- endcomment -%}
+    <div class="pdd__view pdd__view--result pdd__view--error" data-pdd-error-row hidden aria-live="polite" aria-atomic="true">
+      <div class="pdd__result-top">
+        <div class="pdd__location">
+          <svg class="pdd__icon pdd__icon--pin-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+            <circle cx="12" cy="9.5" r="2.5"/>
+          </svg>
+          <span>Delivering to <strong data-pdd-error-pin></strong></span>
+        </div>
 
-  <p class="pdd__note" data-pdd-note>
-    <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="9"/>
-      <path d="M12 7v5l3 2"/>
-    </svg>
-    <span>Order by <strong>2 pm</strong> for earliest delivery</span>
-  </p>
+        <button type="button" class="pdd__action pdd__btn pdd__btn--change pdd__btn--change-error" data-pdd-change aria-label="Change pin code">
+          <svg class="pdd__icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          <span>Change</span>
+        </button>
+      </div>
+
+      <div class="pdd__divider" aria-hidden="true"></div>
+
+      <div class="pdd__result-body">
+        <div class="pdd__badge-icon pdd__badge-icon--error" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </div>
+
+        <div class="pdd__text">
+          <p class="pdd__line1 pdd__error-title" data-pdd-error-message></p>
+          <p class="pdd__error-sub">Please try another pincode</p>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-
-<style>
-  /* Minimal functional fallback. Existing theme styles can override these. */
-  [data-pdd] [hidden] { display: none !important; }
-  [data-pdd] .pdd__row { display: flex; align-items: center; gap: 10px; }
-  [data-pdd] .pdd__row--form { min-width: 0; }
-  [data-pdd] .pdd__input { min-width: 0; flex: 1 1 auto; }
-  [data-pdd] .pdd__action { flex: 0 0 auto; cursor: pointer; }
-  [data-pdd] .pdd__icon { flex: 0 0 auto; width: 20px; height: 20px; }
-  [data-pdd] .pdd__text { min-width: 0; flex: 1 1 auto; }
-  [data-pdd] .pdd__line1, [data-pdd] .pdd__line2 { margin: 0; }
-  [data-pdd] .pdd__status { margin: 4px 0 0; color: #b3261e; font-size: 12px; }
-  [data-pdd] .pdd__note { display: flex; align-items: center; gap: 7px; margin: 10px 0 0; }
-  [data-pdd] .pdd__note-icon { width: 17px; height: 17px; flex: 0 0 auto; }
-  [data-pdd].pdd--loading [data-pdd-check] { visibility: hidden; }
-</style>
-
-<script>
-(function () {
-  'use strict';
-
-  var ROOT_SELECTOR = '[data-pdd]';
-  var API_URL = '/apps/andamen/delivery-timeline-v-shopify';
-  var PIN_STORAGE_KEY = 'user_pincode';
-
-  function safeStorageGet(key) {
-    try { return window.localStorage.getItem(key) || ''; }
-    catch (error) { return ''; }
-  }
-
-  function safeStorageSet(key, value) {
-    try { window.localStorage.setItem(key, value); }
-    catch (error) {}
-  }
-
-  function safeSessionGet(key) {
-    try { return window.sessionStorage.getItem(key); }
-    catch (error) { return null; }
-  }
-
-  function safeSessionSet(key, value) {
-    try { window.sessionStorage.setItem(key, value); }
-    catch (error) {}
-  }
-
-  function formatDate(value) {
-    var date = new Date(value);
-    if (isNaN(date.getTime())) return '';
-    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
-  }
-
-  function getPicker(root) {
-    var section = root.closest('.shopify-section');
-    var picker = section && section.querySelector('product-variant-picker');
-    if (picker) return picker;
-
-    // Fallback for themes where the picker and snippet are not in the same section.
-    return document.querySelector('product-variant-picker');
-  }
-
-  function readVariantList(picker) {
-    if (!picker) return [];
-    var jsonNode = picker.querySelector('[data-pvp-variants]');
-    if (!jsonNode) return [];
-
-    try {
-      var variants = JSON.parse(jsonNode.textContent || '[]');
-      return Array.isArray(variants) ? variants : [];
-    } catch (error) {
-      console.warn('[Pincode] Could not parse variant JSON.', error);
-      return [];
-    }
-  }
-
-  function getSelectedOptions(picker) {
-    if (!picker) return [];
-
-    var checked = picker.querySelectorAll('[data-option-input]:checked');
-    var options = [];
-
-    checked.forEach(function (input) {
-      var index = parseInt(input.getAttribute('data-option-index'), 10);
-      if (!isNaN(index)) options[index] = input.value;
-    });
-
-    return options;
-  }
-
-  function getCurrentVariant(root) {
-    var picker = getPicker(root);
-    var variants = readVariantList(picker);
-
-    if (!variants.length) return null;
-
-    // First choice: variant ID currently maintained by the theme's picker.
-    var idInput = picker && picker.querySelector('[data-pvp-variant-id], input[name="id"]');
-    var currentId = idInput && idInput.value ? String(idInput.value) : '';
-
-    // Also support Shopify's standard product form if the custom picker is absent.
-    if (!currentId) {
-      var productForm = root.closest('.shopify-section') &&
-        root.closest('.shopify-section').querySelector('form[action*="/cart/add"]');
-      var standardId = productForm && productForm.querySelector('input[name="id"]');
-      currentId = standardId && standardId.value ? String(standardId.value) : '';
-    }
-
-    if (!currentId) {
-      var urlVariant = new URLSearchParams(window.location.search).get('variant');
-      currentId = urlVariant || '';
-    }
-
-    if (currentId) {
-      var exactVariant = variants.find(function (variant) {
-        return String(variant.id) === currentId;
-      });
-      if (exactVariant) return exactVariant;
-    }
-
-    // If size/fit is not selected, match every option that has been selected.
-    // This supports color-only selection and partially completed size/fit selection.
-    var selectedOptions = getSelectedOptions(picker);
-    var selectedVariant = null;
-
-    if (selectedOptions.some(function (value) { return !!value; })) {
-      selectedVariant = variants.find(function (variant) {
-        if (!variant || !Array.isArray(variant.options)) return false;
-
-        return selectedOptions.every(function (value, index) {
-          return !value || String(variant.options[index]) === String(value);
-        }) && variant.available;
-      });
-
-      if (!selectedVariant) {
-        selectedVariant = variants.find(function (variant) {
-          if (!variant || !Array.isArray(variant.options)) return false;
-
-          return selectedOptions.every(function (value, index) {
-            return !value || String(variant.options[index]) === String(value);
-          });
-        });
-      }
-    }
-
-    if (selectedVariant) return selectedVariant;
-
-    // Final fallback: first available variant from the product's own variant JSON.
-    return variants.find(function (variant) { return variant && variant.available; }) || variants[0] || null;
-  }
-
-  function getSku(root) {
-    var variant = getCurrentVariant(root);
-    if (variant && variant.sku) return String(variant.sku).trim();
-
-    // Legacy compatibility, but scoped to this component where possible.
-    var legacySku = document.getElementById('p_sku');
-    if (legacySku && legacySku.value) return legacySku.value.trim();
-
-    return (root.getAttribute('data-default-sku') || '').trim();
-  }
-
-  function verifyIndianPincode(pin) {
-    var cacheKey = 'pin_valid_' + pin;
-    var cached = safeSessionGet(cacheKey);
-
-    if (cached === '1') return Promise.resolve(true);
-    if (cached === '0') return Promise.resolve(false);
-
-    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timeoutId = window.setTimeout(function () {
-      if (controller) controller.abort();
-    }, 4500);
-
-    var options = controller ? { signal: controller.signal } : {};
-
-    return fetch('https://api.postalpincode.in/pincode/' + encodeURIComponent(pin), options)
-      .then(function (response) {
-        return response.ok ? response.json() : null;
-      })
-      .then(function (json) {
-        var result = Array.isArray(json) ? json[0] : null;
-        if (!result || !result.Status) return null;
-
-        var exists = result.Status === 'Success' &&
-          Array.isArray(result.PostOffice) &&
-          result.PostOffice.length > 0;
-
-        if (exists || result.Status === 'Error' || result.Status === '404') {
-          safeSessionSet(cacheKey, exists ? '1' : '0');
-          return exists;
-        }
-
-        return null;
-      })
-      .catch(function () { return null; })
-      .finally(function () { window.clearTimeout(timeoutId); });
-  }
-
-  function init(root) {
-    if (!root || root.dataset.pddInitialized === 'true') return;
-    root.dataset.pddInitialized = 'true';
-
-    var input = root.querySelector('[data-pdd-input]') || root.querySelector('#pincode_text');
-    var checkButton = root.querySelector('[data-pdd-check]') || root.querySelector('#checkPincode');
-    var loader = root.querySelector('[data-pdd-loader]') || root.querySelector('.checkPincode_loader');
-    var formRow = root.querySelector('[data-pdd-form]');
-    var successRow = root.querySelector('[data-pdd-success]');
-    var errorRow = root.querySelector('[data-pdd-error-row]');
-    var status = root.querySelector('[data-pdd-status]');
-    var note = root.querySelector('[data-pdd-note]');
-    var dateEl = root.querySelector('[data-pdd-date]');
-    var prefixEl = root.querySelector('[data-pdd-prefix]');
-    var pinEl = root.querySelector('[data-pdd-pin]');
-    var errorMessageEl = root.querySelector('[data-pdd-error-message]');
-    var errorPinEl = root.querySelector('[data-pdd-error-pin]');
-    var changeButtons = root.querySelectorAll('[data-pdd-change]');
-
-    if (!input || !checkButton || !formRow || !successRow || !errorRow) {
-      console.warn('[Pincode] Required pincode markup is missing. Check data-pdd-* attributes.', root);
-      return;
-    }
-
-    var requestSequence = 0;
-    var lastCheckedPin = '';
-    var isLoading = false;
-
-    function setStatus(message) {
-      if (status) status.textContent = message || '';
-      input.setAttribute('aria-invalid', message ? 'true' : 'false');
-    }
-
-    function showForm() {
-      formRow.hidden = false;
-      successRow.hidden = true;
-      errorRow.hidden = true;
-      if (note) note.hidden = false;
-      root.classList.remove('pdd--success', 'pdd--error');
-    }
-
-    function showSuccess(message, pin, isStandard) {
-      if (dateEl) dateEl.textContent = message;
-      if (prefixEl) prefixEl.textContent = isStandard ? 'Delivery within' : 'Get it by';
-      if (pinEl) pinEl.textContent = pin;
-      formRow.hidden = true;
-      successRow.hidden = false;
-      errorRow.hidden = true;
-      if (note) note.hidden = false;
-      root.classList.add('pdd--success');
-      root.classList.remove('pdd--error');
-      setStatus('');
-    }
-
-    function showError(message, pin) {
-      if (errorMessageEl) errorMessageEl.textContent = message;
-      if (errorPinEl) errorPinEl.textContent = pin || '';
-      formRow.hidden = true;
-      successRow.hidden = true;
-      errorRow.hidden = false;
-      if (note) note.hidden = true;
-      root.classList.add('pdd--error');
-      root.classList.remove('pdd--success');
-      setStatus('');
-    }
-
-    function setLoading(loading) {
-      isLoading = loading;
-      root.classList.toggle('pdd--loading', loading);
-      checkButton.disabled = loading;
-      checkButton.setAttribute('aria-busy', loading ? 'true' : 'false');
-      if (loader) loader.hidden = !loading;
-      if (loading) setStatus('');
-    }
-
-    function validPin(pin) {
-      return /^[1-9][0-9]{5}$/.test(pin);
-    }
-
-    function showStandardDelivery(pin) {
-      showSuccess('3 to 5 Days', pin, true);
-    }
-
-    function handleNonServiceable(itemData, pin, sequence) {
-      var displayMessage = itemData && itemData.dispMessage ? String(itemData.dispMessage) : '';
-
-      if (/invalid/i.test(displayMessage)) {
-        if (sequence === requestSequence) showError('Invalid Pincode', pin);
-        return Promise.resolve();
-      }
-
-      return verifyIndianPincode(pin).then(function (isValid) {
-        if (sequence !== requestSequence) return;
-
-        if (isValid === false) showError('Invalid Pincode', pin);
-        else showStandardDelivery(pin);
-      });
-    }
-
-    function runCheck() {
-      var pin = String(input.value || '').replace(/\D/g, '').slice(0, 6);
-      input.value = pin;
-
-      if (!validPin(pin)) {
-        showForm();
-        setStatus('Please enter a valid 6-digit pincode');
-        input.focus();
-        return Promise.resolve();
-      }
-
-      var sku = getSku(root);
-      if (!sku) {
-        showForm();
-        setStatus('Unable to identify the product SKU. Please refresh the page and try again.');
-        console.error('[Pincode] No SKU found. Check product variant JSON or data-default-sku.', root);
-        return Promise.resolve();
-      }
-
-      safeStorageSet(PIN_STORAGE_KEY, pin);
-      lastCheckedPin = pin;
-
-      var sequence = ++requestSequence;
-      setLoading(true);
-
-      var payload = {
-        pincode: pin,
-        ndd: false,
-        variantSkuList: [sku]
-      };
-
-      return fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-        .then(function (response) {
-          if (!response.ok) throw new Error('Delivery API returned HTTP ' + response.status);
-          return response.json();
-        })
-        .then(function (response) {
-          if (sequence !== requestSequence) return;
-
-          var responseData = response && response.data;
-          if (!responseData || typeof responseData !== 'object') {
-            showError('EDD Not Available', pin);
-            return;
-          }
-
-          var skuKeys = Object.keys(responseData).filter(function (key) {
-            return key !== 'ndd_charges';
-          });
-
-          if (!skuKeys.length) {
-            showError('EDD Not Available', pin);
-            return;
-          }
-
-          var itemData = responseData[sku] || responseData[skuKeys[0]];
-
-          if (!itemData || itemData.status === false ||
-              !Array.isArray(itemData.data) || itemData.data.length === 0) {
-            return handleNonServiceable(itemData, pin, sequence);
-          }
-
-          var deliveryDate = itemData.data[0] && itemData.data[0].bufferedDeliveryDate;
-          var formattedDate = deliveryDate ? formatDate(deliveryDate) : '';
-
-          if (!formattedDate) {
-            showError('EDD Not Available', pin);
-            return;
-          }
-
-          showSuccess(formattedDate, pin, false);
-        })
-        .catch(function (error) {
-          if (sequence !== requestSequence) return;
-          console.error('[Pincode] Delivery check failed:', error);
-          showError('EDD Not Available', pin);
-        })
-        .finally(function () {
-          if (sequence === requestSequence) setLoading(false);
-        });
-    }
-
-    checkButton.addEventListener('click', runCheck);
-
-    input.addEventListener('input', function () {
-      var digits = input.value.replace(/\D/g, '').slice(0, 6);
-      if (digits !== input.value) input.value = digits;
-      if (status && status.textContent) setStatus('');
-    });
-
-    input.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        runCheck();
-      }
-    });
-
-    changeButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        requestSequence++; // invalidate any pending response
-        setLoading(false);
-        showForm();
-        setStatus('');
-        input.focus();
-        try { input.setSelectionRange(input.value.length, input.value.length); }
-        catch (error) {}
-      });
-    });
-
-    // Keep the displayed result in sync with changes made by the custom variant picker.
-    var picker = getPicker(root);
-    if (picker && typeof MutationObserver !== 'undefined') {
-      var variantObserver = new MutationObserver(function () {
-        // Do not automatically re-run the API. The next manual check reads the latest SKU.
-        root.dataset.currentSku = getSku(root);
-      });
-      variantObserver.observe(picker, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        attributeFilter: ['value', 'checked']
-      });
-      picker.addEventListener('change', function () {
-        root.dataset.currentSku = getSku(root);
-      });
-      picker.addEventListener('variant:change', function () {
-        root.dataset.currentSku = getSku(root);
-      });
-    }
-
-    // Restore the saved pincode and check it once on page load.
-    var savedPin = safeStorageGet(PIN_STORAGE_KEY);
-    if (savedPin && validPin(savedPin)) {
-      input.value = savedPin;
-      runCheck();
-    } else {
-      setLoading(false);
-      showForm();
-    }
-  }
-
-  function boot() {
-    document.querySelectorAll(ROOT_SELECTOR).forEach(init);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-
-  // Shopify theme editor / section re-render support.
-  document.addEventListener('shopify:section:load', boot);
-})();
-</script>
