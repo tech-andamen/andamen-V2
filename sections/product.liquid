@@ -59,8 +59,10 @@
             {%- endif -%}
 
           {%- when 'variants' -%}
-            {%- render 'product-variants-picker', product: product, section: section -%}
-
+            {%- if show_block -%}
+              {%- render 'product-variants-picker', product: product, section: section -%}
+            {%- endif -%}
+            
           {%- when 'pincode' -%}
           
         {%- endcase -%}
