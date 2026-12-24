@@ -1,0 +1,530 @@
+<div class="check_delivery pdd pdd--pdp" data-pdd>
+  <label class="pdd__label" for="pincode_text">Check delivery</label>
+
+  <div class="pdd__row pdd__row--form" data-pdd-form>
+    <svg class="pdd__icon pdd__icon--pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+      <circle cx="12" cy="9.5" r="2.5"/>
+    </svg>
+    <input
+      type="text"
+      inputmode="numeric"
+      name="pincode_text"
+      id="pincode_text"
+      class="pdd__input"
+      autocomplete="postal-code"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder="Enter pin code to check delivery"
+      maxlength="6"
+      pattern="[0-9]{6}"
+      aria-describedby="pdd-status pdd-note"
+    >
+    <button type="button" name="checkPincode" id="checkPincode" class="pdd__action pdd__btn pdd__btn--check checkPincode">Check</button>
+    <div class="checkPincode_loader">
+      {%- render 'loading-spinner' -%}
+    </div>
+  </div>
+
+  <div aria-live="polite">
+    <div class="pdd__row pdd__row--result pdd__row--valid" data-pdd-success hidden>
+      <svg class="pdd__icon pdd__icon--state" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="11" fill="#2F7D32"/>
+        <path d="M6.5 11.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="pdd__text">
+        <p class="pdd__line1"><span data-pdd-prefix>Get it by</span> <strong data-pdd-date></strong></p>
+        <p class="pdd__line2">to <span data-pdd-pin></span></p>
+      </div>
+      <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">Change</button>
+    </div>
+    <div class="pdd__row pdd__row--result pdd__row--error" data-pdd-fail hidden>
+      <svg class="pdd__icon pdd__icon--state" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="11" fill="#B3261E"/>
+        <path d="M7.7 7.7l6.6 6.6M14.3 7.7l-6.6 6.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="pdd__text">
+        <p class="pdd__line1" data-pdd-fail-msg></p>
+        <p class="pdd__line2">to <span data-pdd-fail-pin></span></p>
+      </div>
+      <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">Change</button>
+    </div>
+    <p class="pdd__status" id="pdd-status" data-pdd-status></p>
+  </div>
+
+  <p class="pdd__note" id="pdd-note">
+    <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span>Order by <strong>2 pm</strong> for earliest delivery</span>
+  </p>
+
+  <div id="length_error"></div>
+  <div class="resultMessage" style="display: none">
+    <div id="tat_html"></div>
+    <div id="cod_html"></div>
+  </div>
+</div>
+
+<script>
+  function formatDate(d) {
+    const date = new Date(d);
+    const options = { day: '2-digit', month: 'short' };
+    return date.toLocaleDateString('en-GB', options);
+  }
+
+  /*
+    Checks with India Post whether a pincode exists.
+    Resolves true (exists), false (does not exist) or null (lookup failed /
+    too slow) - on null the caller falls back to the standard message.
+  */
+  function verifyIndianPincode(pin) {
+    const cacheKey = 'pin_valid_' + pin;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached === '1') return Promise.resolve(true);
+      if (cached === '0') return Promise.resolve(false);
+    } catch (e) {}
+
+    const controller = 'AbortController' in window ? new AbortController() : null;
+    const timer = setTimeout(() => controller && controller.abort(), 4000);
+
+    return fetch('https://api.postalpincode.in/pincode/' + pin, controller ? { signal: controller.signal } : {})
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        const result = Array.isArray(json) ? json[0] : null;
+        if (!result || !result.Status) return null;
+        const exists =
+          result.Status === 'Success' &&
+          Array.isArray(result.PostOffice) &&
+          result.PostOffice.length > 0;
+        if (!exists && result.Status !== 'Error' && result.Status !== '404') return null;
+        try { sessionStorage.setItem(cacheKey, exists ? '1' : '0'); } catch (e) {}
+        return exists;
+      })
+      .catch(() => null)
+      .finally(() => clearTimeout(timer));
+  }
+
+  function initPincodeCheck() {
+    const pincodeInput = document.getElementById('pincode_text');
+    const checkButton = document.getElementById('checkPincode');
+    const loader = document.querySelector('.checkPincode_loader .loading__spinner');
+    const resultContainer = document.querySelector('.resultMessage');
+    const tatHtml = document.getElementById('tat_html');
+    const codHtml = document.getElementById('cod_html');
+    const lengthError = document.getElementById('length_error');
+
+    const userPincodePDP = pincodeInput.value.trim();
+
+    // Validate pincode
+    if (!/^[1-9][0-9]{5}$/.test(userPincodePDP)) {
+      checkButton.style.display = '';
+      if (loader) loader.classList.add('hidden');
+
+      resultContainer.style.display = 'none';
+
+      lengthError.textContent = 'Please enter a valid 6-digit pincode';
+      lengthError.style.color = 'red';
+      lengthError.style.fontSize = '10px';
+      lengthError.style.marginTop = '2px';
+      lengthError.style.display = 'block';
+
+      return;
+    }
+
+    lengthError.textContent = '';
+    lengthError.style.display = 'none';
+
+    localStorage.setItem('user_pincode', userPincodePDP);
+
+    const pSku = document.getElementById('p_sku');
+    const pSkuVal = pSku.value;
+
+    const variantSkuListspdp = [pSkuVal];
+
+    resultContainer.style.display = 'inherit';
+
+    // Show loader
+    checkButton.style.display = 'none';
+    if (loader) loader.classList.remove('hidden');
+
+    const payloadpdp = {
+      pincode: userPincodePDP,
+      ndd: false,
+      variantSkuList: variantSkuListspdp,
+    };
+
+    return fetch('/apps/andamen/delivery-timeline-v-shopify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payloadpdp),
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error('Delivery Timeline API failed: ' + res.status);
+        }
+        return res.json();
+      })
+      .then((response) => {
+        console.log('Delivery Timeline Response:', response);
+
+        const responseData = response.data;
+
+        if (!responseData || typeof responseData !== 'object') {
+          showPincodeError('EDD Not Available');
+          return;
+        }
+
+        return Promise.all(Object.keys(responseData).map((sku) => {
+          // Ignore special key
+          if (sku === 'ndd_charges') return;
+
+          const itemData = responseData[sku];
+
+          // Handle non-serviceable pincode
+          if (
+            !itemData ||
+            itemData.status === false ||
+            !Array.isArray(itemData.data) ||
+            itemData.data.length === 0
+          ) {
+            // Non-serviceable pincode: if it is a real pincode, show the
+            // standard delivery window; if it does not exist, say so.
+            if (/invalid/i.test(itemData?.dispMessage || '')) {
+              showPincodeError('Invalid Pincode');
+              return;
+            }
+            return verifyIndianPincode(userPincodePDP).then((isValid) => {
+              if (isValid === false) {
+                showPincodeError('Invalid Pincode');
+              } else {
+                showStandardDelivery(); // valid, or lookup unavailable
+              }
+            });
+          }
+
+          const deliveryDate = itemData.data[0]?.bufferedDeliveryDate;
+
+          if (!deliveryDate || isNaN(new Date(deliveryDate).getTime())) {
+            showPincodeError('EDD Not Available');
+            return;
+          }
+
+          // Show successful delivery message
+          tatHtml.innerHTML =
+            '<div class="tat">' +
+              '<img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/correct.png" alt="Available">' +
+              '<div>' +
+                '<div class="tat_msg success">' +
+                  'Get it by <span>' + formatDate(deliveryDate) + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+
+          tatHtml.style.display = 'block';
+          codHtml.innerHTML = '';
+          resultContainer.style.display = 'inherit';
+
+          // NDD details
+          const ndd = itemData.nddResult;
+
+          console.log('SKU:', sku);
+          console.log('NDD result:', ndd);
+          console.log('Estimated NDD Date:', ndd?.data?.estimatedNddDate);
+          console.log('Serviceable:', ndd?.data?.ndd_serviceable);
+          console.log('Courier:', ndd?.data?.couriorService);
+        }));
+      })
+      .catch((err) => {
+        console.error('Delivery Timeline API failed:', err);
+
+        if (userPincodePDP === '') {
+          showPincodeError('Please Enter Pincode');
+        } else {
+          showPincodeError('EDD Not Available');
+        }
+      })
+      .finally(() => {
+        checkButton.style.display = '';
+        if (loader) loader.classList.add('hidden');
+      });
+
+    // Non-serviceable pincode: "Delivery within 3 to 5 Days"
+    function showStandardDelivery() {
+      tatHtml.innerHTML =
+        '<div class="tat">' +
+          '<div class="tat_msg success standard-delivery">' +
+            'Delivery within <span>3 to 5 Days</span>' +
+          '</div>' +
+        '</div>';
+
+      tatHtml.style.display = 'block';
+      codHtml.innerHTML = '';
+      resultContainer.style.display = 'inherit';
+    }
+
+    // Display error inside result container
+    function showPincodeError(message) {
+      tatHtml.innerHTML = '';
+
+      const tat = document.createElement('div');
+      tat.className = 'tat';
+
+      const msg = document.createElement('div');
+      msg.className = 'tat_msg err';
+      msg.textContent = message;
+
+      tat.appendChild(msg);
+      tatHtml.appendChild(tat);
+
+      tatHtml.style.display = 'block';
+      codHtml.innerHTML = '';
+      resultContainer.style.display = 'inherit';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const pincodeInput = document.getElementById('pincode_text');
+    const checkButton = document.getElementById('checkPincode');
+    const lengthError = document.getElementById('length_error');
+    const resultContainer = document.querySelector('.resultMessage');
+    const loader = document.querySelector('.checkPincode_loader .loading__spinner');
+
+    // Check button click
+    checkButton.addEventListener('click', function () {
+      const pincode = pincodeInput.value.trim();
+
+      lengthError.textContent = '';
+      lengthError.style.display = 'none';
+
+      if (!/^[1-9][0-9]{5}$/.test(pincode)) {
+        checkButton.style.display = '';
+        if (loader) loader.classList.add('hidden');
+        resultContainer.style.display = 'none';
+
+        lengthError.textContent = 'Please enter a valid 6-digit pincode';
+        lengthError.style.color = 'red';
+        lengthError.style.fontSize = '10px';
+        lengthError.style.marginTop = '2px';
+        lengthError.style.display = 'block';
+
+        return;
+      }
+
+      initPincodeCheck();
+    });
+
+    // Enter key support
+    pincodeInput.addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        checkButton.click();
+      }
+    });
+
+    // Restore saved pincode
+    const savedPin1 = localStorage.getItem('user_pincode');
+
+    if (savedPin1 && pincodeInput.value !== savedPin1) {
+      pincodeInput.value = savedPin1;
+      initPincodeCheck();
+    }
+
+    if (!savedPin1 && loader) {
+      loader.classList.add('hidden');
+    }
+  });
+
+  function addDays(date, days) {
+    var result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+  }
+
+  function getMonthName(monthIndex) {
+    const monthArr = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    const monthArrshort = [
+      'Jan', 'Feb', 'March', 'April', 'May', 'June',
+      'July', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    return monthArrshort[monthIndex];
+  }
+
+  function getDayName(dayIndex) {
+    const dayArr = [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday'
+    ];
+
+    return dayArr[dayIndex];
+  }
+</script>
+
+<script>
+  /*
+    Check Delivery (PDD) - display layer for the new layout.
+    Does not calculate or reword anything: it watches what the existing script above
+    writes (button hidden + spinner while checking, #length_error, #tat_html) and shows
+    it as: form row, success row (Get it by {date} / to {pin}) or error row (the
+    existing script's own message, e.g. "Pincode Not Serviceable").
+  */
+  (function () {
+    var root = document.querySelector('[data-pdd]');
+    if (!root) return;
+
+    var input = root.querySelector('#pincode_text');
+    var checkButton = root.querySelector('#checkPincode');
+    var lengthError = root.querySelector('#length_error');
+    var tatHtml = root.querySelector('#tat_html');
+    var form = root.querySelector('[data-pdd-form]');
+    var success = root.querySelector('[data-pdd-success]');
+    var fail = root.querySelector('[data-pdd-fail]');
+    var failMsg = root.querySelector('[data-pdd-fail-msg]');
+    var failPin = root.querySelector('[data-pdd-fail-pin]');
+    var status = root.querySelector('[data-pdd-status]');
+    var dateEl = root.querySelector('[data-pdd-date]');
+    var prefixEl = root.querySelector('[data-pdd-prefix]');
+    var pinEl = root.querySelector('[data-pdd-pin]');
+    var changeButtons = root.querySelectorAll('[data-pdd-change]');
+    var note = root.querySelector('.pdd__note');
+    var userStarted = false;
+    var lastChecked = ''; // pin of the last finished check
+
+    function setStatus(message) {
+      if (status.textContent !== message) status.textContent = message;
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
+
+    // Show one of the three rows: form, success or fail.
+    function showRow(row) {
+      form.hidden = row !== form;
+      success.hidden = row !== success;
+      fail.hidden = row !== fail;
+      note.hidden = row === fail; // no "Order by 2 pm" line when the pin is not serviceable
+      if (row !== form && userStarted) {
+        var change = row.querySelector('[data-pdd-change]');
+        if (change) change.focus();
+      }
+      userStarted = false;
+    }
+
+    // Show the last result again (used after clicking outside with the same pin).
+    function showLastResult() {
+      var date = tatHtml.querySelector('.tat_msg.success span');
+      var error = tatHtml.querySelector('.tat_msg.err');
+      if (date) {
+        var standard = tatHtml.querySelector('.tat_msg.standard-delivery');
+        prefixEl.textContent = standard ? 'Delivery within' : 'Get it by';
+        dateEl.textContent = date.textContent.trim();
+        pinEl.textContent = lastChecked;
+        setStatus('');
+        showRow(success);
+        return true;
+      }
+      if (error) {
+        var message = error.textContent.trim();
+        // Not-serviceable result of the existing script -> wording from the design.
+        // Its other messages ("EDD Not Available", "Please Enter Pincode") are shown as they are.
+        if (message !== 'EDD Not Available' && message !== 'Please Enter Pincode' && message !== 'Invalid Pincode') {
+          message = 'Sorry, Pincode not serviceable';
+        }
+        failMsg.textContent = message;
+        failPin.textContent = lastChecked;
+        setStatus('');
+        showRow(fail);
+        return true;
+      }
+      return false;
+    }
+
+    function render() {
+      // While checking, the existing script hides CHECK and shows its spinner (as live).
+      var loading = checkButton.style.display === 'none';
+      root.classList.toggle('pdd--loading', loading);
+      checkButton.disabled = loading;
+      if (loading) return;
+
+      // Fewer than 6 digits: the existing script's own message, under the field.
+      var lengthText = lengthError.textContent.trim();
+      if (lengthText && lengthError.style.display !== 'none') {
+        showRow(form);
+        setStatus(lengthText);
+        return;
+      }
+
+      // Result of a finished check (success or the existing script's error message).
+      if (tatHtml.querySelector('.tat_msg')) {
+        lastChecked = input.value.trim();
+        showLastResult();
+      }
+    }
+
+    // Only watch what the existing script changes, so our own updates never loop.
+    var observer = new MutationObserver(render);
+    observer.observe(checkButton, { attributes: true, attributeFilter: ['style'] });
+    observer.observe(lengthError, { attributes: true, attributeFilter: ['style'], childList: true, characterData: true, subtree: true });
+    observer.observe(tatHtml, { childList: true, characterData: true, subtree: true });
+
+    // Digits only, max 6.
+    input.addEventListener('input', function () {
+      var digits = input.value.replace(/\D/g, '').slice(0, 6);
+      if (digits !== input.value) input.value = digits;
+      if (status.textContent) setStatus('');
+    });
+
+    checkButton.addEventListener('click', function () {
+      userStarted = true;
+    }, true);
+
+    changeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        showRow(form);
+        setStatus('');
+        // Cursor at the end of the pin, text not highlighted.
+        input.focus();
+        var end = input.value.length;
+        input.setSelectionRange(end, end);
+      });
+    });
+
+    // Click/tap outside the pin field: same pin -> back to its result; new valid pin -> run the existing check.
+    input.addEventListener('blur', function () {
+      setTimeout(function () {
+        var active = document.activeElement;
+        if (active === input || active === checkButton) return; // still in the field, or pressing CHECK
+        if (form.hidden || checkButton.disabled) return; // already showing a result, or a check is running
+        var pin = input.value.trim();
+        if (pin && pin === lastChecked) {
+          showLastResult();
+          return;
+        }
+        if (/^[1-9][0-9]{5}$/.test(pin)) {
+          checkButton.click();
+          userStarted = false; // don't move focus: the shopper clicked somewhere else
+        }
+      }, 150);
+    });
+  })();
+</script>
