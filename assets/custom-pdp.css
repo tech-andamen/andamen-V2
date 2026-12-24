@@ -2264,7 +2264,7 @@ html.color-drawer-lock {
 
 [data-pdd] .pdd__input-wrap:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(0,0,0, 0.12);
+  box-shadow: 0 0 0 3px rgba(0,0,0, 0.05);
 }
 
 [data-pdd] .pdd__icon--input-pin {
