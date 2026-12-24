@@ -3,13 +3,14 @@
   - Self-contained markup and JavaScript.
   - Uses data-pdd-* hooks; styling classes are optional.
   - Reads the current Shopify variant SKU when possible.
-  - Sends delivery requests only for the exact selected Size + Fit variant SKU.
-  - Never falls back to a default, first-available, or stale URL variant SKU.
+  - If size/fit is not selected, uses the first available variant matching
+    the selected options (or the first available variant as a final fallback).
 {%- endcomment -%}
 
 <div
   class="check_delivery pdd pdd--pdp"
   data-pdd
+  data-default-sku="{{ product.selected_or_first_available_variant.sku | escape }}"
   data-product-id="{{ product.id }}"
 >
   <label class="pdd__label" data-pdd-label>Check delivery</label>
@@ -134,14 +135,16 @@
 
   function getPicker(root) {
     var section = root.closest('.shopify-section');
-    var scope = section || document;
-    return scope.querySelector('product-variant-picker, [data-pvp-variants]') ||
-      document.querySelector('product-variant-picker, [data-pvp-variants]');
+    var picker = section && section.querySelector('product-variant-picker');
+    if (picker) return picker;
+
+    // Fallback for themes where the picker and snippet are not in the same section.
+    return document.querySelector('product-variant-picker');
   }
 
   function readVariantList(picker) {
-    var jsonNode = picker && picker.querySelector('[data-pvp-variants]');
-    if (!jsonNode) jsonNode = document.querySelector('[data-pvp-variants]');
+    if (!picker) return [];
+    var jsonNode = picker.querySelector('[data-pvp-variants]');
     if (!jsonNode) return [];
 
     try {
@@ -153,89 +156,90 @@
     }
   }
 
-  function getOptionSelection(picker, root) {
-    var scope = picker || root.closest('.shopify-section') || document;
-    var controls = scope.querySelectorAll(
-      '[data-option-input]:checked, input[name^="options["]:checked, select[name^="options["]'
-    );
-    var values = [];
-    var selected = { size: false, fit: false };
+  function getSelectedOptions(picker) {
+    if (!picker) return [];
 
-    controls.forEach(function (control) {
-      var group = control.closest('[data-option-name], [data-option-index]');
-      var optionName = group && group.getAttribute('data-option-name');
-      var optionIndex = control.getAttribute('data-option-index');
+    var checked = picker.querySelectorAll('[data-option-input]:checked');
+    var options = [];
 
-      if (!optionName && group) optionName = group.getAttribute('data-option-name');
-      if (!optionName && control.name) {
-        var nameMatch = control.name.match(/options\[([^\]]+)\]/i);
-        if (nameMatch) optionName = nameMatch[1];
-      }
-      optionName = String(optionName || '').trim().toLowerCase();
-
-      if (optionName === 'size') selected.size = true;
-      if (optionName === 'fit') selected.fit = true;
-
-      if (optionIndex === null && group) optionIndex = group.getAttribute('data-option-index');
-      if (optionIndex !== null && optionIndex !== '' && !isNaN(parseInt(optionIndex, 10))) {
-        values[parseInt(optionIndex, 10)] = String(control.value || '');
-      }
+    checked.forEach(function (input) {
+      var index = parseInt(input.getAttribute('data-option-index'), 10);
+      if (!isNaN(index)) options[index] = input.value;
     });
 
-    return { values: values, sizeSelected: selected.size, fitSelected: selected.fit };
+    return options;
   }
 
   function getCurrentVariant(root) {
     var picker = getPicker(root);
     var variants = readVariantList(picker);
+
     if (!variants.length) return null;
 
-    var selection = getOptionSelection(picker, root);
-
-    // Size and Fit are mandatory: Color-only or incomplete selections are not valid.
-    if (!selection.sizeSelected || !selection.fitSelected) return null;
-
-    // Resolve by the selected option values first. This prevents a stale hidden
-    // variant ID or URL ?variant value from overriding a customer's new selection.
-    var hasSelectedValues = selection.values.some(function (value) {
-      return value !== undefined && value !== null && String(value) !== '';
-    });
-
-    if (hasSelectedValues) {
-      var exactMatch = variants.find(function (variant) {
-        if (!variant || !Array.isArray(variant.options)) return false;
-
-        return selection.values.every(function (value, index) {
-          return value === undefined || value === null || String(value) === '' ||
-            String(variant.options[index]) === String(value);
-        });
-      });
-      if (exactMatch) return exactMatch;
-    }
-
-    // If option values cannot be mapped, accept the theme's hidden variant ID
-    // only after Size and Fit have both been explicitly selected.
+    // First choice: variant ID currently maintained by the theme's picker.
     var idInput = picker && picker.querySelector('[data-pvp-variant-id], input[name="id"]');
     var currentId = idInput && idInput.value ? String(idInput.value) : '';
+
+    // Also support Shopify's standard product form if the custom picker is absent.
     if (!currentId) {
-      var section = root.closest('.shopify-section');
-      var productForm = section && section.querySelector('form[action*="/cart/add"]');
+      var productForm = root.closest('.shopify-section') &&
+        root.closest('.shopify-section').querySelector('form[action*="/cart/add"]');
       var standardId = productForm && productForm.querySelector('input[name="id"]');
       currentId = standardId && standardId.value ? String(standardId.value) : '';
     }
 
-    if (currentId) {
-      return variants.find(function (variant) {
-        return variant && String(variant.id) === currentId;
-      }) || null;
+    if (!currentId) {
+      var urlVariant = new URLSearchParams(window.location.search).get('variant');
+      currentId = urlVariant || '';
     }
 
-    return null;
+    if (currentId) {
+      var exactVariant = variants.find(function (variant) {
+        return String(variant.id) === currentId;
+      });
+      if (exactVariant) return exactVariant;
+    }
+
+    // If size/fit is not selected, match every option that has been selected.
+    // This supports color-only selection and partially completed size/fit selection.
+    var selectedOptions = getSelectedOptions(picker);
+    var selectedVariant = null;
+
+    if (selectedOptions.some(function (value) { return !!value; })) {
+      selectedVariant = variants.find(function (variant) {
+        if (!variant || !Array.isArray(variant.options)) return false;
+
+        return selectedOptions.every(function (value, index) {
+          return !value || String(variant.options[index]) === String(value);
+        }) && variant.available;
+      });
+
+      if (!selectedVariant) {
+        selectedVariant = variants.find(function (variant) {
+          if (!variant || !Array.isArray(variant.options)) return false;
+
+          return selectedOptions.every(function (value, index) {
+            return !value || String(variant.options[index]) === String(value);
+          });
+        });
+      }
+    }
+
+    if (selectedVariant) return selectedVariant;
+
+    // Final fallback: first available variant from the product's own variant JSON.
+    return variants.find(function (variant) { return variant && variant.available; }) || variants[0] || null;
   }
 
   function getSku(root) {
     var variant = getCurrentVariant(root);
-    return variant && variant.sku ? String(variant.sku).trim() : '';
+    if (variant && variant.sku) return String(variant.sku).trim();
+
+    // Legacy compatibility, but scoped to this component where possible.
+    var legacySku = document.getElementById('p_sku');
+    if (legacySku && legacySku.value) return legacySku.value.trim();
+
+    return (root.getAttribute('data-default-sku') || '').trim();
   }
 
   function verifyIndianPincode(pin) {
@@ -385,18 +389,11 @@
         return Promise.resolve();
       }
 
-      var selection = getOptionSelection(getPicker(root), root);
-      if (!selection.sizeSelected || !selection.fitSelected) {
-        showForm();
-        setStatus('Please select both size and fit before checking delivery.');
-        return Promise.resolve();
-      }
-
       var sku = getSku(root);
       if (!sku) {
         showForm();
-        setStatus('Unable to identify the selected size and fit SKU. Please reselect your size and fit.');
-        console.error('[Pincode] No exact selected variant SKU found.', root);
+        setStatus('Unable to identify the product SKU. Please refresh the page and try again.');
+        console.error('[Pincode] No SKU found. Check product variant JSON or data-default-sku.', root);
         return Promise.resolve();
       }
 
@@ -439,16 +436,9 @@
             return;
           }
 
-          // Never use another SKU's response as a fallback.
-          var itemData = responseData[sku];
+          var itemData = responseData[sku] || responseData[skuKeys[0]];
 
-          // A response for a different SKU must never be treated as this variant's result.
-          if (!itemData) {
-            showError('EDD Not Available', pin);
-            return;
-          }
-
-          if (itemData.status === false ||
+          if (!itemData || itemData.status === false ||
               !Array.isArray(itemData.data) || itemData.data.length === 0) {
             return handleNonServiceable(itemData, pin, sequence);
           }
