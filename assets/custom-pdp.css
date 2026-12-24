@@ -2350,16 +2350,13 @@ html.color-drawer-lock {
   height: 42px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--pdd-radius-control);
-  background: var(--pdd-accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  border-radius: var(--border-radius);
+  background: var(--accent);
+  color: #fff;
   cursor: pointer;
   flex: 0 0 auto;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color .15s ease, opacity .15s ease;
+  font-weight: 500;
 }
 
 [data-pdd] .pdd__btn--check:hover:not(:disabled) {
