@@ -2424,15 +2424,14 @@ html.color-drawer-lock {
 }
 
 [data-pdd] .pdd__btn--change:hover {
-  border-color: var(--accent);
 }
 
 [data-pdd] .pdd__btn--change-error {
-  color: var(--pdd-error);
+  color: red;
 }
 
 [data-pdd] .pdd__btn--change-error:hover {
-  border-color: var(--pdd-error);
+  border-color: red;
   background: var(--pdd-error-soft);
 }
 
