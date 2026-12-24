@@ -2381,9 +2381,8 @@ html.color-drawer-lock {
 }
 
 [data-pdd] .pdd__status {
-  margin: 6px 0 0;
+  margin: var(--spacing) 0 0;
   color: var(--pdd-error);
-  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -2396,15 +2395,13 @@ html.color-drawer-lock {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--spacing);
 }
 
 [data-pdd] .pdd__location {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--pdd-text);
+  gap: var(--spacing);
   min-width: 0;
 }
 
