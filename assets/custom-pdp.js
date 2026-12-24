@@ -1392,3 +1392,445 @@ if (!customElements.get('product-variant-picker')) {
     initProductDescriptions(event.target);
   });
 })();
+
+
+
+
+(function () {
+  'use strict';
+
+  var ROOT_SELECTOR = '[data-pdd]';
+  var API_URL = '/apps/andamen/delivery-timeline-v-shopify';
+  var PIN_STORAGE_KEY = 'user_pincode';
+
+  function safeStorageGet(key) {
+    try { return window.localStorage.getItem(key) || ''; }
+    catch (error) { return ''; }
+  }
+
+  function safeStorageSet(key, value) {
+    try { window.localStorage.setItem(key, value); }
+    catch (error) {}
+  }
+
+  function safeSessionGet(key) {
+    try { return window.sessionStorage.getItem(key); }
+    catch (error) { return null; }
+  }
+
+  function safeSessionSet(key, value) {
+    try { window.sessionStorage.setItem(key, value); }
+    catch (error) {}
+  }
+
+  function formatDate(value) {
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+  }
+
+  function getPicker(root) {
+    var section = root.closest('.shopify-section');
+    var picker = section && section.querySelector('product-variant-picker');
+    if (picker) return picker;
+
+    return document.querySelector('product-variant-picker');
+  }
+
+  function readVariantList(picker) {
+    if (!picker) return [];
+    var jsonNode = picker.querySelector('[data-pvp-variants]');
+    if (!jsonNode) return [];
+
+    try {
+      var variants = JSON.parse(jsonNode.textContent || '[]');
+      return Array.isArray(variants) ? variants : [];
+    } catch (error) {
+      console.warn('[Pincode] Could not parse variant JSON.', error);
+      return [];
+    }
+  }
+
+  function getSelectedOptions(picker) {
+    if (!picker) return [];
+
+    var checked = picker.querySelectorAll('[data-option-input]:checked');
+    var options = [];
+
+    checked.forEach(function (input) {
+      var index = parseInt(input.getAttribute('data-option-index'), 10);
+      if (!isNaN(index)) options[index] = input.value;
+    });
+
+    return options;
+  }
+
+  function getCurrentVariant(root) {
+    var picker = getPicker(root);
+    var variants = readVariantList(picker);
+
+    if (!variants.length) return null;
+
+    var idInput = picker && picker.querySelector('[data-pvp-variant-id], input[name="id"]');
+    var currentId = idInput && idInput.value ? String(idInput.value) : '';
+
+    if (!currentId) {
+      var productForm = root.closest('.shopify-section') &&
+        root.closest('.shopify-section').querySelector('form[action*="/cart/add"]');
+      var standardId = productForm && productForm.querySelector('input[name="id"]');
+      currentId = standardId && standardId.value ? String(standardId.value) : '';
+    }
+
+    if (!currentId) {
+      var urlVariant = new URLSearchParams(window.location.search).get('variant');
+      currentId = urlVariant || '';
+    }
+
+    if (currentId) {
+      var exactVariant = variants.find(function (variant) {
+        return String(variant.id) === currentId;
+      });
+      if (exactVariant) return exactVariant;
+    }
+
+    var selectedOptions = getSelectedOptions(picker);
+    var selectedVariant = null;
+
+    if (selectedOptions.some(function (value) { return !!value; })) {
+      selectedVariant = variants.find(function (variant) {
+        if (!variant || !Array.isArray(variant.options)) return false;
+
+        return selectedOptions.every(function (value, index) {
+          return !value || String(variant.options[index]) === String(value);
+        }) && variant.available;
+      });
+
+      if (!selectedVariant) {
+        selectedVariant = variants.find(function (variant) {
+          if (!variant || !Array.isArray(variant.options)) return false;
+
+          return selectedOptions.every(function (value, index) {
+            return !value || String(variant.options[index]) === String(value);
+          });
+        });
+      }
+    }
+
+    if (selectedVariant) return selectedVariant;
+
+    return variants.find(function (variant) { return variant && variant.available; }) || variants[0] || null;
+  }
+
+  function getSku(root) {
+    var variant = getCurrentVariant(root);
+    if (variant && variant.sku) return String(variant.sku).trim();
+
+    var legacySku = document.getElementById('p_sku');
+    if (legacySku && legacySku.value) return legacySku.value.trim();
+
+    return (root.getAttribute('data-default-sku') || '').trim();
+  }
+
+  function verifyIndianPincode(pin) {
+    var cacheKey = 'pin_valid_' + pin;
+    var cached = safeSessionGet(cacheKey);
+
+    if (cached === '1') return Promise.resolve(true);
+    if (cached === '0') return Promise.resolve(false);
+
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timeoutId = window.setTimeout(function () {
+      if (controller) controller.abort();
+    }, 4500);
+
+    var options = controller ? { signal: controller.signal } : {};
+
+    return fetch('https://api.postalpincode.in/pincode/' + encodeURIComponent(pin), options)
+      .then(function (response) {
+        return response.ok ? response.json() : null;
+      })
+      .then(function (json) {
+        var result = Array.isArray(json) ? json[0] : null;
+        if (!result || !result.Status) return null;
+
+        var exists = result.Status === 'Success' &&
+          Array.isArray(result.PostOffice) &&
+          result.PostOffice.length > 0;
+
+        if (exists || result.Status === 'Error' || result.Status === '404') {
+          safeSessionSet(cacheKey, exists ? '1' : '0');
+          return exists;
+        }
+
+        return null;
+      })
+      .catch(function () { return null; })
+      .finally(function () { window.clearTimeout(timeoutId); });
+  }
+
+  function init(root) {
+    if (!root || root.dataset.pddInitialized === 'true') return;
+    root.dataset.pddInitialized = 'true';
+
+    var input = root.querySelector('[data-pdd-input]') || root.querySelector('#pincode_text');
+    var clearButton = root.querySelector('[data-pdd-clear]');
+    var checkButton = root.querySelector('[data-pdd-check]') || root.querySelector('#checkPincode');
+    var loader = root.querySelector('[data-pdd-loader]') || root.querySelector('.checkPincode_loader');
+    var formRow = root.querySelector('[data-pdd-form]');
+    var successRow = root.querySelector('[data-pdd-success]');
+    var errorRow = root.querySelector('[data-pdd-error-row]');
+    var status = root.querySelector('[data-pdd-status]');
+    var dateEl = root.querySelector('[data-pdd-date]');
+    var prefixEl = root.querySelector('[data-pdd-prefix]');
+    var badgeEl = root.querySelector('[data-pdd-badge]');
+    var pinEl = root.querySelector('[data-pdd-pin]');
+    var errorMessageEl = root.querySelector('[data-pdd-error-message]');
+    var errorPinEl = root.querySelector('[data-pdd-error-pin]');
+    var changeButtons = root.querySelectorAll('[data-pdd-change]');
+
+    if (!input || !checkButton || !formRow || !successRow || !errorRow) {
+      console.warn('[Pincode] Required pincode markup is missing. Check data-pdd-* attributes.', root);
+      return;
+    }
+
+    var requestSequence = 0;
+
+    function syncClearButton() {
+      if (clearButton) {
+        clearButton.hidden = !input.value.length;
+      }
+    }
+
+    function setStatus(message) {
+      if (status) status.textContent = message || '';
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
+
+    function showForm() {
+      formRow.hidden = false;
+      successRow.hidden = true;
+      errorRow.hidden = true;
+      root.classList.remove('pdd--success', 'pdd--error');
+      syncClearButton();
+    }
+
+    function showSuccess(message, pin, isStandard) {
+      if (dateEl) dateEl.textContent = message;
+      if (prefixEl) prefixEl.textContent = isStandard ? 'Delivery within' : 'Get it by';
+      if (badgeEl) badgeEl.hidden = !!isStandard;
+      if (pinEl) pinEl.textContent = pin;
+      formRow.hidden = true;
+      successRow.hidden = false;
+      errorRow.hidden = true;
+      root.classList.add('pdd--success');
+      root.classList.remove('pdd--error');
+      setStatus('');
+    }
+
+    function showError(message, pin) {
+      if (errorMessageEl) errorMessageEl.textContent = message;
+      if (errorPinEl) errorPinEl.textContent = pin || '';
+      formRow.hidden = true;
+      successRow.hidden = true;
+      errorRow.hidden = false;
+      root.classList.add('pdd--error');
+      root.classList.remove('pdd--success');
+      setStatus('');
+    }
+
+    function setLoading(loading) {
+      root.classList.toggle('pdd--loading', loading);
+      checkButton.disabled = loading;
+      checkButton.setAttribute('aria-busy', loading ? 'true' : 'false');
+      if (loader) loader.hidden = !loading;
+      if (loading) setStatus('');
+    }
+
+    function validPin(pin) {
+      return /^[1-9][0-9]{5}$/.test(pin);
+    }
+
+    function showStandardDelivery(pin) {
+      showSuccess('3 to 5 Days', pin, true);
+    }
+
+    function handleNonServiceable(itemData, pin, sequence) {
+      var displayMessage = itemData && itemData.dispMessage ? String(itemData.dispMessage) : '';
+
+      if (/invalid/i.test(displayMessage)) {
+        if (sequence === requestSequence) showError('Invalid Pincode', pin);
+        return Promise.resolve();
+      }
+
+      return verifyIndianPincode(pin).then(function (isValid) {
+        if (sequence !== requestSequence) return;
+
+        if (isValid === false) showError('Invalid Pincode', pin);
+        else showStandardDelivery(pin);
+      });
+    }
+
+    function runCheck() {
+      var pin = String(input.value || '').replace(/\D/g, '').slice(0, 6);
+      input.value = pin;
+      syncClearButton();
+
+      if (!validPin(pin)) {
+        showForm();
+        setStatus('Please enter a valid 6-digit pincode');
+        input.focus();
+        return Promise.resolve();
+      }
+
+      var sku = getSku(root);
+      if (!sku) {
+        showForm();
+        setStatus('Unable to identify the product SKU. Please refresh the page and try again.');
+        console.error('[Pincode] No SKU found. Check product variant JSON or data-default-sku.', root);
+        return Promise.resolve();
+      }
+
+      safeStorageSet(PIN_STORAGE_KEY, pin);
+
+      var sequence = ++requestSequence;
+      setLoading(true);
+
+      var payload = {
+        pincode: pin,
+        ndd: false,
+        variantSkuList: [sku]
+      };
+
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Delivery API returned HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (response) {
+          if (sequence !== requestSequence) return;
+
+          var responseData = response && response.data;
+          if (!responseData || typeof responseData !== 'object') {
+            showError('EDD Not Available', pin);
+            return;
+          }
+
+          var skuKeys = Object.keys(responseData).filter(function (key) {
+            return key !== 'ndd_charges';
+          });
+
+          if (!skuKeys.length) {
+            showError('EDD Not Available', pin);
+            return;
+          }
+
+          var itemData = responseData[sku] || responseData[skuKeys[0]];
+
+          if (!itemData || itemData.status === false ||
+              !Array.isArray(itemData.data) || itemData.data.length === 0) {
+            return handleNonServiceable(itemData, pin, sequence);
+          }
+
+          var deliveryDate = itemData.data[0] && itemData.data[0].bufferedDeliveryDate;
+          var formattedDate = deliveryDate ? formatDate(deliveryDate) : '';
+
+          if (!formattedDate) {
+            showError('EDD Not Available', pin);
+            return;
+          }
+
+          showSuccess(formattedDate, pin, false);
+        })
+        .catch(function (error) {
+          if (sequence !== requestSequence) return;
+          console.error('[Pincode] Delivery check failed:', error);
+          showError('EDD Not Available', pin);
+        })
+        .finally(function () {
+          if (sequence === requestSequence) setLoading(false);
+        });
+    }
+
+    checkButton.addEventListener('click', runCheck);
+
+    if (clearButton) {
+      clearButton.addEventListener('click', function () {
+        input.value = '';
+        syncClearButton();
+        setStatus('');
+        input.focus();
+      });
+    }
+
+    input.addEventListener('input', function () {
+      var digits = input.value.replace(/\D/g, '').slice(0, 6);
+      if (digits !== input.value) input.value = digits;
+      syncClearButton();
+      if (status && status.textContent) setStatus('');
+    });
+
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        runCheck();
+      }
+    });
+
+    changeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        requestSequence++;
+        setLoading(false);
+        showForm();
+        setStatus('');
+        input.focus();
+        try { input.setSelectionRange(input.value.length, input.value.length); }
+        catch (error) {}
+      });
+    });
+
+    var picker = getPicker(root);
+    if (picker && typeof MutationObserver !== 'undefined') {
+      var variantObserver = new MutationObserver(function () {
+        root.dataset.currentSku = getSku(root);
+      });
+      variantObserver.observe(picker, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['value', 'checked']
+      });
+      picker.addEventListener('change', function () {
+        root.dataset.currentSku = getSku(root);
+      });
+      picker.addEventListener('variant:change', function () {
+        root.dataset.currentSku = getSku(root);
+      });
+    }
+
+    var savedPin = safeStorageGet(PIN_STORAGE_KEY);
+    if (savedPin && validPin(savedPin)) {
+      input.value = savedPin;
+      syncClearButton();
+      runCheck();
+    } else {
+      setLoading(false);
+      showForm();
+    }
+  }
+
+  function boot() {
+    document.querySelectorAll(ROOT_SELECTOR).forEach(init);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  document.addEventListener('shopify:section:load', boot);
+})();
