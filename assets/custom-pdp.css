@@ -2424,8 +2424,7 @@ html.color-drawer-lock {
 }
 
 [data-pdd] .pdd__btn--change:hover {
-  border-color: var(--pdd-accent);
-  background: var(--pdd-accent-soft);
+  border-color: var(--accent);
 }
 
 [data-pdd] .pdd__btn--change-error {
