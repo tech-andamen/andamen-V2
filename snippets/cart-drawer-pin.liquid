@@ -14,6 +14,8 @@
   data-text-loading="{{ settings.bag_pin_loading | default: 'Checking delivery' | escape }}"
   data-text-date="{{ settings.bag_pin_date | default: 'Get it by' | escape }}"
   data-text-standard="{{ settings.bag_pin_standard | default: 'Delivery in 3 to 5 days' | escape }}"
+  data-text-popup-standard="{{ settings.bag_pin_popup_standard | default: 'Delivery within' | escape }}"
+  data-text-popup-days="{{ settings.bag_pin_popup_days | default: '3 to 5 Days' | escape }}"
   data-text-scheduled="{{ settings.bag_pin_scheduled | default: 'Scheduled for' | escape }}"
   data-text-unavailable="{{ settings.bag_pin_unavailable | default: 'EDD Not Available' | escape }}"
   data-text-invalid="{{ settings.bag_pin_invalid | default: 'Invalid Pincode' | escape }}"
@@ -44,23 +46,51 @@
     </button>
     <div class="bag-pin__sheet">
       <h3 id="BagPinTitle">{{ settings.bag_pin_title | default: 'Check delivery' | escape }}</h3>
-      <form class="bag-pin__form" data-bag-pin-form novalidate>
-        <input
-          type="text"
-          inputmode="numeric"
-          id="pincode"
-          maxlength="6"
-          autocomplete="postal-code"
-          placeholder="{{ settings.bag_pin_placeholder | default: 'Enter pin code' | escape }}"
-          aria-label="{{ settings.bag_pin_placeholder | default: 'Enter pin code' | escape }}"
-          aria-describedby="BagPinError BagPinNote"
-          autofocus
-        >
-        <button type="submit" id="check_Pincode">{{ settings.bag_pin_button_label | default: 'Check delivery' | escape }}</button>
-      </form>
-      <p class="bag-pin__error" id="BagPinError" data-bag-pin-error role="alert"></p>
-      <p class="bag-pin__note" id="BagPinNote">{{ settings.bag_pin_note | default: 'Order by 2 pm for earliest delivery' | escape }}</p>
-      <ul class="bag-pin__results" role="list" aria-live="polite">
+      <div data-bag-pin-entry>
+        <form class="bag-pin__form" data-bag-pin-form novalidate>
+          <div class="bag-pin__field">
+            <svg width="13" height="16" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+              <path d="M9 21S1 14 1 8.5a8 8 0 0 1 16 0C17 14 9 21 9 21z"/><circle cx="9" cy="8.5" r="2.8"/>
+            </svg>
+            <input
+              type="text"
+              inputmode="numeric"
+              id="pincode"
+              maxlength="6"
+              autocomplete="postal-code"
+              placeholder="{{ settings.bag_pin_placeholder | default: 'Enter pin code to check delivery' | escape }}"
+              aria-label="{{ settings.bag_pin_placeholder | default: 'Enter pin code to check delivery' | escape }}"
+              aria-describedby="BagPinError BagPinNote"
+              autofocus
+            >
+          </div>
+          <p class="bag-pin__error" id="BagPinError" data-bag-pin-error role="alert"></p>
+          <button type="submit" id="check_Pincode">{{ settings.bag_pin_button_label | default: 'Check delivery' | escape }}</button>
+        </form>
+      </div>
+      <div data-bag-pin-answer hidden>
+        <p class="bag-pin__subtitle">{{ settings.bag_pin_subtitle | default: 'Enter your pin code to see when it arrives.' | escape }}</p>
+        <div class="bag-pin__answer" data-bag-pin-state>
+          <svg class="bag-pin__tick" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true" focusable="false">
+            <circle cx="13" cy="13" r="13" fill="currentColor" stroke="none"/><path d="M7.5 13.4l3.6 3.6 7.2-7.4"/>
+          </svg>
+          <p class="bag-pin__promise" id="BagPinAnswer" aria-live="polite">
+            <span><span data-bag-pin-before></span> <strong data-bag-pin-strong></strong></span>
+            <span class="bag-pin__place" data-bag-pin-place>{{ settings.bag_pin_to | default: 'to' | escape }} <span data-bag-pin-place-pin></span></span>
+          </p>
+          <button type="button" class="bag-pin__change" data-bag-pin-change aria-describedby="BagPinAnswer">
+            {{- settings.bag_pin_change_label | default: 'Change' | escape -}}
+          </button>
+        </div>
+      </div>
+      <p class="bag-pin__note" id="BagPinNote">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true" focusable="false">
+          <circle cx="6" cy="6" r="5.3"/><path d="M6 3v3.2l2 1.2"/>
+        </svg>
+        <span>{{ settings.bag_pin_note | default: 'Order by <strong>2 pm</strong> for earliest delivery' }}</span>
+      </p>
+      {%- comment -%} Not shown: the delivery date of each item, read by the checkout tracking in assets/custom.js. {%- endcomment -%}
+      <ul hidden>
         {%- for item in cart.items -%}
           {%- liquid
             assign send_on = ''

@@ -1028,7 +1028,7 @@ cart-drawer:not(.is-empty) .drawer__footer {
 }
 
 .bag-pin__popup::backdrop {
-  background: rgba(12, 26, 31, 0.5);
+  background: rgba(12, 26, 31, 0.6);
 }
 
 .bag-pin__close {
@@ -1037,7 +1037,7 @@ cart-drawer:not(.is-empty) .drawer__footer {
   justify-content: center;
   width: 44px;
   height: 44px;
-  margin: 4px auto 14px;
+  margin: 4px auto 12px;
   padding: 0;
   border: 1px solid var(--bag-pin-close-border, transparent);
   border-radius: 50%;
@@ -1047,54 +1047,78 @@ cart-drawer:not(.is-empty) .drawer__footer {
 }
 
 .bag-pin__sheet {
-  padding: 24px 28px 28px;
+  padding: 20px 28px 28px;
   background: #fff;
 }
 
 .bag-pin__sheet h3 {
-  margin: 0 0 16px;
+  margin: 0;
   color: inherit;
   font-family: inherit;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 500;
-  line-height: 1.3;
+  letter-spacing: 0;
+  line-height: 29px;
 }
 
+.bag-pin__sheet p {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+/* Popup: empty form */
 .bag-pin__form {
+  padding-top: 16px;
+}
+
+.bag-pin__field {
   display: flex;
+  align-items: center;
+  height: 58px;
+  padding-left: 18px;
+  border-bottom: 2px solid #0c1a1f;
+  background: #f5f2ed;
+}
+
+.bag-pin__field svg {
+  flex: none;
+  color: #8a4b38;
 }
 
 .bag-pin__form input {
   flex: 1;
+  align-self: stretch;
   min-width: 0;
-  height: 48px;
   margin: 0;
-  padding: 0 14px;
-  border: 1px solid #0c1a1f;
-  border-right: 0;
+  padding: 0 12px 0 19px;
+  border: 0;
   border-radius: 0;
-  background: #fff;
+  background: transparent;
   color: #0c1a1f;
   font-family: inherit;
   font-size: 16px;
+  letter-spacing: 0.04em;
   appearance: none;
 }
 
 .bag-pin__form input::placeholder {
   color: #5e666a;
+  opacity: 1;
 }
 
 .bag-pin__form button {
-  flex: none;
-  height: 48px;
-  padding: 0 18px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 8px 18px;
   border: 1px solid var(--bag-pin-button-border, #0c1a1f);
   background: var(--bag-pin-button-bg, #0c1a1f);
   color: var(--bag-pin-button-text, #fff);
   font-family: inherit;
   font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -1103,56 +1127,143 @@ cart-drawer:not(.is-empty) .drawer__footer {
   cursor: wait;
 }
 
-.bag-pin__sheet p {
-  margin: 8px 0 0;
+.bag-pin__sheet .bag-pin__error {
+  margin-top: 8px;
+  color: #8a4b38;
   font-size: 13px;
   line-height: 1.4;
 }
 
-.bag-pin__sheet .bag-pin__error {
-  color: #8a4b38;
-}
-
-.bag-pin__error:empty,
-.bag-pin__error:not(:empty) ~ .bag-pin__results {
+.bag-pin__sheet .bag-pin__error:empty {
   display: none;
 }
 
-.bag-pin__sheet .bag-pin__note {
+/* Popup: result row. The Change button is underlined with a date, and a full-height block with 3 to 5 days. */
+.bag-pin__sheet .bag-pin__subtitle {
+  margin: 3px 0 16px;
   color: #5e666a;
+  font-size: 13px;
+  line-height: 20px;
 }
 
-.bag-pin__results {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bag-pin__results li:not([hidden]) {
+.bag-pin__answer {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid #e4e0d8;
-  font-size: 14px;
-  line-height: 1.4;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding-left: 16px;
+  background: #eaf0e6;
 }
 
-.bag-pin__results li:not([hidden]):last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.bag-pin__results [data-bag-pin-result] {
+.bag-pin__tick {
   flex: none;
-  max-width: 60%;
   color: #2f6b4f;
-  font-weight: 500;
-  text-align: right;
 }
 
-.bag-pin__results .bag-pin__result--none {
-  color: #8a4b38;
+.bag-pin__promise {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.bag-pin__promise > span {
+  display: block;
+}
+
+.bag-pin__promise strong {
+  color: #2f6b4f;
+  font-weight: 600;
+}
+
+.bag-pin__promise .bag-pin__place {
+  color: #3f4a45;
+  font-size: 13px;
+}
+
+.bag-pin__promise .bag-pin__place[hidden],
+.bag-pin__change[hidden] {
+  display: none;
+}
+
+.bag-pin__change {
+  flex: none;
+  min-height: 44px;
+  margin-right: 12px;
+  padding: 0 8px;
+  border: 1px solid var(--bag-pin-change-border, transparent);
+  background: var(--bag-pin-change-bg, transparent);
+  color: var(--bag-pin-change-text, #0c1a1f);
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-decoration: underline;
+  text-transform: uppercase;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+[data-bag-pin-state="days"].bag-pin__answer {
+  min-height: 57px;
+}
+
+[data-bag-pin-state="days"] .bag-pin__change {
+  align-self: stretch;
+  width: 88px;
+  margin-right: 0;
+  padding: 0;
+  border-color: var(--bag-pin-change-days-border, transparent);
+  background: var(--bag-pin-change-days-bg, #d5dcd1);
+  color: var(--bag-pin-change-days-text, #0c1a1f);
+  text-decoration: none;
+}
+
+/* No date yet, or no answer from the delivery service: no green tick */
+[data-bag-pin-state="loading"].bag-pin__answer,
+[data-bag-pin-state="none"].bag-pin__answer {
+  background: #f5f2ed;
+}
+
+[data-bag-pin-state="loading"] .bag-pin__tick,
+[data-bag-pin-state="none"] .bag-pin__tick {
+  display: none;
+}
+
+/* Small phones: keep the result on one line */
+@media screen and (max-width: 389px) {
+  .bag-pin__answer {
+    gap: 8px;
+    padding-left: 10px;
+  }
+
+  .bag-pin__promise {
+    font-size: 14px;
+  }
+
+  [data-bag-pin-state="days"] .bag-pin__change {
+    width: 76px;
+    letter-spacing: 0.1em;
+  }
+}
+
+.bag-pin__sheet .bag-pin__note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: #3f4a45;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.bag-pin__note svg {
+  flex: none;
+  color: #0c1a1f;
+}
+
+.bag-pin__note strong {
+  font-weight: 600;
 }
 
 .bag-pin button {
@@ -1205,6 +1316,18 @@ cart-drawer:not(.is-empty) .drawer__footer {
     border-color: var(--bag-pin-button-hover-border, #0c1a1f);
     background: var(--bag-pin-button-hover-bg, #fff);
     color: var(--bag-pin-button-hover-text, #0c1a1f);
+  }
+
+  .bag-pin__change:hover {
+    border-color: var(--bag-pin-change-hover-border, transparent);
+    background: var(--bag-pin-change-hover-bg, transparent);
+    color: var(--bag-pin-change-hover-text, #5e666a);
+  }
+
+  [data-bag-pin-state="days"] .bag-pin__change:hover {
+    border-color: var(--bag-pin-change-days-hover-border, transparent);
+    background: var(--bag-pin-change-days-hover-bg, #0c1a1f);
+    color: var(--bag-pin-change-days-hover-text, #fff);
   }
 
   .bag-pin__close:hover {

@@ -103,6 +103,7 @@ document.addEventListener('shopify:cart:error', async (event) => {
   let currentPin = (read('localStorage', PIN_KEY) || '').trim();
   let fresh = {}; // Results of the last check, by SKU.
   let lastCheck = 0;
+  let isChanging = false; // True after a tap on Change, until the next result.
 
   const readDates = () => {
     try {
@@ -192,18 +193,36 @@ document.addEventListener('shopify:cart:error', async (event) => {
     return results.filter(Boolean).sort((a, b) => time(b) - time(a))[0] || null;
   };
 
+  // The popup shows either the empty form, or one result row with the same result as the bar.
+  const paintPopup = (root, state, before = '', strong = '', pin = '') => {
+    const showAnswer = Boolean(state) && !isChanging;
+    root.querySelector('[data-bag-pin-entry]').hidden = showAnswer;
+    root.querySelector('[data-bag-pin-answer]').hidden = !showAnswer;
+    root.querySelector('[data-bag-pin-state]').dataset.bagPinState = state;
+    root.querySelector('[data-bag-pin-before]').textContent = before;
+    root.querySelector('[data-bag-pin-strong]').textContent = strong;
+    root.querySelector('[data-bag-pin-place-pin]').textContent = pin;
+    // An e-gift card has a date but no pin code.
+    root.querySelector('[data-bag-pin-place]').hidden = !pin;
+    root.querySelector('[data-bag-pin-change]').hidden = !pin;
+  };
+
   const paint = () => {
     const root = getRoot();
     if (!root) return;
     const text = root.dataset;
     const results = [];
     let scheduled = '';
+    let scheduledDay = '';
 
     getRows().forEach((row) => {
       const label = row.querySelector('[data-bag-pin-result]');
       if ('sendOn' in row.dataset) {
         const day = formatDay(row.dataset.sendOn);
-        if (day) scheduled = `${text.textScheduled} ${day}`;
+        if (day) {
+          scheduled = `${text.textScheduled} ${day}`;
+          scheduledDay = day;
+        }
         label.textContent = scheduled;
         row.hidden = !day;
         return;
@@ -214,7 +233,6 @@ document.addEventListener('shopify:cart:error', async (event) => {
       row.hidden = !currentPin || result === undefined;
       if (row.hidden) return;
       label.textContent = resultText(text, result);
-      label.classList.toggle('bag-pin__result--none', !result);
     });
 
     let barText = text.textPrompt;
@@ -222,6 +240,14 @@ document.addEventListener('shopify:cart:error', async (event) => {
     else if (currentPin && results.includes(undefined)) barText = `${text.textLoading} · ${currentPin}`;
     else if (currentPin && results.length) barText = `${resultText(text, latestResult(results))} · ${currentPin}`;
     root.querySelector('[data-bag-pin-text]').textContent = barText;
+
+    const result = latestResult(results);
+    if (!results.length && scheduled) paintPopup(root, 'date', text.textScheduled, scheduledDay);
+    else if (!currentPin || !results.length) paintPopup(root, '');
+    else if (results.includes(undefined)) paintPopup(root, 'loading', text.textLoading, '', currentPin);
+    else if (!result) paintPopup(root, 'none', text.textUnavailable, '', currentPin);
+    else if (result === STANDARD) paintPopup(root, 'days', text.textPopupStandard, text.textPopupDays, currentPin);
+    else paintPopup(root, 'date', text.textDate, formatDay(result), currentPin);
   };
 
   // Checks a pin code. It is saved only when it exists. Returns false for a pin code that does not exist.
@@ -258,11 +284,19 @@ document.addEventListener('shopify:cart:error', async (event) => {
   if (drawer) {
     document.addEventListener('click', (event) => {
       if (event.target.closest('[data-bag-pin-open]')) {
-        const input = getRoot().querySelector('#pincode');
-        input.value = currentPin;
+        isChanging = false;
+        getRoot().querySelector('#pincode').value = '';
         showError('');
+        paint();
         getRoot().querySelector('[data-bag-pin-popup]').showModal();
-        input.select();
+      }
+      if (event.target.closest('[data-bag-pin-change]')) {
+        const input = getRoot().querySelector('#pincode');
+        isChanging = true;
+        input.value = '';
+        showError('');
+        paint();
+        input.focus();
       }
       // The X, or a click on the dark area around the popup.
       if (event.target.closest('[data-bag-pin-close]') || event.target.matches('[data-bag-pin-popup]')) {
@@ -301,7 +335,9 @@ document.addEventListener('shopify:cart:error', async (event) => {
         const exists = await check(pin);
         button.removeAttribute('aria-disabled');
         if (exists) {
-          input.blur();
+          isChanging = false;
+          paint();
+          getRoot().querySelector('[data-bag-pin-change]').focus();
         } else {
           showError(textInvalid);
           input.select();
