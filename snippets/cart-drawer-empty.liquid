@@ -1,0 +1,115 @@
+{% doc %}
+  Renders the empty state of the side cart.
+  Text, links and colours come from Theme settings > Side cart - empty.
+
+  @example
+  {% render 'cart-drawer-empty' %}
+{% enddoc %}
+
+{%- liquid
+  assign bag_collection = settings.cart_drawer_collection
+  assign button_link = settings.bag_empty_button_link | default: routes.all_products_collection_url
+  assign view_all_link = settings.bag_empty_view_all_link | default: bag_collection.url | default: routes.all_products_collection_url
+  assign used_ids = '|' | append: settings.bag_empty_card_1_product.id | append: '|' | append: settings.bag_empty_card_2_product.id | append: '|'
+-%}
+
+<div class="drawer__inner-empty bag-empty">
+  <div class="bag-empty__header">
+    <h2 class="bag-empty__title">{{ settings.bag_empty_title | escape }} ({{ cart.item_count }})</h2>
+    <button
+      type="button"
+      class="bag-empty__close"
+      data-bag-close
+      aria-label="{{ settings.bag_empty_close_label | default: 'Close' | escape }}"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" focusable="false">
+        <path d="M1 1l14 14M15 1L1 15"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="bag-empty__content">
+    <svg class="bag-empty__icon" width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" focusable="false">
+      <path d="M1 11h30l-2 24H3zM9 11V8a7 7 0 0 1 14 0v3"/>
+    </svg>
+    <h3 class="bag-empty__heading">{{ settings.bag_empty_heading | escape }}</h3>
+    {%- if settings.bag_empty_text != blank -%}
+      <p class="bag-empty__text">{{ settings.bag_empty_text | escape }}</p>
+    {%- endif -%}
+
+    {%- if settings.bag_empty_button_label != blank -%}
+      <a class="bag-empty__button" href="{{ button_link }}">{{ settings.bag_empty_button_label | escape }}</a>
+    {%- endif -%}
+
+    <ul class="bag-empty__chips" role="list">
+      {%- for i in (1..4) -%}
+        {%- liquid
+          assign label_key = 'bag_empty_chip_' | append: i | append: '_label'
+          assign link_key = 'bag_empty_chip_' | append: i | append: '_link'
+          assign chip_link = settings[link_key] | default: routes.all_products_collection_url
+        -%}
+        {%- if settings[label_key] != blank -%}
+          <li><a class="bag-empty__chip" href="{{ chip_link }}">{{ settings[label_key] | escape }}</a></li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    {%- if settings.bag_empty_show_login and shop.customer_accounts_enabled and customer == null -%}
+      <p class="bag-empty__login">
+        {{ 'sections.cart.login.title' | t }}
+        {{ 'sections.cart.login.paragraph_html' | t: link: routes.account_login_url }}
+      </p>
+    {%- endif -%}
+  </div>
+
+  <div class="bag-empty__products">
+    <div class="bag-empty__products-header">
+      <h3 class="bag-empty__products-title">{{ settings.bag_empty_products_title | escape }}</h3>
+      {%- if settings.bag_empty_view_all_label != blank -%}
+        <a class="bag-empty__view-all" href="{{ view_all_link }}">
+          {{- settings.bag_empty_view_all_label | escape }} <span aria-hidden="true">&rarr;</span></a>
+      {%- endif -%}
+    </div>
+    <ul class="bag-empty__cards" role="list">
+      {%- for i in (1..2) -%}
+        {%- liquid
+          assign product_key = 'bag_empty_card_' | append: i | append: '_product'
+          assign label_key = 'bag_empty_card_' | append: i | append: '_label'
+          assign link_key = 'bag_empty_card_' | append: i | append: '_link'
+          assign card_product = settings[product_key]
+          if card_product == blank
+            for item in bag_collection.products limit: 12
+              assign item_id = '|' | append: item.id | append: '|'
+              if item.available
+                unless used_ids contains item_id
+                  assign card_product = item
+                  assign used_ids = used_ids | append: item.id | append: '|'
+                  break
+                endunless
+              endif
+            endfor
+          endif
+          assign card_label = settings[label_key] | default: card_product.title
+          assign card_link = settings[link_key] | default: card_product.url
+        -%}
+        {%- if card_product != blank -%}
+          <li>
+            <a class="bag-empty__card" href="{{ card_link }}">
+              <span class="bag-empty__card-media">
+                {%- if card_product.featured_image != blank -%}
+                  {{
+                    card_product.featured_image
+                    | image_url: width: 600
+                    | image_tag: loading: 'lazy', widths: '200, 400, 600', sizes: '200px', alt: ''
+                  }}
+                {%- endif -%}
+              </span>
+              <span class="bag-empty__card-title">{{ card_label | escape }}</span>
+              <span class="bag-empty__card-price">{{ card_product.price | money_without_trailing_zeros }}</span>
+            </a>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+{% doc %}
+  Outputs theme setting colours as CSS variables. All styling lives in assets/custom.css.
+
+  @example
+  {% render 'custom-color-variables' %}
+{% enddoc %}
+
+{%- liquid
+  assign groups = 'close,button,chip,view_all,card' | split: ','
+  assign parts = 'bg,text,border,hover_bg,hover_text,hover_border' | split: ','
+-%}
+{% style %}
+  :root {
+    {%- for group in groups -%}
+      {%- for part in parts -%}
+        {%- assign key = 'bag_empty_' | append: group | append: '_' | append: part -%}
+        {%- if settings[key] != blank %}
+    --{{ key | replace: '_', '-' }}: {{ settings[key] }};
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor %}
+  }
+{% endstyle %}
