@@ -6,17 +6,21 @@
 {% enddoc %}
 
 {%- liquid
-  assign groups = 'close,button,chip,view_all,card' | split: ','
+  assign screens = 'bag_empty:close,button,chip,view_all,card|bag_items:close,name,menu,remove,qty' | split: '|'
   assign parts = 'bg,text,border,hover_bg,hover_text,hover_border' | split: ','
 -%}
 {% style %}
   :root {
-    {%- for group in groups -%}
-      {%- for part in parts -%}
-        {%- assign key = 'bag_empty_' | append: group | append: '_' | append: part -%}
-        {%- if settings[key] != blank %}
+    {%- for screen in screens -%}
+      {%- assign prefix = screen | split: ':' | first -%}
+      {%- assign groups = screen | split: ':' | last | split: ',' -%}
+      {%- for group in groups -%}
+        {%- for part in parts -%}
+          {%- assign key = prefix | append: '_' | append: group | append: '_' | append: part -%}
+          {%- if settings[key] != blank %}
     --{{ key | replace: '_', '-' }}: {{ settings[key] }};
-        {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
       {%- endfor -%}
     {%- endfor %}
   }

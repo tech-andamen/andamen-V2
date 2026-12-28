@@ -1,0 +1,175 @@
+{% doc %}
+  Renders one product row in the side cart.
+  Labels and colours come from Theme settings > Side cart - items.
+
+  @param {line_item} item - The cart item to show.
+
+  @example
+  {% render 'cart-drawer-item', item: item %}
+{% enddoc %}
+
+{%- liquid
+  assign line = item.index | plus: 1
+  assign product_title = item.product.title | escape
+  assign qty_rule = item.variant.quantity_rule
+  assign qty_min = qty_rule.min | default: 1
+
+  assign option_text = ''
+  unless item.product.has_only_default_variant
+    for option in item.options_with_values
+      assign option_name = option.name | downcase
+      if option_name != 'color' and option_name != 'colour'
+        if option_text != ''
+          assign option_text = option_text | append: ', '
+        endif
+        assign option_text = option_text | append: option.value
+      endif
+    endfor
+  endunless
+
+  assign old_line_price = item.variant.compare_at_price | default: 0 | at_least: item.original_price | times: item.quantity
+
+  assign qty_locked = false
+  if item.instructions and item.instructions.can_update_quantity == false
+    assign qty_locked = true
+  endif
+  assign remove_locked = false
+  if item.instructions and item.instructions.can_remove == false
+    assign remove_locked = true
+  endif
+
+  assign modal_id = 'CartDisclosureModal-drawer-' | append: item.key | replace: ':', '-'
+-%}
+
+<div
+  id="CartDrawer-Item-{{ line }}"
+  class="cart-item bag-item{% if item.parent_relationship.parent != null %} cart-item__nested-line{% endif %}"
+  role="listitem"
+  pid="{{ item.product.id }}"
+>
+  <div class="bag-item__loader">{%- render 'loading-spinner' -%}</div>
+
+  <a class="bag-item__media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+    {%- if item.image -%}
+      <img
+        src="{{ item.image | image_url: width: 210 }}"
+        alt=""
+        loading="lazy"
+        width="70"
+        height="95"
+      >
+    {%- endif -%}
+  </a>
+
+  <div class="bag-item__info">
+    <div class="bag-item__top">
+      <div class="bag-item__text">
+        <a class="cart-item__name bag-item__name" href="{{ item.url }}" product-type="{{ item.product.type | escape }}">
+          {{- product_title -}}
+        </a>
+        {%- render 'cart-disclosure-indicator', product: item.product, modal_id: modal_id -%}
+        {%- if option_text != '' -%}
+          <p class="bag-item__options">{{ option_text | escape }}</p>
+        {%- endif -%}
+        {%- if item.product.tags contains 'NO_REX' -%}
+          <p class="bag-item__no-return">{{ settings.bag_items_no_return_label | default: 'No Return / No Exchange' | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- unless remove_locked -%}
+        <details class="bag-item__menu" data-bag-menu>
+          <summary aria-label="{{ settings.bag_items_menu_label | default: 'More options' | escape }}: {{ product_title }}">
+            <svg width="18" height="4" viewBox="0 0 18 4" fill="currentColor" aria-hidden="true" focusable="false">
+              <circle cx="2" cy="2" r="1.6"/><circle cx="9" cy="2" r="1.6"/><circle cx="16" cy="2" r="1.6"/>
+            </svg>
+          </summary>
+          <div class="bag-item__menu-list">
+            <cart-remove-button id="CartDrawer-Remove-{{ line }}" data-index="{{ line }}">
+              <button
+                type="button"
+                class="bag-item__remove"
+                aria-label="{{ settings.bag_items_remove_label | default: 'Remove' | escape }}: {{ product_title }}"
+                data-variant-id="{{ item.variant.id }}"
+              >
+                {{- settings.bag_items_remove_label | default: 'Remove' | escape -}}
+              </button>
+            </cart-remove-button>
+          </div>
+        </details>
+      {%- endunless -%}
+    </div>
+
+    <div class="bag-item__bottom">
+      <div class="bag-item__price">
+        {%- if old_line_price > item.final_line_price -%}
+          <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
+          <span>{{ item.final_line_price | money_without_trailing_zeros }}</span>
+          <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
+          <s class="bag-item__old-price">{{ old_line_price | money_without_trailing_zeros }}</s>
+        {%- else -%}
+          <span>{{ item.final_line_price | money_without_trailing_zeros }}</span>
+        {%- endif -%}
+        {%- if item.variant.available and item.unit_price_measurement -%}
+          {%- render 'unit-price', price: item.unit_price, measurement: item.unit_price_measurement -%}
+        {%- endif -%}
+      </div>
+
+      <quantity-input class="quantity cart-quantity bag-item__quantity">
+        <button
+          class="quantity__button"
+          name="minus"
+          type="button"
+          {% if item.quantity <= qty_min %}
+            aria-disabled="true"
+          {% endif %}
+          {% if qty_locked %}
+            disabled
+          {% endif %}
+        >
+          <span class="visually-hidden">
+            {{- 'products.product.quantity.decrease' | t: product: item.product.title | escape -}}
+          </span>
+          <span class="svg-wrapper">{{- 'icon-minus.svg' | inline_asset_content -}}</span>
+        </button>
+        <input
+          class="quantity__input"
+          type="number"
+          readonly
+          tabindex="-1"
+          data-quantity-variant-id="{{ item.variant.id }}"
+          data-quantity-line-key="{{ item.key }}"
+          name="updates[]"
+          value="{{ item.quantity }}"
+          data-cart-quantity="{{ cart | item_count_for_variant: item.variant.id }}"
+          min="{{ qty_min }}"
+          data-min="{{ qty_min }}"
+          {% if qty_rule.max != null %}
+            max="{{ qty_rule.max }}"
+          {% endif %}
+          step="{{ qty_rule.increment | default: 1 }}"
+          aria-label="{{ 'products.product.quantity.input_label' | t: product: item.product.title | escape }}"
+          id="Drawer-quantity-{{ line }}"
+          data-index="{{ line }}"
+        >
+        <button
+          class="quantity__button"
+          name="plus"
+          type="button"
+          {% if qty_locked %}
+            disabled
+          {% endif %}
+        >
+          <span class="visually-hidden">
+            {{- 'products.product.quantity.increase' | t: product: item.product.title | escape -}}
+          </span>
+          <span class="svg-wrapper">{{- 'icon-plus.svg' | inline_asset_content -}}</span>
+        </button>
+      </quantity-input>
+    </div>
+
+    <div id="CartDrawer-LineItemError-{{ line }}" class="cart-item__error bag-item__error" role="alert">
+      <small class="cart-item__error-text"></small>
+      <span class="svg-wrapper">{{- 'icon-error.svg' | inline_asset_content -}}</span>
+    </div>
+  </div>
+</div>
