@@ -54,6 +54,9 @@
               </svg>
             </button>
           </div>
+          {%- if settings.new_offers and settings.cart_offers -%}
+            {%- render 'cart-drawer-offers' -%}
+          {%- endif -%}
         {%- endif -%}
         <form
           action="{{ routes.cart_url }}"
