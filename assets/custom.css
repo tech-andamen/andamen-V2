@@ -1687,3 +1687,188 @@ cart-drawer:not(.is-empty) .drawer__footer {
     padding-left: 12px;
   }
 }
+
+/* Side cart: discount popup. The whole offer strip opens it once a level is reached. */
+.bag-offers {
+  position: relative;
+}
+
+.bag-offers__open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bag-offer__popup {
+  width: 360px;
+  max-width: calc(100% - 40px);
+  max-height: calc(100% - 40px);
+  margin: auto 40px auto auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  background: #f5f2ed;
+  box-shadow: 0 20px 48px rgba(12, 26, 31, 0.25);
+  color: #0c1a1f;
+  font-family: "Jost", sans-serif;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+.bag-offer__popup::backdrop {
+  background: rgba(12, 26, 31, 0.6);
+}
+
+.bag-offer__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--bag-offer-close-border, transparent);
+  background: var(--bag-offer-close-bg, transparent);
+  color: var(--bag-offer-close-text, #0c1a1f);
+  cursor: pointer;
+}
+
+.bag-offer__card {
+  padding: 34px 28px 28px;
+}
+
+.bag-offer__card h3 {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 18px;
+  text-transform: uppercase;
+}
+
+.bag-offer__card p {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.bag-offer__card .bag-offer__text {
+  margin-top: 14px;
+  color: #3f4a45;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bag-offer__terms-button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--bag-offer-terms-border, currentColor);
+  background: var(--bag-offer-terms-bg, transparent);
+  color: var(--bag-offer-terms-text, #0c1a1f);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Bigger tap area around the small T&C link */
+.bag-offer__terms-button::after {
+  position: absolute;
+  inset: -12px -12px -8px;
+  content: "";
+}
+
+.bag-offer__code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 180px;
+  max-width: 100%;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 4px 18px;
+  border: 1px dashed var(--bag-offer-code-border, #2f6b4f);
+  background: var(--bag-offer-code-bg, #fff);
+  color: var(--bag-offer-code-text, #2f6b4f);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.bag-offer__code svg {
+  flex: none;
+}
+
+.bag-offer__card .bag-offer__hint {
+  margin-top: 14px;
+  color: #5e666a;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bag-offer__terms {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e4e0d8;
+  color: #3f4a45;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.bag-offer__terms ul,
+.bag-offer__terms ol {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.bag-offer__popup button {
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.cart-drawer .bag-offers__open:focus-visible,
+.cart-drawer .bag-offer__popup button:focus-visible {
+  outline: 2px solid #0c1a1f;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.cart-drawer .bag-offer__popup .bag-offer__terms-button:focus-visible {
+  outline-offset: 2px;
+}
+
+@media screen and (max-width: 749px) {
+  .bag-offer__popup {
+    margin: auto;
+  }
+}
+
+@media (hover: hover) {
+  .bag-offer__close:hover {
+    border-color: var(--bag-offer-close-hover-border, transparent);
+    background: var(--bag-offer-close-hover-bg, transparent);
+    color: var(--bag-offer-close-hover-text, #5e666a);
+  }
+
+  .bag-offer__terms-button:hover {
+    border-color: var(--bag-offer-terms-hover-border, currentColor);
+    background: var(--bag-offer-terms-hover-bg, transparent);
+    color: var(--bag-offer-terms-hover-text, #5e666a);
+  }
+
+  .bag-offer__code:hover {
+    border-color: var(--bag-offer-code-hover-border, #2f6b4f);
+    background: var(--bag-offer-code-hover-bg, #2f6b4f);
+    color: var(--bag-offer-code-hover-text, #fff);
+  }
+}

@@ -1,5 +1,6 @@
 {% doc %}
   Renders the benefits strip of the side cart: the amount left for the next offer and three progress segments.
+  Once a level is reached, the strip opens a popup with the code of that level. The logic is in assets/custom.js.
   Levels come from Theme settings > Side cart.
 
   @example
@@ -17,6 +18,7 @@
     {%- liquid
       assign amount_key = 'upsell_l' | append: i | append: '_amount'
       assign discount_key = 'upsell_l' | append: i | append: '_discount'
+      assign code_key = 'upsell_l' | append: i | append: '_code'
     -%}
     {%- if settings[amount_key] != blank and settings[discount_key] != blank -%}
       {%- liquid
@@ -27,6 +29,9 @@
         if cart_total >= level_amount
           assign reached = true
           assign progress = 100
+          assign offer_code = settings[code_key] | strip
+          assign offer_amount = level_amount
+          assign offer_discount = level_discount
         elsif previous_reached
           assign progress = cart_total | times: 100 | divided_by: level_amount
           assign next_amount = level_amount
@@ -62,5 +67,65 @@
     <ul class="bag-offers__levels" role="list">
       {{ levels }}
     </ul>
+    {%- if offer_code != blank -%}
+      {%- liquid
+        assign amount_text = offer_amount | money_without_trailing_zeros | replace: '₹ ', '₹'
+        assign discount_text = offer_discount | money_without_trailing_zeros | replace: '₹ ', '₹'
+        assign code_text = offer_code | escape
+        assign terms = settings.bag_offer_terms | replace: '[discount]', discount_text | replace: '[code]', code_text | replace: '[amount]', amount_text
+      -%}
+      <button
+        type="button"
+        class="bag-offers__open"
+        data-bag-offer-open
+        aria-haspopup="dialog"
+        aria-label="{{ settings.bag_offer_title | default: 'Discount codes' | escape }}"
+      ></button>
+      <dialog class="bag-offer__popup" data-bag-offer-popup aria-labelledby="BagOfferTitle">
+        <div class="bag-offer__card">
+          <h3 id="BagOfferTitle">{{ settings.bag_offer_title | default: 'Discount codes' | escape }}</h3>
+          <p class="bag-offer__text">
+            {{ settings.bag_offer_text | default: 'Use code at checkout.' | escape }}
+            {% if terms != blank -%}
+              <button
+                type="button"
+                class="bag-offer__terms-button"
+                data-bag-offer-terms-open
+                aria-expanded="false"
+                aria-controls="BagOfferTerms"
+              >
+                {{- settings.bag_offer_terms_label | default: 'T&C' | escape -}}
+              </button>
+            {%- endif %}
+          </p>
+          <button
+            type="button"
+            class="bag-offer__code"
+            data-bag-offer-code="{{ code_text }}"
+            data-text-copied="{{ settings.bag_offer_copied | default: 'Code copied' | escape }}"
+            aria-describedby="BagOfferHint"
+          >
+            <span data-bag-offer-label aria-live="polite">{{ code_text }}</span>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4 4h7.2v7.2H4zM2.3 8H.8V.8H8v1.5"/>
+            </svg>
+          </button>
+          <p class="bag-offer__hint" id="BagOfferHint">{{ settings.bag_offer_hint | default: 'Tap the code to copy it' | escape }}</p>
+          {%- if terms != blank -%}
+            <div class="bag-offer__terms" id="BagOfferTerms" data-bag-offer-terms hidden>{{ terms }}</div>
+          {%- endif -%}
+        </div>
+        <button
+          type="button"
+          class="bag-offer__close"
+          data-bag-offer-close
+          aria-label="{{ settings.bag_offer_close_label | default: 'Close' | escape }}"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+            <path d="M1 1l14 14M15 1L1 15"/>
+          </svg>
+        </button>
+      </dialog>
+    {%- endif -%}
   </div>
 {%- endif -%}

@@ -351,7 +351,7 @@ document.addEventListener('shopify:cart:error', async (event) => {
     document.addEventListener(
       'keydown',
       (event) => {
-        if (event.code === 'Escape') escClosedPopup = Boolean(drawer.querySelector('[data-bag-pin-popup][open]'));
+        if (event.code === 'Escape') escClosedPopup = Boolean(drawer.querySelector('dialog[open]'));
       },
       true
     );
@@ -395,6 +395,40 @@ document.addEventListener('shopify:cart:error', async (event) => {
     sync();
   }
 }
+
+// Discount popup in the side cart: opens from the offer strip, copies the code and shows its terms.
+// The customer enters the code in GoKwik, so nothing here changes the cart.
+document.addEventListener('click', async (event) => {
+  if (event.target.closest('[data-bag-offer-open]')) {
+    document.querySelector('[data-bag-offer-popup]').showModal();
+    return;
+  }
+
+  const popup = event.target.closest('[data-bag-offer-popup]');
+  if (!popup) return;
+  if (event.target.closest('[data-bag-offer-close]')) popup.close();
+
+  const termsButton = event.target.closest('[data-bag-offer-terms-open]');
+  if (termsButton) {
+    const terms = popup.querySelector('[data-bag-offer-terms]');
+    terms.hidden = !terms.hidden;
+    termsButton.setAttribute('aria-expanded', !terms.hidden);
+  }
+
+  const codeButton = event.target.closest('[data-bag-offer-code]');
+  if (!codeButton) return;
+  const { bagOfferCode: code, textCopied } = codeButton.dataset;
+  try {
+    await navigator.clipboard.writeText(code);
+  } catch {
+    // Some in-app browsers block the clipboard. Keep the code on screen, so the customer can still read it.
+    return;
+  }
+  const label = codeButton.querySelector('[data-bag-offer-label]');
+  label.textContent = textCopied;
+  clearTimeout(codeButton.copyTimer);
+  codeButton.copyTimer = setTimeout(() => (label.textContent = code), 2000);
+});
 
 // Gift wrap row: opens the popup of the Wrapped app, which lives inside the app's own block.
 {
