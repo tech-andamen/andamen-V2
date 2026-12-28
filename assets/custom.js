@@ -378,10 +378,23 @@ document.addEventListener('shopify:cart:error', async (event) => {
   });
 
   // Esc in the gift popup must not close the side cart behind it.
+  // The popup closes on key down and the side cart on key up, so remember on key down that the popup was open.
+  let escFromGift = false;
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.code === 'Escape' && !event.repeat) {
+        escFromGift = Boolean(getGiftBlock()?.shadowRoot?.querySelector('dialog[open]'));
+      }
+    },
+    true
+  );
   document.addEventListener(
     'keyup',
     (event) => {
-      if (event.code === 'Escape' && getGiftBlock()?.shadowRoot?.querySelector('dialog[open]')) event.stopPropagation();
+      if (event.code !== 'Escape' || !escFromGift) return;
+      escFromGift = false;
+      event.stopPropagation();
     },
     true
   );
