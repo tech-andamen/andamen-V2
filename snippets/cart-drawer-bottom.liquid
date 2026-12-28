@@ -82,7 +82,7 @@
 
   {%- if settings.cart_usps -%}
     <ul class="bag-bottom__links" role="list">
-      {%- for i in (1..4) -%}
+      {%- for i in (1..2) -%}
         {%- liquid
           assign label_key = 'bag_bottom_service_' | append: i | append: '_label'
           assign link_key = 'bag_bottom_service_' | append: i | append: '_link'
@@ -93,8 +93,6 @@
                 assign service_link = '/pages/returns-exchanges-cancellation'
               when 2
                 assign service_link = '/pages/contact-us'
-              when 4
-                assign service_link = '/pages/reviews-1'
             endcase
           endif
         -%}

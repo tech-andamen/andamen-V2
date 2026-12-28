@@ -54,7 +54,7 @@
               </svg>
             </button>
           </div>
-          {%- if settings.new_offers and settings.cart_offers -%}
+          {%- if settings.new_offers and settings.cart_offers and settings.upsell_offer and settings.cart_upsell -%}
             {%- render 'cart-drawer-offers' -%}
           {%- endif -%}
         {%- endif -%}
@@ -73,14 +73,6 @@
                   {%- endfor -%}
                 </div>
               </div>
-              {%- if settings.cart_tote and settings.tote_content != blank and customer and customer.orders_count == 0 -%}
-                <p class="bag-tote">
-                  <svg width="20" height="22" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
-                    <path d="M1 11h30l-2 24H3zM9 11V8a7 7 0 0 1 14 0v3"/>
-                  </svg>
-                  <span>{{ settings.tote_content | escape }}</span>
-                </p>
-              {%- endif -%}
             {%- endif -%}
             <p id="CartDrawer-LiveRegionText" class="visually-hidden" role="status"></p>
             <p id="CartDrawer-LineItemStatus" class="visually-hidden" aria-hidden="true" role="status">

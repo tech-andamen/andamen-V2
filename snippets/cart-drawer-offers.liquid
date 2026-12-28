@@ -1,7 +1,6 @@
 {% doc %}
-  Renders the benefits strip of the side cart: spend levels with a progress bar, the coupon code and its terms.
-  If the spend levels are off, the backup coupon shows instead.
-  Levels, codes, labels and colours come from Theme settings > Side cart - offers.
+  Renders the benefits strip of the side cart: the amount left for the next offer and three progress segments.
+  Levels come from Theme settings > Side cart - offers.
 
   @example
   {% render 'cart-drawer-offers' %}
@@ -9,198 +8,59 @@
 
 {%- liquid
   assign cart_total = cart.total_price
-  assign use_levels = false
-  if settings.upsell_offer and settings.cart_upsell and settings.upsell_l1_code != blank and settings.upsell_l1_discount != blank and settings.upsell_l1_amount != blank
-    assign use_levels = true
-  endif
-
-  assign code = ''
   assign next_amount = 0
-  assign show_strip = false
+  assign previous_reached = true
+-%}
 
-  if use_levels
-    assign show_strip = true
-    for i in (1..3)
-      assign code_key = 'upsell_l' | append: i | append: '_code'
-      assign discount_key = 'upsell_l' | append: i | append: '_discount'
+{%- capture levels -%}
+  {%- for i in (1..3) -%}
+    {%- liquid
       assign amount_key = 'upsell_l' | append: i | append: '_amount'
-      if settings[code_key] != blank and settings[discount_key] != blank and settings[amount_key] != blank
+      assign discount_key = 'upsell_l' | append: i | append: '_discount'
+    -%}
+    {%- if settings[amount_key] != blank and settings[discount_key] != blank -%}
+      {%- liquid
         assign level_amount = settings[amount_key] | times: 100
         assign level_discount = settings[discount_key] | times: 100
+        assign reached = false
+        assign progress = 0
         if cart_total >= level_amount
-          assign code = settings[code_key]
-          assign code_discount = level_discount
-          assign code_amount = level_amount
-        elsif next_amount == 0
+          assign reached = true
+          assign progress = 100
+        elsif previous_reached
+          assign progress = cart_total | times: 100 | divided_by: level_amount
           assign next_amount = level_amount
           assign next_discount = level_discount
         endif
-      endif
-    endfor
-  elsif settings.ab_offer1 and settings.ab_offer1_code != blank
-    case settings.ab_offer1_act
-      when 'all'
-        assign show_strip = true
-      when 'guest'
-        if customer == null
-          assign show_strip = true
-        endif
-      when 'customer'
-        if customer
-          assign show_strip = true
-        endif
-      when 'newcustomer'
-        if customer and customer.orders_count == 0
-          assign show_strip = true
-        endif
-    endcase
-    if show_strip
-      assign code = settings.ab_offer1_code
-      assign code_discount = cart_total | times: settings.ab_offer1_discount | divided_by: 100
-      assign discount_cap = settings.ab_offer1_cap | default: 0 | times: 100
-      if discount_cap > 0
-        assign code_discount = code_discount | at_most: discount_cap
-      endif
-    endif
-  endif
-
-  assign add_more_link = settings.bag_offers_add_link | default: settings.cart_drawer_collection.url | default: '/collections/bestsellers'
--%}
-
-{%- if show_strip -%}
-  <details class="bag-offers" data-bag-offers open>
-    <summary>
-      <span class="bag-offers__heading">
-        <span class="bag-offers__title">{{ settings.ab_title | default: 'Available benefits' | escape }}</span>
-        {%- if next_amount > 0 -%}
-          <span class="bag-offers__message">
-            Spend <strong>{{ next_amount | minus: cart_total | money_without_trailing_zeros }}</strong> more to unlock <strong>{{ next_discount | money_without_trailing_zeros }}</strong> off.
-          </span>
-        {%- endif -%}
-      </span>
-      <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
-        <path d="M1 1l5 5 5-5"/>
-      </svg>
-    </summary>
-
-    <div class="bag-offers__panel">
-      {%- if use_levels -%}
-        <ul class="bag-offers__levels" role="list">
-          {%- assign previous_reached = true -%}
-          {%- for i in (1..3) -%}
-            {%- liquid
-              assign code_key = 'upsell_l' | append: i | append: '_code'
-              assign discount_key = 'upsell_l' | append: i | append: '_discount'
-              assign amount_key = 'upsell_l' | append: i | append: '_amount'
-            -%}
-            {%- if settings[code_key] != blank and settings[discount_key] != blank and settings[amount_key] != blank -%}
-              {%- liquid
-                assign level_amount = settings[amount_key] | times: 100
-                assign level_discount = settings[discount_key] | times: 100
-                assign reached = false
-                assign progress = 0
-                if cart_total >= level_amount
-                  assign reached = true
-                  assign progress = 100
-                elsif previous_reached
-                  assign progress = cart_total | times: 100 | divided_by: level_amount
-                endif
-                assign previous_reached = reached
-              -%}
-              <li class="bag-offers__level{% if reached %} bag-offers__level--reached{% endif %}">
-                <span class="bag-offers__bar" style="--progress: {{ progress }}%"></span>
-                <span class="bag-offers__label">
-                  {%- if reached -%}
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
-                      <path d="M1.5 6.5l3 3 6-7"/>
-                    </svg>
-                    <span class="visually-hidden">Unlocked:</span>
-                  {%- else -%}
-                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" focusable="false">
-                      <path d="M2 5.5h8v5.5H2zM3.8 5.5V3.4a2.2 2.2 0 0 1 4.4 0v2.1"/>
-                    </svg>
-                    <span class="visually-hidden">Locked:</span>
-                  {%- endif -%}
-                  <span>{{ level_discount | money_without_trailing_zeros }} off</span>
-                </span>
-              </li>
+        assign previous_reached = reached
+      -%}
+      <li class="bag-offers__level{% if reached %} bag-offers__level--reached{% endif %}">
+        <span class="bag-offers__bar" style="--progress: {{ progress }}%"></span>
+        <span class="bag-offers__label">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" focusable="false">
+            {%- if reached -%}
+              <path d="M1.5 6.5l3 3 6-7"/>
+            {%- else -%}
+              <path d="M2 5.5h8v5.5H2zM3.8 5.5V3.4a2.2 2.2 0 0 1 4.4 0v2.1"/>
             {%- endif -%}
-          {%- endfor -%}
-        </ul>
-      {%- endif -%}
-
-      {%- if code != blank -%}
-        <div class="bag-offers__coupon">
-          <div>
-            <span class="bag-offers__small">{{ settings.bag_offers_code_label | default: 'Use code at checkout' | escape }}</span>
-            <button
-              type="button"
-              class="bag-offers__code"
-              data-bag-copy="{{ code | escape }}"
-              data-copied="{{ settings.bag_offers_copied_label | default: 'Code Copied' | escape }}"
-            >
-              <span class="visually-hidden">Copy code:</span>
-              <span data-bag-copy-text aria-live="polite">{{ code | escape }}</span>
-              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true" focusable="false">
-                <path d="M4 4h8v8H4zM9 4V1H1v8h3"/>
-              </svg>
-            </button>
-          </div>
-          <div class="bag-offers__pay">
-            <span class="bag-offers__small">{{ settings.bag_offers_pay_label | default: 'You pay' | escape }}</span>
-            <strong>{{ cart_total | minus: code_discount | at_least: 0 | money_without_trailing_zeros }}</strong>
-          </div>
-        </div>
-        {%- if use_levels == false -%}
-          <p class="bag-offers__small">Discounts will be calculated at checkout.</p>
-        {%- endif -%}
-      {%- endif -%}
-
-      <div class="bag-offers__links">
-        {%- if code != blank -%}
-          <button type="button" class="bag-offers__terms" data-bag-terms-open aria-haspopup="dialog">
-            {{- settings.bag_offers_terms_label | default: 'T&C' | escape -}}
-          </button>
-        {%- endif -%}
-        {%- if next_amount > 0 -%}
-          <a class="bag-offers__add" href="{{ add_more_link }}">{{ settings.bag_offers_add_label | default: 'Add More' | escape }}</a>
-        {%- endif -%}
-      </div>
-    </div>
-  </details>
-
-  {%- if code != blank -%}
-    <dialog class="bag-terms" data-bag-terms aria-labelledby="BagTermsTitle">
-      <div class="bag-terms__header">
-        <h3 id="BagTermsTitle">{{ code | escape }} - Terms &amp; Conditions</h3>
-        <button
-          type="button"
-          class="bag-terms__close"
-          data-bag-terms-close
-          aria-label="{{ settings.bag_offers_close_label | default: 'Close' | escape }}"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true" focusable="false">
-            <path d="M1 1l14 14M15 1L1 15"/>
           </svg>
-        </button>
-      </div>
-      <div class="bag-terms__content">
-        {%- if use_levels -%}
-          {%- assign terms = settings.bag_offers_terms | newline_to_br | split: '<br />' -%}
-          <p>Get <strong>{{ code_discount | money_without_trailing_zeros }} off</strong> with code <strong>{{ code | escape }}</strong> at checkout</p>
-          <ol>
-            <li>Minimum order value of {{ code_amount | money_without_trailing_zeros }} is required.</li>
-            {%- for term in terms -%}
-              {%- assign term_text = term | strip -%}
-              {%- if term_text != blank -%}
-                <li>{{ term_text | escape }}</li>
-              {%- endif -%}
-            {%- endfor -%}
-          </ol>
-        {%- else -%}
-          {{ settings.ab_offer1_tnc }}
-        {%- endif -%}
-      </div>
-    </dialog>
-  {%- endif -%}
+          <span class="visually-hidden">{% if reached %}Unlocked:{% else %}Locked:{% endif %}</span>
+          <span>{{ level_discount | money_without_trailing_zeros }} off</span>
+        </span>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if levels != blank -%}
+  <div class="bag-offers">
+    {%- if next_amount > 0 -%}
+      <p class="bag-offers__message">
+        Spend <strong>{{ next_amount | minus: cart_total | money_without_trailing_zeros }}</strong> more to unlock <strong>{{ next_discount | money_without_trailing_zeros }}</strong> off
+      </p>
+    {%- endif -%}
+    <ul class="bag-offers__levels" role="list">
+      {{ levels }}
+    </ul>
+  </div>
 {%- endif -%}
