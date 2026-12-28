@@ -430,6 +430,49 @@ document.addEventListener('click', async (event) => {
   codeButton.copyTimer = setTimeout(() => (label.textContent = code), 2000);
 });
 
+// The discount popup also opens by itself when the cart reaches a new offer level.
+// The level is remembered for the visit, so the same coupon does not open again on every page.
+{
+  const LEVEL_KEY = 'bag_offer_level';
+  const drawer = document.querySelector('cart-drawer');
+  let level = 0;
+  try {
+    level = Number(sessionStorage.getItem(LEVEL_KEY)) || 0;
+  } catch {}
+  let openPopup = null;
+  let timer;
+
+  const checkLevel = () => {
+    if (!drawer.classList.contains('active')) return;
+    const popup = drawer.querySelector('[data-bag-offer-auto]');
+
+    // Adding a product redraws the side cart twice. Bring the popup back if the second redraw removed it.
+    const wasRemoved = openPopup?.open && !openPopup.isConnected;
+    if (openPopup && !openPopup.isConnected) openPopup = null;
+
+    const newLevel = Number(popup?.dataset.bagOfferAuto) || 0;
+    const isUnlocked = newLevel > level;
+    if ((isUnlocked || (wasRemoved && popup)) && !popup.open) {
+      // Wait while another popup is open.
+      if (drawer.querySelector('dialog[open]')) return;
+      popup.showModal();
+      openPopup = popup;
+    }
+    level = newLevel;
+    try {
+      sessionStorage.setItem(LEVEL_KEY, level);
+    } catch {}
+  };
+
+  if (drawer) {
+    // A short wait lets the side cart slide in and finish its redraw first.
+    new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(checkLevel, 400);
+    }).observe(drawer, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  }
+}
+
 // Gift wrap row: opens the popup of the Wrapped app, which lives inside the app's own block.
 {
   const getGiftBlock = () => document.querySelector('cart-drawer [data-bag-gift] wrapped-gift-block');

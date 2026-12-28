@@ -1677,6 +1677,7 @@
       {"type": "text", "id": "upsell_l3_discount", "label": "Level 3 discount", "default": "2000"},
       {"type": "text", "id": "upsell_l3_code", "label": "Level 3 code", "default": "EASYDRESSING"},
       {"type": "header", "content": "Offers: Discount popup", "info": "Opens from the offer strip once level 1 is reached."},
+      {"type": "checkbox", "id": "bag_offer_auto", "label": "Open by itself when a new level is reached", "default": true},
       {"type": "text", "id": "bag_offer_title", "label": "Title", "default": "Discount codes"},
       {"type": "text", "id": "bag_offer_text", "label": "Text", "default": "Use code at checkout."},
       {"type": "text", "id": "bag_offer_hint", "label": "Text under the code", "default": "Tap the code to copy it"},
