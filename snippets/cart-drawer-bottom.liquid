@@ -1,0 +1,113 @@
+{% doc %}
+  Renders the bottom of the side cart: total, bill summary, checkout button and service links.
+  Labels, links and colours come from Theme settings > Side cart - bottom.
+
+  @example
+  {% render 'cart-drawer-bottom' %}
+{% enddoc %}
+
+{%- liquid
+  assign product_total = 0
+  assign items_total = 0
+  for item in cart.items
+    assign old_line_price = item.variant.compare_at_price | default: 0 | at_least: item.original_price | times: item.quantity
+    assign product_total = product_total | plus: old_line_price
+    assign items_total = items_total | plus: item.final_line_price
+  endfor
+  assign savings = product_total | minus: items_total
+-%}
+
+<div class="cart-drawer__footer bag-bottom">
+  <div class="bag-bottom__bar">
+    <details class="bag-bottom__bill" data-bag-menu>
+      <summary>
+        <span class="bag-bottom__total-label">{{ settings.bag_bottom_total_label | default: 'Estimated total' | escape }}</span>
+        <span class="bag-bottom__total">
+          {{ cart.total_price | money_without_trailing_zeros }}
+          <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
+            <path d="M1 7l5-5 5 5"/>
+          </svg>
+        </span>
+        <span class="visually-hidden">{{ settings.bag_bottom_bill_title | default: 'Bill summary' | escape }}</span>
+      </summary>
+      <div class="bag-bottom__panel">
+        <h3 class="bag-bottom__panel-title">{{ settings.bag_bottom_bill_title | default: 'Bill summary' | escape }}</h3>
+        <dl>
+          <div>
+            <dt>{{ settings.bag_bottom_product_total_label | default: 'Product Total' | escape }}</dt>
+            <dd>{{ product_total | money_without_trailing_zeros }}</dd>
+          </div>
+          {%- if savings > 0 -%}
+            <div class="bag-bottom__saving">
+              <dt>{{ settings.bag_bottom_savings_label | default: 'Your Savings' | escape }}</dt>
+              <dd>&minus;{{ savings | money_without_trailing_zeros }}</dd>
+            </div>
+          {%- endif -%}
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <div class="bag-bottom__saving">
+              <dt>{{ discount.title | escape }}</dt>
+              <dd>&minus;{{ discount.total_allocated_amount | money_without_trailing_zeros }}</dd>
+            </div>
+          {%- endfor -%}
+          <div>
+            <dt>{{ settings.bag_bottom_shipping_label | default: 'Shipping' | escape }}</dt>
+            <dd>{{ settings.bag_bottom_shipping_value | default: 'FREE' | escape }}</dd>
+          </div>
+          <div class="bag-bottom__grand-total">
+            <dt>{{ settings.bag_bottom_grand_total_label | default: 'Total' | escape }}</dt>
+            <dd>{{ cart.total_price | money_without_trailing_zeros }}</dd>
+          </div>
+        </dl>
+        {%- if settings.bag_bottom_tax_note != blank -%}
+          <p class="bag-bottom__tax-note">{{ settings.bag_bottom_tax_note | escape }}</p>
+        {%- endif -%}
+      </div>
+    </details>
+
+    <div class="cart__ctas">
+      <button
+        type="submit"
+        id="CartDrawer-Checkout"
+        class="cart__checkout-button button"
+        name="checkout"
+        form="CartDrawer-Form"
+        {% if cart == empty %}
+          disabled
+        {% endif %}
+      >
+        {{ settings.bag_bottom_checkout_label | default: 'Checkout' | escape }}
+      </button>
+    </div>
+  </div>
+
+  {%- if settings.cart_usps -%}
+    <ul class="bag-bottom__links" role="list">
+      {%- for i in (1..4) -%}
+        {%- liquid
+          assign label_key = 'bag_bottom_service_' | append: i | append: '_label'
+          assign link_key = 'bag_bottom_service_' | append: i | append: '_link'
+          assign service_link = settings[link_key]
+          if service_link == blank
+            case i
+              when 1
+                assign service_link = '/pages/returns-exchanges-cancellation'
+              when 2
+                assign service_link = '/pages/contact-us'
+              when 4
+                assign service_link = '/pages/reviews-1'
+            endcase
+          endif
+        -%}
+        {%- if settings[label_key] != blank -%}
+          <li>
+            {%- if service_link != blank -%}
+              <a class="bag-bottom__link" href="{{ service_link }}">{{ settings[label_key] | escape }}</a>
+            {%- else -%}
+              <span class="bag-bottom__link">{{ settings[label_key] | escape }}</span>
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+</div>
