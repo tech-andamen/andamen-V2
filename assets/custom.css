@@ -1353,7 +1353,7 @@ cart-drawer:not(.is-empty) .drawer__footer {
 
 /* Side cart: sizes and places from the UI 2.6 picture */
 .cart-drawer .bag-items__header {
-  min-height: 68px;
+  min-height: 66px;
   border-bottom: 0;
 }
 
@@ -1362,7 +1362,7 @@ cart-drawer:not(.is-empty) .drawer__footer {
 }
 
 .bag-pin {
-  padding: 0 28px 10px;
+  padding: 2px 28px 10px;
 }
 
 .bag-pin__bar {
