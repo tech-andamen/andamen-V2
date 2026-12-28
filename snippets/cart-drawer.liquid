@@ -54,6 +54,9 @@
               </svg>
             </button>
           </div>
+          {%- if settings.bag_pin_show -%}
+            {%- render 'cart-drawer-pin' -%}
+          {%- endif -%}
           {%- if settings.new_offers and settings.cart_offers and settings.upsell_offer and settings.cart_upsell -%}
             {%- render 'cart-drawer-offers' -%}
           {%- endif -%}

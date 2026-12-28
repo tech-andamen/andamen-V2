@@ -1,0 +1,92 @@
+{% doc %}
+  Renders the delivery bar of the side cart and the check delivery popup.
+  Labels and colours come from Theme settings > Side cart - delivery. The logic is in assets/custom.js.
+
+  @example
+  {% render 'cart-drawer-pin' %}
+{% enddoc %}
+
+<div
+  class="bag-pin"
+  id="ndd_check"
+  data-bag-pin
+  data-text-prompt="{{ settings.bag_pin_prompt | default: 'Enter pin code to check delivery' | escape }}"
+  data-text-loading="{{ settings.bag_pin_loading | default: 'Checking delivery' | escape }}"
+  data-text-date="{{ settings.bag_pin_date | default: 'Get it by' | escape }}"
+  data-text-standard="{{ settings.bag_pin_standard | default: 'Delivery in 3 to 5 days' | escape }}"
+  data-text-scheduled="{{ settings.bag_pin_scheduled | default: 'Scheduled for' | escape }}"
+  data-text-unavailable="{{ settings.bag_pin_unavailable | default: 'EDD Not Available' | escape }}"
+  data-text-invalid="{{ settings.bag_pin_invalid | default: 'Invalid Pincode' | escape }}"
+  data-text-format="{{ settings.bag_pin_format | default: 'Please enter a valid 6-digit pincode.' | escape }}"
+>
+  <button type="button" class="bag-pin__bar" data-bag-pin-open aria-haspopup="dialog">
+    <span class="bag-pin__icon">
+      <svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false">
+        <path d="M9 21S1 14 1 8.5a8 8 0 0 1 16 0C17 14 9 21 9 21z"/><circle cx="9" cy="8.5" r="2.8"/>
+      </svg>
+    </span>
+    <span class="bag-pin__text" id="saved-pincode-display" data-bag-pin-text>
+      {{- settings.bag_pin_prompt | default: 'Enter pin code to check delivery' | escape -}}
+    </span>
+    <span class="bag-pin__check">{{ settings.bag_pin_check_label | default: 'Check' | escape }}</span>
+  </button>
+
+  <dialog class="bag-pin__popup" data-bag-pin-popup aria-labelledby="BagPinTitle">
+    <button
+      type="button"
+      class="bag-pin__close"
+      data-bag-pin-close
+      aria-label="{{ settings.bag_pin_close_label | default: 'Close' | escape }}"
+    >
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+        <path d="M1 1l14 14M15 1L1 15"/>
+      </svg>
+    </button>
+    <div class="bag-pin__sheet">
+      <h3 id="BagPinTitle">{{ settings.bag_pin_title | default: 'Check delivery' | escape }}</h3>
+      <form class="bag-pin__form" data-bag-pin-form novalidate>
+        <input
+          type="text"
+          inputmode="numeric"
+          id="pincode"
+          maxlength="6"
+          autocomplete="postal-code"
+          placeholder="{{ settings.bag_pin_placeholder | default: 'Enter pin code' | escape }}"
+          aria-label="{{ settings.bag_pin_placeholder | default: 'Enter pin code' | escape }}"
+          aria-describedby="BagPinError BagPinNote"
+          autofocus
+        >
+        <button type="submit" id="check_Pincode">{{ settings.bag_pin_button_label | default: 'Check delivery' | escape }}</button>
+      </form>
+      <p class="bag-pin__error" id="BagPinError" data-bag-pin-error role="alert"></p>
+      <p class="bag-pin__note" id="BagPinNote">{{ settings.bag_pin_note | default: 'Order by 2 pm for earliest delivery' | escape }}</p>
+      <ul class="bag-pin__results" role="list" aria-live="polite">
+        {%- for item in cart.items -%}
+          {%- liquid
+            assign send_on = ''
+            assign is_gift_card = false
+            if item.product.gift_card? or item.sku contains 'ANDGC'
+              assign is_gift_card = true
+              assign send_on = item.properties['Send on']
+            endif
+          -%}
+          {%- comment -%} Gift boxes have no delivery date of their own. {%- endcomment -%}
+          {%- unless item.product.handle contains 'gift-wrap' -%}
+            <li
+              class="delivery--info"
+              variant-sku="{{ item.sku | escape }}"
+              data-bag-pin-row
+              {% if is_gift_card %}
+                data-send-on="{{ send_on | escape }}"
+              {% endif %}
+              hidden
+            >
+              <span>{{ item.product.title | escape }}</span>
+              <span data-bag-pin-result></span>
+            </li>
+          {%- endunless -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </dialog>
+</div>

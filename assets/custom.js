@@ -68,3 +68,294 @@ document.addEventListener('shopify:cart:error', async (event) => {
     trapFocus(drawer, drawer.querySelector(`#CartDrawer-Item-${line} [name="plus"]`));
   }
 });
+
+// Pin code check and delivery dates in the side cart.
+// Uses the same browser storage names as the product page check, so both share the pin code and dates.
+{
+  const PIN_KEY = 'user_pincode';
+  const DATES_KEY = 'andamen_edd_cache_v1';
+  const DATES_MAX_AGE = 30 * 60 * 1000;
+  const STANDARD = 'STD';
+  const INVALID = 'INVALID';
+
+  const drawer = document.querySelector('cart-drawer');
+  const getRoot = () => drawer.querySelector('[data-bag-pin]');
+  const getRows = () => [...drawer.querySelectorAll('[data-bag-pin-row]')];
+  const getSkus = () => [
+    ...new Set(getRows().filter((row) => !('sendOn' in row.dataset)).map((row) => row.getAttribute('variant-sku'))),
+  ];
+
+  // Storage can be blocked in private windows. The check then still works, but nothing is saved.
+  const read = (storageName, key) => {
+    try {
+      return window[storageName].getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  const write = (storageName, key, value) => {
+    try {
+      window[storageName].setItem(key, value);
+    } catch {}
+  };
+
+  const isPin = (pin) => /^[1-9]\d{5}$/.test(pin);
+  let currentPin = (read('localStorage', PIN_KEY) || '').trim();
+  let fresh = {}; // Results of the last check, by SKU.
+  let lastCheck = 0;
+
+  const readDates = () => {
+    try {
+      return JSON.parse(read('localStorage', DATES_KEY)) || {};
+    } catch {
+      return {};
+    }
+  };
+  const isRecent = (entry) =>
+    Date.now() - entry.t < DATES_MAX_AGE && new Date(entry.t).toDateString() === new Date().toDateString();
+  const savedResult = (pin, sku) => {
+    const entry = readDates()[`${pin}|${sku}`];
+    return entry && isRecent(entry) ? entry.d : undefined;
+  };
+  const saveResults = (pin, results) => {
+    const dates = Object.fromEntries(Object.entries(readDates()).filter(([, entry]) => isRecent(entry)));
+    Object.entries(results).forEach(([sku, result]) => {
+      if (result) dates[`${pin}|${sku}`] = { d: result, t: Date.now() };
+    });
+    write('localStorage', DATES_KEY, JSON.stringify(dates));
+  };
+
+  // India Post: true (exists), false (does not exist) or null (no answer within 4 seconds).
+  const pinExists = async (pin) => {
+    const saved = read('sessionStorage', `pin_valid_${pin}`);
+    if (saved) return saved === '1';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch(`https://api.postalpincode.in/pincode/${pin}`, { signal: controller.signal });
+      const [result] = await response.json();
+      const exists = result.Status === 'Success' && result.PostOffice?.length > 0;
+      if (!exists && !['Error', '404'].includes(result.Status)) return null;
+      write('sessionStorage', `pin_valid_${pin}`, exists ? '1' : '0');
+      return exists;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  // Result for each SKU: a date, STANDARD, INVALID, or null when the delivery service has no answer.
+  const lookUp = async (pin, skus) => {
+    const results = Object.fromEntries(skus.map((sku) => [sku, null]));
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      if (skus.length) {
+        const response = await fetch('/apps/andamen/delivery-timeline-v-shopify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pincode: pin, ndd: false, variantSkuList: skus }),
+          signal: controller.signal,
+        });
+        const { data } = response.ok ? await response.json() : {};
+        skus.forEach((sku) => {
+          const item = data?.[sku];
+          if (item) results[sku] = (item.status === true && item.data?.[0]?.bufferedDeliveryDate) || STANDARD;
+        });
+      }
+    } catch {
+      // Every SKU keeps null.
+    } finally {
+      clearTimeout(timer);
+    }
+
+    const hasDate = skus.some((sku) => results[sku] && results[sku] !== STANDARD);
+    if (!hasDate && (await pinExists(pin)) === false) skus.forEach((sku) => (results[sku] = INVALID));
+    return results;
+  };
+
+  const formatDay = (value) => {
+    const date = new Date(value);
+    return isNaN(date) ? '' : date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+  };
+
+  const resultText = (text, result) => {
+    if (result === STANDARD) return text.textStandard;
+    if (result === INVALID) return text.textInvalid;
+    return result ? `${text.textDate} ${formatDay(result)}` : text.textUnavailable;
+  };
+
+  // The bar shows one result for the whole bag: the latest one, so the promise holds for every item.
+  const latestResult = (results) => {
+    const time = (result) => (result === STANDARD ? Date.now() + 5 * 24 * 60 * 60 * 1000 : new Date(result).getTime());
+    return results.filter(Boolean).sort((a, b) => time(b) - time(a))[0] || null;
+  };
+
+  const paint = () => {
+    const root = getRoot();
+    if (!root) return;
+    const text = root.dataset;
+    const results = [];
+    let scheduled = '';
+
+    getRows().forEach((row) => {
+      const label = row.querySelector('[data-bag-pin-result]');
+      if ('sendOn' in row.dataset) {
+        const day = formatDay(row.dataset.sendOn);
+        if (day) scheduled = `${text.textScheduled} ${day}`;
+        label.textContent = scheduled;
+        row.hidden = !day;
+        return;
+      }
+      const sku = row.getAttribute('variant-sku');
+      const result = sku in fresh ? fresh[sku] : savedResult(currentPin, sku);
+      results.push(result);
+      row.hidden = !currentPin || result === undefined;
+      if (row.hidden) return;
+      label.textContent = resultText(text, result);
+      label.classList.toggle('bag-pin__result--none', !result);
+    });
+
+    let barText = text.textPrompt;
+    if (!results.length && scheduled) barText = scheduled;
+    else if (currentPin && results.includes(undefined)) barText = `${text.textLoading} · ${currentPin}`;
+    else if (currentPin && results.length) barText = `${resultText(text, latestResult(results))} · ${currentPin}`;
+    root.querySelector('[data-bag-pin-text]').textContent = barText;
+  };
+
+  // Checks a pin code. It is saved only when it exists. Returns false for a pin code that does not exist.
+  const check = async (pin) => {
+    const checkId = ++lastCheck;
+    const skus = getSkus();
+    const results = await lookUp(pin, skus);
+    if (checkId !== lastCheck) return true;
+
+    const exists = skus.length ? !Object.values(results).includes(INVALID) : (await pinExists(pin)) !== false;
+    if (exists) {
+      currentPin = pin;
+      write('localStorage', PIN_KEY, pin);
+      saveResults(pin, results);
+      // If the delivery service failed, keep a date that was already saved.
+      fresh = Object.fromEntries(skus.map((sku) => [sku, results[sku] ?? savedResult(pin, sku) ?? null]));
+    } else if (pin === currentPin) {
+      currentPin = '';
+      fresh = {};
+      try {
+        localStorage.removeItem(PIN_KEY);
+      } catch {}
+    }
+    paint();
+    return exists;
+  };
+
+  const showError = (message) => {
+    const root = getRoot();
+    root.querySelector('[data-bag-pin-error]').textContent = message;
+    root.querySelector('#pincode').setAttribute('aria-invalid', message !== '');
+  };
+
+  if (drawer) {
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('[data-bag-pin-open]')) {
+        const input = getRoot().querySelector('#pincode');
+        input.value = currentPin;
+        showError('');
+        getRoot().querySelector('[data-bag-pin-popup]').showModal();
+        input.select();
+      }
+      // The X, or a click on the dark area around the popup.
+      if (event.target.closest('[data-bag-pin-close]') || event.target.matches('[data-bag-pin-popup]')) {
+        event.target.closest('[data-bag-pin-popup]').close();
+      }
+    });
+
+    document.addEventListener('input', (event) => {
+      if (event.target.id === 'pincode') event.target.value = event.target.value.replace(/\D/g, '');
+    });
+
+    // Capture phase: the side cart treats every change and submit inside it as a quantity change.
+    document.addEventListener(
+      'change',
+      (event) => {
+        if (event.target.id === 'pincode') event.stopPropagation();
+      },
+      true
+    );
+    document.addEventListener(
+      'submit',
+      async (event) => {
+        if (!event.target.matches('[data-bag-pin-form]')) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const input = event.target.querySelector('#pincode');
+        const button = event.target.querySelector('#check_Pincode');
+        if (button.getAttribute('aria-disabled') === 'true') return;
+
+        const pin = input.value.trim();
+        const { textFormat, textInvalid } = getRoot().dataset;
+        showError(isPin(pin) ? '' : textFormat);
+        if (!isPin(pin)) return;
+
+        button.setAttribute('aria-disabled', 'true');
+        const exists = await check(pin);
+        button.removeAttribute('aria-disabled');
+        if (exists) {
+          input.blur();
+        } else {
+          showError(textInvalid);
+          input.select();
+        }
+      },
+      true
+    );
+
+    // Esc closes only the popup, not the side cart behind it.
+    let escClosedPopup = false;
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.code === 'Escape') escClosedPopup = Boolean(drawer.querySelector('[data-bag-pin-popup][open]'));
+      },
+      true
+    );
+    document.addEventListener(
+      'keyup',
+      (event) => {
+        if (event.code !== 'Escape' || !escClosedPopup) return;
+        event.stopPropagation();
+        escClosedPopup = false;
+      },
+      true
+    );
+
+    // Show saved dates at once after each redraw, and check again each time the side cart opens.
+    let paintedRoot;
+    let wasOpen = false;
+    const sync = () => {
+      const root = getRoot();
+      const isOpen = drawer.classList.contains('active');
+      const justOpened = isOpen && !wasOpen;
+      const redrawn = root && root !== paintedRoot;
+      wasOpen = isOpen;
+      paintedRoot = root;
+      if (justOpened) {
+        const pin = (read('localStorage', PIN_KEY) || '').trim();
+        if (pin && pin !== currentPin) fresh = {};
+        currentPin = pin || currentPin;
+        if (!isPin(currentPin)) currentPin = '';
+      }
+      if (!justOpened && !redrawn) return;
+      paint();
+      const hasNewItem = getSkus().some((sku) => !(sku in fresh) && savedResult(currentPin, sku) === undefined);
+      if (isOpen && currentPin && getSkus().length && (justOpened || hasNewItem)) check(currentPin);
+    };
+    new MutationObserver(sync).observe(drawer, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    sync();
+  }
+}
