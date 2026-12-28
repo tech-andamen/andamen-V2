@@ -46,6 +46,7 @@
   class="cart-item bag-item{% if item.parent_relationship.parent != null %} cart-item__nested-line{% endif %}"
   role="listitem"
   pid="{{ item.product.id }}"
+  data-sku="{{ item.sku | escape }}"
 >
   <div class="bag-item__loader">{%- render 'loading-spinner' -%}</div>
 
@@ -84,6 +85,31 @@
             </svg>
           </summary>
           <div class="bag-item__menu-list">
+            {%- if customer -%}
+              {%- comment -%} The Flits app shows this and handles the click. {%- endcomment -%}
+              {%- assign wishlist_discount = item.product.compare_at_price_max | default: 0 | minus: item.product.price | at_least: 0 -%}
+              <div
+                class="flits-move-to-wishlist bag-item__wishlist"
+                style="display: none"
+                data-flits-product-handle="{{ item.product.handle }}"
+                data-flits-product-id="{{ item.product.id }}"
+                data-flits-product-title="{{ product_title }}"
+                data-flits-product-image="{{ item.product.featured_image | image_url }}"
+                data-flits-product-wsl-count="{{ item.product.metafields.Flits.wsl-count }}"
+                data-flits-product-price="{{ item.product.price }}"
+                data-flits-product-discount="{{ wishlist_discount }}"
+                data-flits-product-collections="{{ item.product.type | escape }}"
+                data-flits-product-sku="{{ item.product.selected_or_first_available_variant.sku | escape }}"
+                data-flits-product-variant="{{ item.product.selected_or_first_available_variant.title | escape }}"
+              >
+                {{- settings.bag_items_wishlist_label | default: 'Move to wishlist' | escape -}}
+              </div>
+              <div class="flits-cart-wl-wrap" data-flits-cart-wl="true">
+                <button type="button" class="flits-cart-wl-text-btn bag-item__wishlist" style="display: none">
+                  {{- settings.bag_items_wishlist_label | default: 'Move to wishlist' | escape -}}
+                </button>
+              </div>
+            {%- endif -%}
             <cart-remove-button id="CartDrawer-Remove-{{ line }}" data-index="{{ line }}">
               <button
                 type="button"

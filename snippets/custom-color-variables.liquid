@@ -6,7 +6,7 @@
 {% enddoc %}
 
 {%- liquid
-  assign screens = 'bag_empty:close,button,chip,view_all,card|bag_items:close,name,menu,remove,qty|bag_bottom:total,checkout,service|bag_pin:bar,check,button,close' | split: '|'
+  assign screens = 'bag_empty:close,button,chip,view_all,card|bag_items:close,name,menu,remove,wishlist,qty|bag_bottom:total,checkout,service|bag_pin:bar,check,button,close|bag_gift:row' | split: '|'
   assign parts = 'bg,text,border,hover_bg,hover_text,hover_border' | split: ','
 -%}
 {% style %}

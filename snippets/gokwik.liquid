@@ -1,0 +1,29 @@
+{% doc %}
+  Loads the GoKwik checkout. The merchant ID and environment come from Theme settings > GoKwik checkout.
+  The checkout button is in snippets/cart-drawer-bottom.liquid, and its logic is in assets/custom.js.
+
+  @example
+  {% render 'gokwik' %}
+{% enddoc %}
+
+{%- if settings.goEnable and settings.mid != blank -%}
+  {%- liquid
+    assign gokwik_host = 'pdp.gokwik.co'
+    if settings.envType == 'sandbox'
+      assign gokwik_host = 'sandbox.pdp.gokwik.co'
+    endif
+  -%}
+  <script>
+    window.merchantInfo = {
+      mid: {{ settings.mid | strip | json }},
+      environment: {{ settings.envType | default: 'production' | json }},
+      type: 'merchantInfo',
+      storeId: {{ shop.id | append: '' | json }},
+      fbpixel: {{ settings.fbpixel | default: '' | strip | json }},
+    };
+    window.productFormSelector = '';
+    // GoKwik can finish loading before custom.js runs, so remember it here.
+    window.addEventListener('gokwikLoaded', () => (window.gokwikIsLoaded = true), { once: true });
+  </script>
+  <script src="https://{{ gokwik_host }}/merchant-integration/build/merchant.integration.js?v4" defer></script>
+{%- endif -%}

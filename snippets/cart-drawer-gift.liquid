@@ -1,0 +1,43 @@
+{% doc %}
+  Renders the gift wrap row of the side cart. A click opens the popup of the Wrapped app.
+  The app puts its own block inside .gift--wrap--wrapper. The row stays hidden until that block is there.
+  The label and colours come from Theme settings > Side cart - gift wrap.
+
+  @example
+  {% render 'cart-drawer-gift' %}
+{% enddoc %}
+
+{%- liquid
+  assign has_product = false
+  assign has_gift_box = false
+  for item in cart.items
+    if item.product.handle contains 'gift-wrap'
+      assign has_gift_box = true
+    elsif item.product.gift_card? or item.sku contains 'ANDGC'
+      continue
+    else
+      assign has_product = true
+    endif
+  endfor
+-%}
+
+{%- if has_product or has_gift_box -%}
+  <div class="bag-gift" data-bag-gift>
+    <button
+      type="button"
+      class="bag-gift__row"
+      role="checkbox"
+      aria-checked="{{ has_gift_box }}"
+      aria-haspopup="dialog"
+      data-bag-gift-open
+    >
+      <span class="bag-gift__box">
+        <svg width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false">
+          <path d="M1 5l3.5 3.5L11 1"/>
+        </svg>
+      </span>
+      <span>{{ settings.bag_gift_label | default: 'Gift wrap this order' | escape }}</span>
+    </button>
+    <div class="gift--wrap--wrapper"></div>
+  </div>
+{%- endif -%}

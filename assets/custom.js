@@ -359,3 +359,101 @@ document.addEventListener('shopify:cart:error', async (event) => {
     sync();
   }
 }
+
+// Gift wrap row: opens the popup of the Wrapped app, which lives inside the app's own block.
+{
+  const getGiftBlock = () => document.querySelector('cart-drawer [data-bag-gift] wrapped-gift-block');
+
+  document.addEventListener('click', async (event) => {
+    const row = event.target.closest('[data-bag-gift-open]');
+    if (!row || row.getAttribute('aria-busy') === 'true') return;
+
+    // The app draws its button a moment after its block, so wait for it for up to 5 seconds.
+    const getLauncher = () =>
+      getGiftBlock()?.shadowRoot?.querySelector('gift-block-launcher:not([inert]) .gift-block__launcher');
+    row.setAttribute('aria-busy', 'true');
+    for (let tries = 0; tries < 25 && !getLauncher(); tries++) await new Promise((done) => setTimeout(done, 200));
+    row.removeAttribute('aria-busy');
+    getLauncher()?.click();
+  });
+
+  // Esc in the gift popup must not close the side cart behind it.
+  document.addEventListener(
+    'keyup',
+    (event) => {
+      if (event.code === 'Escape' && getGiftBlock()?.shadowRoot?.querySelector('dialog[open]')) event.stopPropagation();
+    },
+    true
+  );
+}
+
+// GoKwik checkout button: starts disabled, and works as soon as GoKwik has loaded.
+// Each redraw of the side cart brings a new disabled button, which is enabled straight away.
+{
+  const drawer = document.querySelector('cart-drawer');
+  const enableCheckout = () => {
+    if (!window.gokwikIsLoaded) return;
+    drawer.querySelectorAll('[data-gokwik-wait]').forEach((button) => {
+      button.removeAttribute('data-gokwik-wait');
+      button.disabled = false;
+    });
+  };
+
+  if (drawer?.querySelector('.gokwik-checkout')) {
+    window.addEventListener('gokwikLoaded', () => {
+      window.gokwikIsLoaded = true;
+      enableCheckout();
+    });
+    new MutationObserver(enableCheckout).observe(drawer, { childList: true, subtree: true });
+    enableCheckout();
+  }
+}
+
+// Checkout tracking: the same event as the current theme, with the delivery date of each item.
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('#ndd-tracking')) return;
+
+  const drawer = document.querySelector('cart-drawer');
+  const text = drawer.querySelector('[data-bag-pin]')?.dataset || {};
+  const dates = {};
+  drawer.querySelectorAll('[data-bag-pin-row]:not([hidden])').forEach((row) => {
+    dates[row.getAttribute('variant-sku')] = row
+      .querySelector('[data-bag-pin-result]')
+      .textContent.replace(text.textDate, '')
+      .replace(text.textScheduled, '')
+      .trim();
+  });
+
+  const products = [...drawer.querySelectorAll('.bag-item')].map((item) => {
+    const name = item.querySelector('.cart-item__name');
+    const sku = item.dataset.sku;
+    return { sku, name: name.textContent.trim(), link: name.getAttribute('href'), shipping_date: dates[sku] || '' };
+  });
+
+  let pincode = '';
+  try {
+    pincode = localStorage.getItem('user_pincode') || '';
+  } catch {}
+
+  const [day, month, year] = [
+    new Date().getDate(),
+    new Date().toLocaleDateString('en-US', { month: 'short' }),
+    new Date().getFullYear(),
+  ];
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: 'cart-drawer-edd-checkout',
+    current_date: `${day} ${month} ${year}`,
+    user_pincode: pincode,
+    cart_count: products.length,
+    cart_items: products,
+    items: products.map(({ sku, name, shipping_date }) => ({
+      item_id: sku,
+      item_name: name,
+      item_variant: sku,
+      item_category: 'cart drawer',
+      item_list_name: 'cart drawer',
+      shipping_date,
+    })),
+  });
+});

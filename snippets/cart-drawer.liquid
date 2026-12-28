@@ -76,6 +76,9 @@
                   {%- endfor -%}
                 </div>
               </div>
+              {%- if settings.gift_wrap -%}
+                {%- render 'cart-drawer-gift' -%}
+              {%- endif -%}
             {%- endif -%}
             <p id="CartDrawer-LiveRegionText" class="visually-hidden" role="status"></p>
             <p id="CartDrawer-LineItemStatus" class="visually-hidden" aria-hidden="true" role="status">

@@ -65,18 +65,41 @@
     </details>
 
     <div class="cart__ctas">
-      <button
-        type="submit"
-        id="CartDrawer-Checkout"
-        class="cart__checkout-button button"
-        name="checkout"
-        form="CartDrawer-Form"
-        {% if cart == empty %}
-          disabled
-        {% endif %}
-      >
-        {{ settings.bag_bottom_checkout_label | default: 'Checkout' | escape }}
-      </button>
+      {%- if settings.goEnable and settings.mid != blank -%}
+        <div id="ndd-tracking">
+          <div class="gokwik-checkout">
+            {%- comment -%} GoKwik uses the last element inside the button as its loader. {%- endcomment -%}
+            <button
+              type="button"
+              id="CartDrawer-Checkout"
+              class="cart__checkout-button button"
+              onclick="onCheckoutClick(this)"
+              data-gokwik-wait
+              data-ciq-zone="{{ template }}"
+              data-ciq-id="checkout"
+              data-ciq-label="Checkout"
+              data-ciq-target="{{ cart.items | map: 'product' | map: 'handle' | join: ',' }}"
+              disabled
+            >
+              <span>{{ settings.bag_bottom_checkout_label | default: 'Checkout' | escape }}</span>
+              <span class="bag-bottom__loader"></span>
+            </button>
+          </div>
+        </div>
+      {%- else -%}
+        <button
+          type="submit"
+          id="CartDrawer-Checkout"
+          class="cart__checkout-button button"
+          name="checkout"
+          form="CartDrawer-Form"
+          {% if cart == empty %}
+            disabled
+          {% endif %}
+        >
+          {{ settings.bag_bottom_checkout_label | default: 'Checkout' | escape }}
+        </button>
+      {%- endif -%}
     </div>
   </div>
 

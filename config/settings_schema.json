@@ -1547,6 +1547,14 @@
       {"type": "color", "id": "bag_items_remove_hover_bg", "label": "Hover background", "default": "#F5F2ED"},
       {"type": "color", "id": "bag_items_remove_hover_text", "label": "Hover text", "default": "#0C1A1F"},
       {"type": "color", "id": "bag_items_remove_hover_border", "label": "Hover border"},
+      {"type": "header", "content": "Move to wishlist", "info": "Shown by the Flits app to logged-in customers."},
+      {"type": "text", "id": "bag_items_wishlist_label", "label": "Label", "default": "Move to wishlist"},
+      {"type": "color", "id": "bag_items_wishlist_bg", "label": "Background", "default": "#FFFFFF"},
+      {"type": "color", "id": "bag_items_wishlist_text", "label": "Text", "default": "#0C1A1F"},
+      {"type": "color", "id": "bag_items_wishlist_border", "label": "Border"},
+      {"type": "color", "id": "bag_items_wishlist_hover_bg", "label": "Hover background", "default": "#F5F2ED"},
+      {"type": "color", "id": "bag_items_wishlist_hover_text", "label": "Hover text", "default": "#0C1A1F"},
+      {"type": "color", "id": "bag_items_wishlist_hover_border", "label": "Hover border"},
       {"type": "header", "content": "Quantity buttons"},
       {"type": "color", "id": "bag_items_qty_bg", "label": "Background"},
       {"type": "color", "id": "bag_items_qty_text", "label": "Text", "default": "#0C1A1F"},
@@ -1639,6 +1647,29 @@
       {"type": "color", "id": "bag_pin_close_hover_bg", "label": "Hover background", "default": "#F5F2ED"},
       {"type": "color", "id": "bag_pin_close_hover_text", "label": "Hover text", "default": "#0C1A1F"},
       {"type": "color", "id": "bag_pin_close_hover_border", "label": "Hover border"}
+    ]
+  },
+  {
+    "name": "Side cart - gift wrap",
+    "settings": [
+      {"type": "paragraph", "content": "The Wrapped app must be on: App embeds > Wrapped. The row shows once the app has loaded."},
+      {"type": "checkbox", "id": "gift_wrap", "label": "Show gift wrap row", "default": true},
+      {"type": "text", "id": "bag_gift_label", "label": "Label", "default": "Gift wrap this order"},
+      {"type": "color", "id": "bag_gift_row_bg", "label": "Background", "default": "#FFFFFF"},
+      {"type": "color", "id": "bag_gift_row_text", "label": "Text", "default": "#0C1A1F"},
+      {"type": "color", "id": "bag_gift_row_border", "label": "Border", "default": "#0C1A1F"},
+      {"type": "color", "id": "bag_gift_row_hover_bg", "label": "Hover background", "default": "#F5F2ED"},
+      {"type": "color", "id": "bag_gift_row_hover_text", "label": "Hover text", "default": "#0C1A1F"},
+      {"type": "color", "id": "bag_gift_row_hover_border", "label": "Hover border", "default": "#0C1A1F"}
+    ]
+  },
+  {
+    "name": "GoKwik checkout",
+    "settings": [
+      {"type": "checkbox", "id": "goEnable", "label": "Use GoKwik checkout", "info": "Also needs the merchant ID. Without it, the button opens the Shopify checkout.", "default": true},
+      {"type": "text", "id": "mid", "label": "Merchant ID"},
+      {"type": "select", "id": "envType", "label": "Environment", "options": [{"value": "production", "label": "Production"}, {"value": "sandbox", "label": "Sandbox"}], "default": "production"},
+      {"type": "text", "id": "fbpixel", "label": "Facebook pixel ID"}
     ]
   },
   {
