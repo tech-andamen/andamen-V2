@@ -105,7 +105,7 @@
                 {%- endif -%}
               </span>
               <span class="bag-empty__card-title">{{ card_label | escape }}</span>
-              <span class="bag-empty__card-price">{{ card_product.price | money_without_trailing_zeros }}</span>
+              <span class="bag-empty__card-price">{{ card_product.price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</span>
             </a>
           </li>
         {%- endif -%}

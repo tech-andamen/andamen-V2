@@ -45,7 +45,7 @@
             {%- endif -%}
           </svg>
           <span class="visually-hidden">{% if reached %}Unlocked:{% else %}Locked:{% endif %}</span>
-          <span>{{ level_discount | money_without_trailing_zeros }} off</span>
+          <span>{{ level_discount | money_without_trailing_zeros | replace: '₹ ', '₹' }} off</span>
         </span>
       </li>
     {%- endif -%}
@@ -56,7 +56,7 @@
   <div class="bag-offers">
     {%- if next_amount > 0 -%}
       <p class="bag-offers__message">
-        Spend <strong>{{ next_amount | minus: cart_total | money_without_trailing_zeros }}</strong> more to unlock <strong>{{ next_discount | money_without_trailing_zeros }}</strong> off
+        Spend {{ next_amount | minus: cart_total | money_without_trailing_zeros | replace: '₹ ', '₹' }} more to unlock {{ next_discount | money_without_trailing_zeros | replace: '₹ ', '₹' }} off
       </p>
     {%- endif -%}
     <ul class="bag-offers__levels" role="list">

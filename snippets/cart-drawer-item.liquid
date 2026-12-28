@@ -80,8 +80,8 @@
       {%- unless remove_locked -%}
         <details class="bag-item__menu" data-bag-menu>
           <summary aria-label="{{ settings.bag_items_menu_label | default: 'More options' | escape }}: {{ product_title }}">
-            <svg width="18" height="4" viewBox="0 0 18 4" fill="currentColor" aria-hidden="true" focusable="false">
-              <circle cx="2" cy="2" r="1.6"/><circle cx="9" cy="2" r="1.6"/><circle cx="16" cy="2" r="1.6"/>
+            <svg width="4" height="14" viewBox="0 0 4 14" fill="currentColor" aria-hidden="true" focusable="false">
+              <circle cx="2" cy="1.8" r="1.8"/><circle cx="2" cy="7" r="1.8"/><circle cx="2" cy="12.2" r="1.8"/>
             </svg>
           </summary>
           <div class="bag-item__menu-list">
@@ -129,11 +129,11 @@
       <div class="bag-item__price">
         {%- if old_line_price > item.final_line_price -%}
           <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
-          <span>{{ item.final_line_price | money_without_trailing_zeros }}</span>
+          <span>{{ item.final_line_price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</span>
           <span class="visually-hidden">{{ 'products.product.price.regular_price' | t }}</span>
-          <s class="bag-item__old-price">{{ old_line_price | money_without_trailing_zeros }}</s>
+          <s class="bag-item__old-price">{{ old_line_price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</s>
         {%- else -%}
-          <span>{{ item.final_line_price | money_without_trailing_zeros }}</span>
+          <span>{{ item.final_line_price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</span>
         {%- endif -%}
         {%- if item.variant.available and item.unit_price_measurement -%}
           {%- render 'unit-price', price: item.unit_price, measurement: item.unit_price_measurement -%}
