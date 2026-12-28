@@ -51,7 +51,8 @@
               {%- if shop.customer_accounts_enabled and customer == null -%}
                 <p class="cart__login-title h3">{{ 'sections.cart.login.title' | t }}</p>
                 <p class="cart__login-paragraph">
-                  {{ 'sections.cart.login.paragraph_html' | t: link: routes.account_login_url }}
+                  {%- assign login_path = routes.root_url | append: '/account/login' | replace: '//', '/' -%}
+                  {{ 'sections.cart.login.paragraph_html' | t: link: login_path }}
                 </p>
               {%- endif -%}
             </div>

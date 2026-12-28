@@ -14,7 +14,8 @@
     assign done = done | strip | plus: 0
     assign pct = done | times: 100.0 | divided_by: 7 | round
     assign start = section.settings.start_view
-    assign base = routes.account_url | append: '?view='
+    assign account_path = routes.root_url | append: '/account' | replace: '//', '/'
+    assign base = account_path | append: '?view='
     assign credit = customer.store_credit_account.balance | default: 0
     assign gender = customer.metafields.andamen.gender.value
     assign birthday = customer.metafields.andamen.birthday.value | date: '%Y-%m-%d'
@@ -36,7 +37,7 @@
     data-aa
     data-view="{{ start }}"
     data-start="{{ start }}"
-    data-base="{{ routes.account_url }}"
+    data-base="{{ account_path }}"
     data-proxy="{{ section.settings.proxy_path | escape }}"
     data-live-status="{{ section.settings.live_order_status }}"
     data-remove-after-cart="{{ section.settings.remove_after_cart }}"
@@ -366,7 +367,7 @@
             We'll send you a new OTP when you log back in. To change your login mobile number, call us on
             <a class="aa-nowrap" href="tel:{{ section.settings.phone | remove: ' ' }}">{{ section.settings.phone | escape }}</a>.
           </p>
-          <a class="aa-btn aa-btn--line" href="{{ routes.account_logout_url }}">Log out</a>
+          <a class="aa-btn aa-btn--line" href="{{ account_path }}/logout">Log out</a>
         </div>
       </section>
     </div>

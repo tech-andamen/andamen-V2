@@ -6,7 +6,8 @@
   @param {number} done - Details added, out of 7.
 {%- enddoc -%}
 {%- liquid
-  assign base = routes.account_url | append: '?view='
+  assign account_path = routes.root_url | append: '/account' | replace: '//', '/'
+  assign base = account_path | append: '?view='
   assign credit = customer.store_credit_account.balance | default: 0
   assign items = 'overview:Overview,profile:My profile,credits:Andamen credits,orders:My orders,addresses:Addresses,wishlist:Wishlist,settings:Account settings' | split: ','
 -%}
@@ -36,6 +37,6 @@
         </small>
       </a>
     {%- endfor -%}
-    <a class="aa-nav__out" href="{{ routes.account_logout_url }}"><span>Log out</span></a>
+    <a class="aa-nav__out" href="{{ account_path }}/logout"><span>Log out</span></a>
   </nav>
 </aside>

@@ -10,6 +10,7 @@
     render 'account-status', order: order
   endcapture
   assign status = status | strip
+  assign account_path = routes.root_url | append: '/account' | replace: '//', '/'
   assign when = ''
   if order.cancelled
     assign when = order.cancelled_at | date: '%-d %B %Y'
@@ -35,7 +36,7 @@
 <div
   class="aa section-{{ section.id }}-padding"
   data-aa
-  data-base="{{ routes.account_url }}"
+  data-base="{{ account_path }}"
   data-proxy="{{ section.settings.proxy_path | escape }}"
   data-live-status="{{ section.settings.live_order_status }}"
   data-return-days="{{ section.settings.return_window_days }}"
@@ -44,7 +45,7 @@
   {%- render 'account-sidebar', current: 'orders', pct: pct, done: done -%}
 
   <div class="aa-main">
-    <a class="aa-back" href="{{ routes.account_url }}?view=orders">
+    <a class="aa-back" href="{{ account_path }}?view=orders">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 4l-8 8 8 8"/></svg>
       Back to my orders
     </a>

@@ -287,9 +287,17 @@
           Custom: plain link to the theme's own (legacy) account pages
           instead of Shopify's <shopify-account> pop-up, which opens Shopify's hosted account pages.
         {%- endcomment -%}
+        {%- comment -%}
+          The paths are written out on purpose: routes.account_login_url can point to Shopify's hosted login.
+          When KwikPass is on the page, logged-out customers get its OTP pop-up and then land on /account.
+        {%- endcomment -%}
+        {%- assign account_path = routes.root_url | append: '/account' | replace: '//', '/' -%}
         <a
-          href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+          href="{{ account_path }}{% unless customer %}/login{% endunless %}"
           class="header__icon header__icon--account link focus-inset"
+          {% unless customer %}
+            onclick="if (typeof window.handleKpAndShopifyLogin === 'function') { try { window.handleKpAndShopifyLogin('{{ account_path }}'); event.preventDefault(); } catch (e) {} }"
+          {% endunless %}
         >
           <span class="svg-wrapper">{{ 'icon-account.svg' | inline_asset_content }}</span>
           <span class="visually-hidden">
