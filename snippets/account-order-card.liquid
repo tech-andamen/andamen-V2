@@ -1,0 +1,84 @@
+{%- doc -%}
+  One order, in the list and on the overview.
+
+  @param {object} order - The order.
+  @param {boolean} [open] - Start expanded.
+  @param {string} group - Cards in the same group open one at a time.
+  @param {string} [return_url] - Clickpost returns link, with placeholders.
+{%- enddoc -%}
+{%- liquid
+  capture status
+    render 'account-status', order: order
+  endcapture
+  assign status = status | strip
+  assign lead = order.line_items.first
+  assign more = order.line_items.size | minus: 1
+  assign order_number = order.name | remove: '#'
+  assign order_email = order.email | url_encode
+  assign order_phone = order.phone | default: customer.phone | url_encode
+  assign return_link = return_url | replace: '{order_number}', order_number | replace: '{email}', order_email | replace: '{phone}', order_phone
+  assign when = ''
+  if order.cancelled
+    assign when = order.cancelled_at | date: '%d/%m/%Y'
+  endif
+-%}
+<details
+  class="aa-order"
+  data-order
+  data-order-id="{{ order.id }}"
+  data-order-name="{{ order.name | escape }}"
+  data-status="{{ status }}"
+  data-return-url="{{ return_link | escape }}"
+  name="{{ group }}"
+  {% if open %}open{% endif %}
+>
+  <summary>
+    <span class="aa-order__pic">
+      {%- if lead.image -%}
+        <img
+          src="{{ lead.image | image_url: width: 252 }}"
+          alt="{{ lead.title | escape }}"
+          width="84"
+          height="112"
+          loading="lazy"
+        >
+      {%- endif -%}
+      {%- if more > 0 -%}<span class="aa-order__more">+{{ more }}</span>{%- endif -%}
+    </span>
+    <span class="aa-order__info">
+      <span class="aa-order__no">{{ order.name }}</span>
+      <span class="aa-order__meta">
+        {{- order.created_at | date: '%d %b' }} · {{ order.item_count }}
+        {{ order.item_count | pluralize: 'item', 'items' }} · {% render 'account-payment', order: order -%}
+      </span>
+      <span class="aa-order__when" data-when {% if when == '' %}hidden{% endif %}>
+        <span data-when-label>{% render 'account-words', status: status, kind: 'when' %}</span>
+        <span class="aa-nowrap" data-when-date>{{ when }}</span>
+      </span>
+    </span>
+    <span class="aa-order__sum">
+      <span class="aa-order__total">{{ order.total_price | money_without_trailing_zeros }}</span>
+      <span class="aa-order__status" data-status-label>
+        {%- render 'account-words', status: status, kind: 'label' -%}
+      </span>
+    </span>
+    <svg class="aa-chevron" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9l7 7 7-7"/></svg>
+  </summary>
+  <div class="aa-order__body">
+    <h3 class="aa-h3 aa-if-steps">Delivery progress</h3>
+    <div class="aa-order__row">
+      <div class="aa-if-steps aa-order__steps">{% render 'account-steps' %}</div>
+      <p class="aa-if-ended aa-order__note" data-status-text>
+        {%- render 'account-words', status: status, kind: 'text' -%}
+      </p>
+      <div class="aa-order__acts">
+        <a class="aa-btn aa-if-moving" href="{{ order.customer_url }}">Track order</a>
+        {%- if return_link != blank -%}
+          <button class="aa-btn aa-if-delivered" type="button" data-return>Return / exchange</button>
+        {%- endif -%}
+        <a class="aa-btn aa-btn--line" href="{{ order.customer_url }}#order-items">Order summary</a>
+      </div>
+    </div>
+    <p class="aa-if-delivered aa-order__window" data-return-note hidden></p>
+  </div>
+</details>

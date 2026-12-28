@@ -1,0 +1,17 @@
+{%- doc -%}
+  Prints "Cash on Delivery" or "Prepaid".
+
+  @param {object} order - The order.
+{%- enddoc -%}
+{%- liquid
+  assign gateway_names = order.transactions | map: 'gateway_display_name' | join: ','
+  assign gateways = order.transactions | map: 'gateway' | join: ',' | append: ',' | append: gateway_names | downcase
+  assign pay_tags = order.tags | join: ',' | downcase | prepend: ',' | append: ','
+  if gateways contains 'cash' or gateways contains 'cod' or pay_tags contains ',cod,'
+    echo 'Cash on Delivery'
+  elsif order.transactions.size == 0 and order.financial_status == 'pending'
+    echo 'Cash on Delivery'
+  else
+    echo 'Prepaid'
+  endif
+-%}

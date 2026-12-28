@@ -1,556 +1,482 @@
 /*
- * Andamen account dashboard.
+ * Andamen account pages (sections/main-account.liquid and main-order.liquid).
  * Talks to the Andamen account backend through the Shopify app proxy (data-proxy on the root),
  * which identifies the logged-in customer itself. No secrets live in this file.
  */
-(function () {
+(() => {
   'use strict';
 
-  const root = document.querySelector('[data-account-dashboard]');
-  if (!root) return;
+  const root = document.querySelector('[data-aa]');
+  if (!root || root.dataset.ready) return;
+  root.dataset.ready = 'true';
 
-  const PROXY = (root.dataset.proxy || '/apps/andamen').replace(/\/$/, '');
-  const CURRENCY = root.dataset.currency || 'INR';
-  const REMOVE_AFTER_CART = root.dataset.removeAfterCart === 'true';
+  const $ = (sel, el = root) => el.querySelector(sel);
+  const $$ = (sel, el = root) => [...el.querySelectorAll(sel)];
+  const cfg = root.dataset;
+  const VIEWS = ['overview', 'profile', 'credits', 'orders', 'addresses', 'wishlist', 'settings'];
+  const ZONE = 'Asia/Kolkata';
+  const words = JSON.parse(document.querySelector('[data-aa-words]').textContent);
 
-  const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: CURRENCY, maximumFractionDigits: 2 });
-  const fmtMoney = (amount) => money.format(Number(amount) || 0);
-  const fmtDate = (value) => {
-    if (!value) return '';
-    const date = new Date(String(value).replace(' ', 'T'));
-    return Number.isNaN(date.getTime())
-      ? String(value)
-      : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const rupees = (n) =>
+    '₹\u00a0' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const day = (d, style) => {
+    const date = d instanceof Date ? d : new Date(String(d).replace(' ', 'T'));
+    return Number.isNaN(date.getTime()) ? String(d) : new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, ...style }).format(date);
+  };
+  const shortDate = (d) => day(d, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const midDate = (d) => day(d, { day: 'numeric', month: 'short', year: 'numeric' });
+  const longDate = (d) => day(d, { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
   };
 
-  /** Small DOM builder. Text is always set with textContent, never innerHTML. */
-  function el(tag, attrs, ...children) {
-    const node = document.createElement(tag);
-    for (const [key, value] of Object.entries(attrs || {})) {
-      if (value === false || value == null) continue;
-      if (key === 'class') node.className = value;
-      else if (key === 'text') node.textContent = value;
-      else if (key.startsWith('data-') || key.startsWith('aria-') || ['href', 'src', 'alt', 'type', 'loading', 'width', 'height', 'role', 'target', 'rel', 'disabled', 'hidden'].includes(key)) {
-        node.setAttribute(key, value === true ? '' : value);
-      } else node[key] = value;
-    }
-    for (const child of children.flat()) {
-      if (child == null || child === false) continue;
-      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
-    }
-    return node;
+  /* ---------- Message bar ---------- */
+  const toast = document.querySelector('[data-toast]');
+  let toastTimer;
+  function say(text, label, action) {
+    clearTimeout(toastTimer);
+    $('span', toast).textContent = text;
+    const btn = $('button', toast);
+    btn.textContent = label || 'Dismiss';
+    btn.onclick = () => { toast.hidden = true; if (action) action(); };
+    toast.hidden = false;
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 6000);
   }
+  try {
+    const later = sessionStorage.getItem('aa-say');
+    if (later) { sessionStorage.removeItem('aa-say'); say(later); }
+  } catch (e) { /* storage can be blocked */ }
 
-  async function api(path, options = {}) {
-    const res = await fetch(`${PROXY}${path}`, {
+  /* ---------- Backend ---------- */
+  async function api(path, body) {
+    const res = await fetch((cfg.proxy || '/apps/andamen').replace(/\/$/, '') + path, {
+      method: body ? 'POST' : 'GET',
+      headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' },
       credentials: 'same-origin',
-      headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
-      ...options,
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      body: body ? JSON.stringify(body) : undefined
     });
-    let data = null;
-    try {
-      data = await res.json();
-    } catch (_) {
-      /* non-JSON (e.g. proxy not set up) */
-    }
-    if (!res.ok) {
-      const error = new Error((data && data.error) || `HTTP ${res.status}`);
-      error.status = res.status;
-      error.data = data;
-      throw error;
-    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) throw Object.assign(new Error('backend'), { status: res.status, data });
     return data;
   }
 
-  function errorText(error, what) {
-    if (error.status === 401) return `Please refresh the page to load your ${what}.`;
-    if (error.status === 503) return `Your ${what} aren't available right now.`;
-    return `We couldn't load your ${what}. Please try again in a moment.`;
-  }
+  /* ---------- Order status ---------- */
+  const addDays = (d, n) => new Date(new Date(d).getTime() + n * 864e5);
 
-  function showMessage(box, type, text) {
-    if (!box) return;
-    box.hidden = !text;
-    box.className = `customer-msg customer-msg--${type}`;
-    box.textContent = text || '';
-  }
+  function applyStatus(el, info) {
+    const w = words[info.status];
+    if (!w) return;
+    el.dataset.status = info.status;
+    const set = (sel, text) => $$(sel, el).forEach((n) => { n.textContent = text; });
+    set('[data-status-label]', w.label);
+    set('[data-status-title]', w.title);
+    set('[data-status-text]', w.text);
+    set('[data-when-label]', w.when);
+    if (info.date) $$('[data-when-date]', el).forEach((n) => { n.textContent = 'long' in n.dataset ? longDate(info.date) : shortDate(info.date); });
+    const showWhen = Boolean(w.when && (info.date || (info.status === 'cancelled' && $('[data-when-date]', el)?.textContent.trim())));
+    $$('[data-when]', el).forEach((n) => { n.hidden = !showWhen; });
 
-  /* ------------------------------------------------------------------ */
-  /* Tabs                                                                */
-  /* ------------------------------------------------------------------ */
-
-  const tabs = Array.from(root.querySelectorAll('[data-tab]'));
-  const panels = Array.from(root.querySelectorAll('[data-panel]'));
-  const loaded = new Set();
-
-  function showTab(name, { updateHash = false, focus = false } = {}) {
-    if (!tabs.some((t) => t.dataset.tab === name)) name = 'overview';
-    tabs.forEach((t) => {
-      const selected = t.dataset.tab === name;
-      t.setAttribute('aria-selected', String(selected));
-      t.tabIndex = selected ? 0 : -1;
-      if (selected && focus) t.focus();
-    });
-    panels.forEach((p) => {
-      p.hidden = p.dataset.panel !== name;
-    });
-    if (updateHash) history.replaceState(null, '', `${location.pathname}${location.search}#${name}`);
-    if (name === 'credits') loadCredits();
-    if (name === 'wishlist') loadWishlist();
-  }
-
-  tabs.forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.tab, { updateHash: true })));
-
-  root.querySelector('[role="tablist"]').addEventListener('keydown', (event) => {
-    const keys = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'];
-    if (!keys.includes(event.key)) return;
-    const index = tabs.indexOf(document.activeElement);
-    if (index < 0) return;
-    event.preventDefault();
-    let next = index;
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') next = (index + 1) % tabs.length;
-    if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
-    if (event.key === 'Home') next = 0;
-    if (event.key === 'End') next = tabs.length - 1;
-    showTab(tabs[next].dataset.tab, { updateHash: true, focus: true });
-  });
-
-  root.addEventListener('click', (event) => {
-    const link = event.target.closest('[data-goto]');
-    if (!link) return;
-    showTab(link.dataset.goto, { updateHash: true });
-    const field = link.dataset.focus && root.querySelector(`[name="${link.dataset.focus}"]`);
-    if (field) field.focus();
-    else root.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* Overview counters (loaded once, in the background)                  */
-  /* ------------------------------------------------------------------ */
-
-  let creditsPromise = null;
-  let wishlistPromise = null;
-  const getCredits = () => (creditsPromise ||= api('/credits'));
-  const getWishlist = () => (wishlistPromise ||= api('/wishlist'));
-
-  getCredits()
-    .then((data) => setText('[data-credit-balance]', fmtMoney(data.balance)))
-    .catch(() => {}); // keep the balance Liquid already rendered
-  getWishlist()
-    .then((data) => setText('[data-wishlist-count]', String(data.items.length)))
-    .catch(() => setText('[data-wishlist-count]', '—'));
-
-  function setText(selector, text) {
-    root.querySelectorAll(selector).forEach((node) => (node.textContent = text));
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Profile + completion                                               */
-  /* ------------------------------------------------------------------ */
-
-  const PROMPTS = {
-    first_name: 'Add your name',
-    phone: 'Add your mobile number',
-    gender: 'Tell us your gender',
-    birthday: 'Add your birthday',
-    anniversary: 'Add your anniversary',
-    default_address: 'Save a delivery address',
-  };
-
-  function renderCompletion(completion) {
-    const score = completion.score;
-    setText('[data-completion-text]', `${score}%`);
-    root.querySelectorAll('[data-completion-bar]').forEach((bar) => (bar.style.width = `${score}%`));
-    root.querySelectorAll('[data-completion-progress]').forEach((bar) => bar.setAttribute('aria-valuenow', score));
-    root.querySelectorAll('[data-completion-ring]').forEach((ring) => ring.style.setProperty('--score', score));
-
-    const card = root.querySelector('[data-completion-card]');
-    if (card) card.hidden = score >= 100;
-    const sideCard = root.querySelector('[data-side-completion]');
-    if (sideCard) sideCard.hidden = score >= 100;
-    const sidePromo = root.querySelector('[data-side-promo]');
-    if (sidePromo) sidePromo.hidden = score < 100;
-
-    const list = root.querySelector('[data-completion-prompts]');
-    if (!list) return;
-    list.replaceChildren(
-      ...completion.missing
-        .filter((m) => PROMPTS[m.key])
-        .map((m) =>
-          el(
-            'li',
-            null,
-            m.key === 'default_address'
-              ? el('a', { href: '/account/addresses', text: PROMPTS[m.key] })
-              : el('button', { type: 'button', class: 'link', 'data-goto': 'profile', 'data-focus': m.key, text: PROMPTS[m.key] })
-          )
-        )
-    );
-  }
-
-  const profileForm = root.querySelector('[data-profile-form]');
-  if (profileForm) {
-    profileForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const message = profileForm.querySelector('[data-form-message]');
-      const button = profileForm.querySelector('[data-submit]');
-      profileForm.querySelectorAll('[data-error-for]').forEach((n) => {
-        n.hidden = true;
-        n.textContent = '';
-      });
-      profileForm.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
-      showMessage(message, 'success', '');
-
-      const body = {};
-      for (const [key, value] of new FormData(profileForm).entries()) body[key] = String(value).trim();
-
-      button.disabled = true;
-      button.setAttribute('aria-busy', 'true');
-      try {
-        const data = await api('/profile', { method: 'POST', body });
-        renderCompletion(data.completion);
-        if (data.profile.phone) profileForm.elements.phone.value = data.profile.phone;
-        const nameNode = root.querySelector('.acct__name');
-        if (nameNode) nameNode.textContent = `Hi, ${data.profile.first_name || data.profile.email}`;
-        const subNode = root.querySelector('.acct__email');
-        if (subNode) subNode.textContent = data.profile.phone || data.profile.email;
-        const smsToggle = root.querySelector('[data-sms-toggle]');
-        if (smsToggle) {
-          smsToggle.disabled = !data.profile.phone;
-          const smsHelp = root.querySelector('[data-sms-help]');
-          if (smsHelp && data.profile.phone) smsHelp.textContent = 'Offers and order updates on your mobile';
-        }
-        showMessage(message, 'success', 'Your profile has been saved.');
-      } catch (error) {
-        const fields = error.data && error.data.fields;
-        if (fields) {
-          for (const [key, text] of Object.entries(fields)) {
-            const slot = profileForm.querySelector(`[data-error-for="${key}"]`);
-            const input = profileForm.elements[key];
-            if (slot) {
-              slot.textContent = text;
-              slot.hidden = false;
-            }
-            if (input) input.setAttribute('aria-invalid', 'true');
-          }
-          showMessage(message, 'error', 'Please check the highlighted fields.');
-        } else {
-          showMessage(message, 'error', error.status === 401 ? 'Your session has expired. Please refresh and try again.' : "We couldn't save your profile. Please try again.");
-        }
-      } finally {
-        button.disabled = false;
-        button.removeAttribute('aria-busy');
-      }
+    if (info.status !== 'delivered' || !info.date) return;
+    const last = addDays(info.date, Number(cfg.returnDays) || 60);
+    const open = last > new Date();
+    $$('[data-return]', el).forEach((b) => { b.disabled = !open; });
+    $$('[data-return-note]', el).forEach((n) => {
+      n.textContent = (open ? 'Return or exchange by ' : 'Return window closed ') + midDate(last);
+      n.hidden = false;
     });
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Store credits                                                      */
-  /* ------------------------------------------------------------------ */
-
-  async function loadCredits() {
-    if (loaded.has('credits')) return;
-    loaded.add('credits');
-    const box = root.querySelector('[data-credits]');
+  async function loadOrders() {
+    const cards = $$('[data-order]');
+    const ids = [...new Set(cards.map((c) => c.dataset.orderId))];
+    if (!ids.length || cfg.liveStatus !== 'true') return;
     try {
-      renderCredits(box, await getCredits());
-    } catch (error) {
-      loaded.delete('credits');
-      creditsPromise = null;
-      box.replaceChildren(el('div', { class: 'acct__empty' }, el('p', { text: errorText(error, 'credits') })));
-    }
+      const { orders } = await api('/orders?ids=' + ids.join(','));
+      cards.forEach((c) => { if (orders[c.dataset.orderId]) applyStatus(c, orders[c.dataset.orderId]); });
+    } catch (e) { /* the status Shopify gave the page stays */ }
   }
 
-  function renderCredits(box, data) {
-    const utilisation = data.earned > 0 ? Math.round((data.spent / data.earned) * 100) : 0;
-
-    const summary = el(
-      'div',
-      { class: 'acct__credit-hero' },
-      el('div', null, el('p', { class: 'acct__stat-label', text: 'Available balance' }), el('p', { class: 'acct__credit-balance', text: fmtMoney(data.balance) })),
-      data.balance > 0 ? el('a', { href: '/collections/all', class: 'acct__hero-link', text: 'Shop with credits' }) : null
-    );
-
-    const stats = el(
-      'div',
-      { class: 'acct__stats acct__stats--3' },
-      statTile('Total received', fmtMoney(data.earned)),
-      statTile('Total used', fmtMoney(data.spent)),
-      statTile('Used so far', `${utilisation}%`)
-    );
-
-    const expiring = data.expiring && data.expiring.length
-      ? el(
-          'div',
-          { class: 'acct__card acct__expiring' },
-          el('h3', { class: 'h5', text: 'Expiring soon' }),
-          el('ul', { role: 'list' }, data.expiring.slice(0, 5).map((e) => el('li', null, el('strong', { text: fmtMoney(e.amount) }), ` expires on ${fmtDate(e.expiry_date)}`)))
-        )
-      : null;
-
-    let history;
-    if (!data.history.length) {
-      history = el('div', { class: 'acct__empty' }, el('p', { text: 'No credit activity yet. Refunds you take as Andamen credit will show up here.' }));
-    } else {
-      history = el(
-        'div',
-        { class: 'acct__card' },
-        el('h3', { class: 'h5', text: 'Credit history' }),
-        el(
-          'table',
-          { class: 'acct__table' },
-          el('thead', null, el('tr', null, ['Date', 'Details', 'Expires', 'Amount'].map((h) => el('th', { scope: 'col', text: h })))),
-          el(
-            'tbody',
-            null,
-            data.history.map((h) =>
-              el(
-                'tr',
-                null,
-                el('td', { 'data-label': 'Date', text: fmtDate(h.date) }),
-                el('td', { 'data-label': 'Details', text: h.description || (h.type === 'credit' ? 'Credit added' : 'Credit used') }),
-                el('td', { 'data-label': 'Expires', text: h.type === 'credit' && h.expiry_date ? fmtDate(h.expiry_date) : '—' }),
-                el('td', { 'data-label': 'Amount', class: h.type === 'credit' ? 'acct__plus' : 'acct__minus', text: `${h.type === 'credit' ? '+' : '−'}${fmtMoney(Math.abs(h.amount))}` })
-              )
-            )
-          )
-        )
-      );
-    }
-
-    const help = el('p', { class: 'acct__help', text: 'Your credit appears as a payment option at checkout when you’re signed in.' });
-    box.replaceChildren(summary, stats, expiring, history, help);
-  }
-
-  function statTile(label, value) {
-    return el('div', { class: 'acct__stat' }, el('span', { class: 'acct__stat-label', text: label }), el('span', { class: 'acct__stat-value', text: value }));
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Wishlist                                                           */
-  /* ------------------------------------------------------------------ */
-
-  async function loadWishlist() {
-    if (loaded.has('wishlist')) return;
-    loaded.add('wishlist');
-    const box = root.querySelector('[data-wishlist]');
-    try {
-      const data = await getWishlist();
-      await renderWishlist(box, data.items);
-    } catch (error) {
-      loaded.delete('wishlist');
-      wishlistPromise = null;
-      box.replaceChildren(el('div', { class: 'acct__empty' }, el('p', { text: errorText(error, 'wishlist') })));
-    }
-  }
-
-  async function fetchProduct(handle) {
-    if (!handle) return null;
-    try {
-      const res = await fetch(`/products/${encodeURIComponent(handle)}.js`, { headers: { Accept: 'application/json' } });
-      return res.ok ? await res.json() : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  async function renderWishlist(box, items) {
-    setText('[data-wishlist-count]', String(items.length));
-    if (!items.length) {
-      box.replaceChildren(
-        el('div', { class: 'acct__empty' }, el('p', { text: 'Your wishlist is empty. Tap the heart on any product to save it here.' }), el('a', { href: '/collections/all', class: 'button', text: 'Explore products' }))
-      );
-      return;
-    }
-
-    // Live price and stock from the storefront (Flits stores a snapshot only).
-    const products = await Promise.all(items.map((item) => fetchProduct(item.handle)));
-    const grid = el('ul', { class: 'acct__wishlist', role: 'list' });
-
-    items.forEach((item, i) => {
-      const product = products[i];
-      if (!product) return; // product deleted or unpublished
-      const variant =
-        (item.variant_id && product.variants.find((v) => String(v.id) === String(item.variant_id))) ||
-        (product.variants.length === 1 ? product.variants[0] : null);
-      const available = variant ? variant.available : product.available;
-      const price = variant ? variant.price : product.price;
-      const compareAt = variant ? variant.compare_at_price : product.compare_at_price;
-      const image = (variant && variant.featured_image && variant.featured_image.src) || product.featured_image || item.image;
-      const url = variant ? `${product.url}?variant=${variant.id}` : product.url;
-
-      const card = el(
-        'li',
-        { class: 'acct__wish' },
-        el('a', { href: url, class: 'acct__wish-img' }, image ? el('img', { src: sizedImage(image, 400), alt: product.title, loading: 'lazy', width: 400, height: 500 }) : null),
-        el(
-          'div',
-          { class: 'acct__wish-body' },
-          el('a', { href: url, class: 'acct__wish-title', text: product.title }),
-          variant && variant.title !== 'Default Title' ? el('p', { class: 'acct__muted acct__m0', text: variant.title }) : null,
-          el(
-            'p',
-            { class: 'acct__wish-price' },
-            compareAt && compareAt > price ? el('s', { class: 'acct__muted', text: fmtMoney(compareAt / 100) }) : null,
-            ' ',
-            fmtMoney(price / 100)
-          ),
-          !available ? el('p', { class: 'acct__minus acct__m0', text: 'Out of stock' }) : null
-        ),
-        el(
-          'div',
-          { class: 'acct__wish-actions' },
-          variant
-            ? el('button', { type: 'button', class: 'button acct__btn-sm', 'data-move': variant.id, disabled: !available, text: available ? 'Move to cart' : 'Sold out' })
-            : el('a', { href: url, class: 'button acct__btn-sm', text: 'Choose size' }),
-          el('button', { type: 'button', class: 'link acct__wish-remove', 'data-remove': '', text: 'Remove' })
-        )
-      );
-      card._item = item;
-      grid.append(card);
-    });
-
-    box.replaceChildren(grid);
-    setText('[data-wishlist-count]', String(grid.children.length));
-  }
-
-  function sizedImage(src, width) {
-    if (!/^(https?:)?\/\//.test(src)) return src;
-    try {
-      const url = new URL(src, location.origin);
-      url.searchParams.set('width', String(width));
-      return url.toString();
-    } catch (_) {
-      return src;
-    }
-  }
-
-  async function removeWish(card) {
-    const item = card._item;
-    await api('/wishlist/remove', { method: 'POST', body: { product_id: item.product_id, variant_id: item.variant_id } });
-    card.remove();
-    const left = root.querySelectorAll('.acct__wish').length;
-    setText('[data-wishlist-count]', String(left));
-    if (!left) renderWishlist(root.querySelector('[data-wishlist]'), []);
-  }
-
-  async function refreshCartBubble() {
-    try {
-      const res = await fetch('/?sections=cart-icon-bubble');
-      const sections = await res.json();
-      const html = sections['cart-icon-bubble'];
-      const target = document.getElementById('cart-icon-bubble');
-      if (html && target) {
-        const doc = new DOMParser().parseFromString(html, 'text/html');
-        const fresh = doc.querySelector('.shopify-section');
-        if (fresh) target.innerHTML = fresh.innerHTML;
-      }
-    } catch (_) {
-      /* the cart still updated; the icon will refresh on next page load */
-    }
-  }
-
-  root.querySelector('[data-wishlist]')?.addEventListener('click', async (event) => {
-    const message = root.querySelector('[data-wishlist-message]');
-    const moveBtn = event.target.closest('[data-move]');
-    const removeBtn = event.target.closest('[data-remove]');
-    const card = event.target.closest('.acct__wish');
-    if (!card || (!moveBtn && !removeBtn)) return;
-
-    const button = moveBtn || removeBtn;
-    button.disabled = true;
-    try {
-      if (moveBtn) {
-        const res = await fetch('/cart/add.js', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ items: [{ id: Number(moveBtn.dataset.move), quantity: 1 }] }),
-        });
-        if (!res.ok) {
-          const data = await res.json().catch(() => ({}));
-          throw new Error(data.description || 'Could not add to cart');
-        }
-        await refreshCartBubble();
-        if (REMOVE_AFTER_CART) await removeWish(card).catch(() => {});
-        showMessage(message, 'success', `${card.querySelector('.acct__wish-title').textContent} was added to your cart.`);
-      } else {
-        await removeWish(card);
-        showMessage(message, 'success', 'Removed from your wishlist.');
-      }
-    } catch (error) {
-      showMessage(message, 'error', error.message && !/^HTTP|upstream/.test(error.message) ? error.message : 'Something went wrong. Please try again.');
-    } finally {
-      if (document.body.contains(button)) button.disabled = false;
-    }
-  });
-
-  /* ------------------------------------------------------------------ */
-  /* Communication preferences                                          */
-  /* ------------------------------------------------------------------ */
-
-  const prefsForm = root.querySelector('[data-preferences-form]');
-  if (prefsForm) {
-    const sms = prefsForm.querySelector('[data-sms-toggle]');
-    const smsHelp = prefsForm.querySelector('[data-sms-help]');
-    const message = prefsForm.querySelector('[data-form-message]');
-
-    // Load the real consent states (SMS isn't available in Liquid).
-    api('/profile')
-      .then((data) => {
-        prefsForm.elements.email_marketing.checked = data.profile.email_marketing;
-        sms.checked = data.profile.sms_marketing;
-        sms.disabled = !data.profile.phone;
-        if (!data.profile.phone) smsHelp.textContent = 'Add your mobile number in My profile to turn this on.';
-        renderCompletion(data.completion);
-      })
-      .catch(() => {
-        smsHelp.textContent = 'Not available right now.';
-      });
-
-    prefsForm.addEventListener('change', async (event) => {
-      const input = event.target;
-      if (input.type !== 'checkbox') return;
-      input.disabled = true;
-      showMessage(message, 'success', '');
-      try {
-        const data = await api('/preferences', { method: 'POST', body: { [input.name]: input.checked } });
-        prefsForm.elements.email_marketing.checked = data.email_marketing;
-        sms.checked = data.sms_marketing;
-        showMessage(message, 'success', 'Preferences saved.');
-      } catch (error) {
-        input.checked = !input.checked;
-        showMessage(message, 'error', (error.data && error.data.message) || "We couldn't save that. Please try again.");
-      } finally {
-        input.disabled = input === sms ? !(profileForm && profileForm.elements.phone.value) : false;
-      }
-    });
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Return / exchange nudge                                            */
-  /* ------------------------------------------------------------------ */
-
-  const dialog = root.querySelector('[data-return-dialog]');
-  root.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-return-url]');
-    if (!button) return;
-    const url = button.dataset.returnUrl;
-    if (!dialog || typeof dialog.showModal !== 'function') {
-      window.open(url, '_blank', 'noopener');
-      return;
-    }
-    dialog.querySelector('[data-return-continue]').href = url;
-    dialog.querySelector('[data-return-order]').textContent = `Order ${button.dataset.orderName}`;
+  /* ---------- Return pop-up ---------- */
+  const dialog = document.querySelector('[data-return-dialog]');
+  const returnLink = dialog.querySelector('[data-return-link]');
+  root.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-return]');
+    if (!btn) return;
+    const { orderName, returnUrl } = btn.closest('[data-order]').dataset;
+    dialog.querySelector('[data-return-name]').textContent = orderName;
+    returnLink.href = returnUrl;
     dialog.showModal();
   });
-  dialog?.querySelector('[data-return-continue]').addEventListener('click', () => dialog.close());
-  dialog?.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close(); // click on backdrop
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog || e.target.closest('[data-close], [data-return-link]')) dialog.close();
   });
 
-  /* ------------------------------------------------------------------ */
+  loadOrders();
 
-  window.addEventListener('hashchange', () => showTab(location.hash.replace('#', '') || 'overview'));
-  showTab(location.hash.replace('#', '') || 'overview');
+  /* The order page has no panels, so everything below is for the dashboard only. */
+  const nav = $('.aa-nav');
+  const showTab = () => {
+    const on = $('[aria-current="page"]', nav);
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - 20;
+  };
+  showTab();
+  const wish = wishlist();
+  if (!cfg.view) return;
+
+  /* ---------- Checking fields ---------- */
+  const mobile = (v) => {
+    const d = v.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    return /^[6-9]\d{9}$/.test(d) && !/[a-z]/i.test(v) ? '+91' + d : '';
+  };
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: ZONE }).format(new Date());
+  const CHECK = {
+    pin: (v) => /^[1-9]\d{5}$/.test(v.replace(/\s/g, '')),
+    phone: (v) => Boolean(mobile(v)),
+    past: (v) => v <= today() && v >= '1900-01-01'
+  };
+  function setError(input, text) {
+    const id = input.id + '-error';
+    let note = document.getElementById(id);
+    if (text && !note) {
+      note = make('div', 'aa-field__error');
+      note.id = id;
+      input.after(note);
+    }
+    if (note) note.textContent = text || '';
+    input.toggleAttribute('aria-invalid', Boolean(text));
+    if (text) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', id); }
+    else input.removeAttribute('aria-describedby');
+  }
+  function valid(form) {
+    let first;
+    $$('input[data-msg], select[data-msg]', form).forEach((input) => {
+      const v = input.value.trim();
+      const badDate = input.type === 'date' && input.validity.badInput;
+      const ok = !badDate && (v ? !input.dataset.check || CHECK[input.dataset.check](v) : !input.required);
+      setError(input, ok ? '' : input.dataset.msg);
+      if (!ok && !first) first = input;
+    });
+    if (first) first.focus();
+    return !first;
+  }
+
+  /* ---------- Moving between sections ---------- */
+  function edit(what) {
+    if (what === 'new') return openAddress('new');
+    if (['first', 'last', 'gender'].includes(what)) openPersonal(true);
+    const el = document.getElementById('aa-' + what);
+    if (el) el.focus();
+  }
+  /* #orders and similar still work, because other pages and emails may link that way. */
+  const wanted = () => new URLSearchParams(location.search).get('view') || location.hash.slice(1) || cfg.start;
+  function show(view, opts = {}) {
+    if (!VIEWS.includes(view)) view = cfg.start;
+    cfg.view = view;
+    $$('[data-go]', nav).forEach((a) => (a.dataset.go === view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    showTab();
+    if (view === 'credits') loadCredits();
+    if (view === 'wishlist') wish.draw();
+    if (view === 'settings') loadPrefs();
+    if (opts.push) {
+      history.pushState({ view }, '', cfg.base + '?view=' + view);
+      window.scrollTo(0, 0);
+      const h = $('[data-panel="' + view + '"] h1');
+      if (h && !opts.edit) h.focus({ preventScroll: true });
+    }
+    if (opts.edit) edit(opts.edit);
+  }
+  root.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-go]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    show(a.dataset.go, { push: true, edit: a.dataset.edit });
+  });
+  window.addEventListener('popstate', () => show(wanted()));
+
+  /* ---------- My profile ---------- */
+  const personal = $('[data-profile="personal"]');
+  const alertBox = $('[data-profile-alert]');
+  function openPersonal(on) {
+    $('[data-read]', personal).hidden = on;
+    $('[data-write]', personal).hidden = !on;
+    $('[data-savebar]', personal).hidden = !on;
+  }
+  /* The backend saves the whole profile at once, so every save sends all of it. The mobile number goes back unchanged. */
+  const profile = { phone: personal.dataset.phone };
+  $$('[data-profile] [name]').forEach((i) => { profile[i.name] = i.value.trim(); });
+  $('[data-edit-profile]').addEventListener('click', () => edit('first'));
+  $$('[data-profile]').forEach((form) => {
+    const isDays = form.dataset.profile === 'days';
+    const inputs = $$('input, select', form);
+    const start = inputs.map((i) => i.value);
+    if (isDays) {
+      form.addEventListener('input', () => { $('[data-savebar]', form).hidden = inputs.every((i, n) => i.value === start[n]); });
+    }
+    $('[data-cancel]', form).addEventListener('click', () => {
+      inputs.forEach((i, n) => { i.value = start[n]; setError(i, ''); });
+      alertBox.hidden = true;
+      if (isDays) $('[data-savebar]', form).hidden = true;
+      else { openPersonal(false); $('[data-edit-profile]').focus(); }
+    });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fail = (text) => { alertBox.textContent = text; alertBox.hidden = false; };
+      if (!valid(form)) return fail("Your changes aren't saved yet. Fix the fields marked below.");
+      const btn = $('[type="submit"]', form);
+      btn.disabled = true;
+      try {
+        await api('/profile', { ...profile, ...Object.fromEntries(inputs.map((i) => [i.name, i.value.trim()])) });
+        try { sessionStorage.setItem('aa-say', 'Profile saved.'); } catch (err) { /* fine without it */ }
+        location.assign(cfg.base + '?view=profile');
+      } catch (err) {
+        btn.disabled = false;
+        const errors = (err.data && err.data.fields) || {};
+        inputs.forEach((i) => { if (errors[i.name]) setError(i, errors[i.name]); });
+        const marked = inputs.some((i) => errors[i.name]);
+        const other = Object.values(errors)[0];
+        if (marked) fail("Your changes aren't saved yet. Fix the fields marked below.");
+        else if (other) fail("Your changes aren't saved yet. " + other);
+        else fail(err.status === 401 ? 'You were logged out. Refresh the page and log in to save.' : "We couldn't save your changes. Try again in a moment.");
+      }
+    });
+  });
+
+  /* ---------- Andamen credits ---------- */
+  let creditsAsked = false;
+  async function loadCredits() {
+    if (creditsAsked) return;
+    creditsAsked = true;
+    const note = $('[data-credits-note]');
+    try {
+      const { balance, earned, spent, history } = await api('/credits');
+      if (Number.isFinite(Number(balance))) $$('[data-credit-balance]').forEach((n) => { n.textContent = rupees(balance); });
+      if (!history.length) { note.textContent = 'Nothing here yet. Refunds and gifts you take as Andamen credit show up here.'; return; }
+      $('[data-credits-in]').textContent = rupees(earned);
+      $('[data-credits-out]').textContent = rupees(spent);
+      $('[data-credits-rows]').replaceChildren(...history.map((h) => {
+        const added = h.type === 'credit';
+        const tr = make('tr');
+        const what = make('td', '', h.description || (added ? 'Credit added' : 'Credit used'));
+        if (added && h.expiry_date) what.append(make('small', '', 'Expires ' + midDate(h.expiry_date)));
+        tr.append(make('td', '', midDate(h.date)), what, make('td', added ? 'is-in' : '', (added ? '+' : '−') + rupees(Math.abs(h.amount))));
+        return tr;
+      }));
+      note.hidden = true;
+      $('[data-credits-body]').hidden = false;
+    } catch (e) {
+      note.textContent = "We couldn't load your credit history. Your balance above is up to date.";
+      creditsAsked = false;
+    }
+  }
+
+  /* ---------- Addresses ---------- */
+  function openAddress(id) {
+    $$('[data-address-form]').forEach((f) => f.classList.toggle('is-open', f.dataset.addressForm === String(id)));
+    $$('[data-address-card]').forEach((c) => { c.hidden = c.dataset.addressCard === String(id); });
+    const form = $('[data-address-form].is-open');
+    if (form) $('input:not([type="hidden"])', form).focus();
+  }
+  root.addEventListener('click', (e) => {
+    const open = e.target.closest('[data-address-open]');
+    if (open) return openAddress(open.dataset.addressOpen);
+    const close = e.target.closest('[data-address-close]');
+    if (close) {
+      const id = close.closest('[data-address-form]').dataset.addressForm;
+      openAddress('');
+      const back = $('[data-address-open="' + id + '"]');
+      if (back) back.focus();
+      return;
+    }
+    const def = e.target.closest('[data-address-default]');
+    if (def) {
+      const form = $('[data-address-form="' + def.dataset.addressDefault + '"]');
+      $('[name="address[default]"]', form).checked = true;
+      def.disabled = true;
+      form.submit();
+    }
+  });
+  $$('[data-address-form]').forEach((form) => form.addEventListener('submit', (e) => {
+    if (!valid(form)) return e.preventDefault();
+    const phone = $('[data-check="phone"]', form);
+    if (phone) phone.value = mobile(phone.value);
+    $('[type="submit"]', form).disabled = true;
+  }));
+  $$('[data-address-delete]').forEach((form) => form.addEventListener('submit', (e) => {
+    if (!window.confirm('Delete this address?')) e.preventDefault();
+  }));
+  const failed = $('[data-form-errors]');
+  if (failed) openAddress(failed.closest('[data-address-form]').dataset.addressForm);
+
+  /* ---------- Account settings ---------- */
+  let prefsAsked = false;
+  const switches = $$('[data-pref]');
+  async function loadPrefs() {
+    if (prefsAsked) return;
+    prefsAsked = true;
+    try {
+      const { profile: prefs } = await api('/profile');
+      switches.forEach((s) => {
+        s.setAttribute('aria-checked', String(Boolean(prefs[s.dataset.pref])));
+        s.disabled = s.dataset.pref === 'sms_marketing' && !prefs.phone;
+      });
+    } catch (e) {
+      prefsAsked = false;
+      say("We couldn't load your choices. Try again in a moment.");
+    }
+  }
+  switches.forEach((s) => s.addEventListener('click', async () => {
+    const on = s.getAttribute('aria-checked') !== 'true';
+    s.setAttribute('aria-checked', String(on));
+    s.disabled = true;
+    try {
+      await api('/preferences', { [s.dataset.pref]: on });
+      say(on ? 'Turned on.' : 'Turned off.');
+    } catch (e) {
+      s.setAttribute('aria-checked', String(!on));
+      say("We couldn't save that. Try again.");
+    }
+    s.disabled = false;
+  }));
+
+  /* ---------- Wishlist ---------- */
+  function wishlist() {
+    const box = $('[data-wishes]');
+    const note = $('[data-wish-note]');
+    let started;
+
+    let asked = null;
+    const load = () => (asked = asked || api('/wishlist'));
+    const count = (n) => $$('[data-wish-count]').forEach((el) => { el.textContent = n; });
+
+    load().then((d) => count(d.items.length)).catch(() => { asked = null; count(''); });
+
+    async function product(item) {
+      if (!item.handle) return null;
+      const res = await fetch((cfg.root || '/').replace(/\/$/, '') + '/products/' + encodeURIComponent(item.handle) + '.js');
+      if (!res.ok) return null;
+      const p = await res.json();
+      return { p, v: p.variants.find((x) => String(x.id) === String(item.variant_id)) || (p.variants.length === 1 ? p.variants[0] : null) };
+    }
+
+    function options(p, v) {
+      return v.options
+        .map((value, i) => {
+          const name = String((p.options[i] && p.options[i].name) || '');
+          if (value === 'Default Title') return '';
+          if (/size/i.test(name)) return 'Size ' + value;
+          return /fit/i.test(name) && !/fit$/i.test(value) ? value + ' fit' : value;
+        })
+        .filter(Boolean)
+        .join(', ');
+    }
+
+    function card(item, p, v) {
+      const stock = v ? v.available : p.available;
+      const el = make('article', 'aa-wish' + (stock ? '' : ' is-sold'));
+      const link = make('a', 'aa-wish__pic');
+      link.href = p.url + (v ? '?variant=' + v.id : '');
+      const src = (v && v.featured_image && v.featured_image.src) || p.featured_image;
+      if (src) {
+        const img = make('img');
+        img.src = src + (src.includes('?') ? '&' : '?') + 'width=600';
+        img.alt = p.title;
+        img.loading = 'lazy';
+        link.append(img);
+      }
+      const info = make('div', 'aa-wish__info');
+      const head = make('div', 'aa-wish__head');
+      head.append(make('span', '', p.title), make('span', 'aa-nowrap', rupees((v || p).price / 100)));
+      info.append(head, make('small', '', v ? options(p, v) : ''), make('em', '', stock ? 'In stock' : 'Out of stock'));
+
+      /* Items saved without a size can't go straight to the cart. */
+      const add = make(v || !stock ? 'button' : 'a', 'aa-btn', !stock ? 'Sold out' : v ? 'Move to cart' : 'Choose size');
+      if (stock && !v) add.href = p.url;
+      else { add.type = 'button'; add.disabled = !stock; }
+      if (v) add.addEventListener('click', async () => {
+        add.disabled = true;
+        try {
+          await addToCart(v.id);
+        } catch (e) {
+          add.disabled = false;
+          return say((e.data && e.data.description) || "We couldn't add that to your cart. Try again.");
+        }
+        if (cfg.removeAfterCart === 'true') await remove(item, el).catch(() => {});
+        else add.disabled = false;
+        say(p.title + ' is in your cart.', 'View cart', () => { location.href = (cfg.root || '/').replace(/\/$/, '') + '/cart'; });
+      });
+
+      const cross = make('button', 'aa-wish__cross');
+      cross.type = 'button';
+      cross.setAttribute('aria-label', 'Remove ' + p.title);
+      cross.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+      cross.addEventListener('click', async () => {
+        cross.disabled = true;
+        try { await remove(item, el); say(p.title + ' removed.'); }
+        catch (e) { cross.disabled = false; say("We couldn't remove that. Try again."); }
+      });
+      el.append(link, info, add, cross);
+      return el;
+    }
+
+    async function remove(item, el) {
+      await api('/wishlist/remove', { product_id: item.product_id, variant_id: item.variant_id });
+      el.remove();
+      count(box.children.length);
+      empty();
+    }
+
+    function empty() {
+      if (box.children.length) { note.hidden = true; return; }
+      note.textContent = 'Nothing saved right now. Choose your size and fit on any product, then tap the heart to keep it here.';
+      note.hidden = false;
+    }
+
+    async function addToCart(id) {
+      const drawer = document.querySelector('cart-drawer') || document.querySelector('cart-notification');
+      const body = { items: [{ id, quantity: 1 }] };
+      if (drawer && drawer.getSectionsToRender) {
+        body.sections = drawer.getSectionsToRender().map((x) => x.id);
+        body.sections_url = location.pathname;
+      }
+      const res = await fetch((cfg.root || '/').replace(/\/$/, '') + '/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw Object.assign(new Error('cart'), { data });
+      /* Keeps the header cart count right without opening the drawer over this page. */
+      const html = data.sections && data.sections['cart-icon-bubble'];
+      const bubble = document.getElementById('cart-icon-bubble');
+      if (html && bubble) {
+        const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('.shopify-section');
+        if (fresh) bubble.innerHTML = fresh.innerHTML;
+      }
+    }
+
+    async function draw() {
+      if (started) return;
+      started = true;
+      try {
+        const { items } = await load();
+        const found = await Promise.all(items.map(async (item) => ({ item, got: await product(item).catch(() => null) })));
+        box.replaceChildren(...found.filter((f) => f.got).map((f) => card(f.item, f.got.p, f.got.v)));
+        count(box.children.length);
+        empty();
+      } catch (e) {
+        started = false;
+        asked = null;
+        note.textContent = "We couldn't load your wishlist. Refresh the page to try again.";
+      }
+    }
+    return { draw };
+  }
+
+  const params = new URLSearchParams(location.search);
+  window.addEventListener('hashchange', () => { if (VIEWS.includes(location.hash.slice(1))) show(location.hash.slice(1)); });
+  show(wanted(), { edit: params.get('edit') });
 })();

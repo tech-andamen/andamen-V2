@@ -1,0 +1,28 @@
+{%- doc -%}
+  Prints how many of the 7 profile details the customer has added. Mirrors profileCompletion() in the backend.
+{%- enddoc -%}
+{%- liquid
+  assign done = 0
+  if customer.first_name != blank
+    assign done = done | plus: 1
+  endif
+  if customer.email != blank
+    assign done = done | plus: 1
+  endif
+  if customer.phone != blank
+    assign done = done | plus: 1
+  endif
+  if customer.metafields.andamen.gender.value != blank
+    assign done = done | plus: 1
+  endif
+  if customer.metafields.andamen.birthday.value != blank
+    assign done = done | plus: 1
+  endif
+  if customer.metafields.andamen.anniversary.value != blank
+    assign done = done | plus: 1
+  endif
+  if customer.default_address
+    assign done = done | plus: 1
+  endif
+  echo done
+-%}

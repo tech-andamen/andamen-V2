@@ -1,0 +1,8 @@
+{%- doc -%}
+  Seven-part profile bar.
+
+  @param {number} done - Parts to fill.
+{%- enddoc -%}
+<span class="aa-bar" aria-hidden="true">
+  {%- for i in (1..7) -%}<i {% if i <= done %}class="is-on"{% endif %}></i>{%- endfor -%}
+</span>

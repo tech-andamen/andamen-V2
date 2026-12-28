@@ -1,9 +1,71 @@
 {
   "sections": {
     "main": {
-      "type": "main-addresses",
-      "settings": {}
+      "type": "main-account",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "When will my order arrive?",
+            "answer": "<p>We ship orders within 2 working days. Delivery then takes 3 to 7 working days, depending on where you live.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I track my order?",
+            "answer": "<p>Tap the order above, then choose Track order to see where it is.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I cancel my order?",
+            "answer": "<p>Yes, if you ask within 24 hours of placing it. After that it may already be on its way, but you can return it once it arrives.</p>"
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I return or exchange something?",
+            "answer": "<p>Open the delivered order and choose Return / exchange within 60 days of delivery. Items must be unused, unwashed and undamaged, with their tags on and in the original packaging. You can exchange an item once for another size or style.</p>"
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "question": "Why can’t I see Return / exchange on my order?",
+            "answer": "<p>It appears once your order is delivered, and can take 12 to 24 hours to become active.</p>"
+          }
+        },
+        "faq_6": {
+          "type": "faq",
+          "settings": {
+            "question": "When will I get my refund?",
+            "answer": "<p>Within 7 to 10 working days of your return or cancellation being accepted. You’re refunded the amount you paid after discounts.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5",
+        "faq_6"
+      ],
+      "settings": {
+        "start_view": "addresses",
+        "proxy_path": "/apps/andamen",
+        "live_order_status": false,
+        "orders_per_page": 5,
+        "return_portal_url": "https://andamen.clickpost.in/en/returns",
+        "return_window_days": 60,
+        "remove_after_cart": true
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }

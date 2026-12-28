@@ -1,0 +1,35 @@
+{%- doc -%}
+  The wording for each order status, kept in one place.
+
+  @param {string} status - From account-status.
+  @param {string} kind - label, when, title or text.
+{%- enddoc -%}
+{%- liquid
+  case status
+    when 'confirmed'
+      assign words = 'Confirmed||Order confirmed|We’re getting your order ready.'
+    when 'shipped'
+      assign words = 'Shipped|Estimated delivery at|Order shipped|Your order is on its way.'
+    when 'ofd'
+      assign words = 'Out for delivery|Estimated delivery at|Out for delivery|Your order will reach you today.'
+    when 'delivered'
+      assign words = 'Delivered|Delivered on|Thank you for your purchase|Your order has been delivered successfully.'
+    when 'cancelled'
+      assign words = 'Cancelled|Cancelled at|Order cancelled|Your order has been cancelled.'
+    when 'rto'
+      assign words = 'Returned|Returned on|Order returned|Your order came back to us.'
+    when 'refunded'
+      assign words = 'Refunded|Refunded on|Order refunded|Your order has been refunded.'
+  endcase
+  assign words = words | replace: '||', '| |' | split: '|'
+  case kind
+    when 'label'
+      echo words[0]
+    when 'when'
+      echo words[1] | strip
+    when 'title'
+      echo words[2]
+    when 'text'
+      echo words[3]
+  endcase
+-%}

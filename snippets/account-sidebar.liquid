@@ -1,0 +1,41 @@
+{%- doc -%}
+  Name, profile score and the section menu.
+
+  @param {string} current - The open section.
+  @param {number} pct - Profile score.
+  @param {number} done - Details added, out of 7.
+{%- enddoc -%}
+{%- liquid
+  assign base = routes.account_url | append: '?view='
+  assign credit = customer.store_credit_account.balance | default: 0
+  assign items = 'overview:Overview,profile:My profile,credits:Andamen credits,orders:My orders,addresses:Addresses,wishlist:Wishlist,settings:Account settings' | split: ','
+-%}
+<aside class="aa-side">
+  <div class="aa-side__name">{{ customer.name | escape }}</div>
+  <div class="aa-side__email">{{ customer.email | escape }}</div>
+  <a class="aa-score" href="{{ base }}profile" data-go="profile" aria-label="Profile {{ pct }}% complete, {{ done }} of 7 details added">
+    <span class="aa-score__text"><span>Profile complete</span><b>{{ pct }}%</b></span>
+    {%- render 'account-bar', done: done -%}
+  </a>
+  <nav class="aa-nav" aria-label="Account">
+    {%- for item in items -%}
+      {%- assign bits = item | split: ':' -%}
+      <a href="{{ base }}{{ bits[0] }}" data-go="{{ bits[0] }}" {% if bits[0] == current %}aria-current="page"{% endif %}>
+        <span>{{ bits[1] }}</span>
+        <small>
+          {%- case bits[0] -%}
+            {%- when 'credits' -%}
+              {{- credit | money_without_trailing_zeros -}}
+            {%- when 'orders' -%}
+              {{- customer.orders_count -}}
+            {%- when 'addresses' -%}
+              {{- customer.addresses_count -}}
+            {%- when 'wishlist' -%}
+              <span data-wish-count></span>
+          {%- endcase -%}
+        </small>
+      </a>
+    {%- endfor -%}
+    <a class="aa-nav__out" href="{{ routes.account_logout_url }}"><span>Log out</span></a>
+  </nav>
+</aside>

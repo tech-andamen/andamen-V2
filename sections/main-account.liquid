@@ -1,673 +1,397 @@
 {%- comment -%}
-  Andamen account section (legacy customer accounts).
-  Tabs: Overview, My Profile, Store Credits, Orders, Addresses, Wishlist, Account settings.
+  Andamen account section (legacy customer accounts): overview, profile, credits, orders, addresses, wishlist, settings.
+  Also used by templates/customers/addresses.json, which Shopify returns to after an address is saved.
 
-  Data that Liquid can't provide (store credits, wishlist, saving the profile, SMS/email
-  preferences) comes from the Andamen account backend through the app proxy set in
-  "Backend proxy path" (default /apps/andamen). See assets/account-dashboard.js.
+  What Liquid can't provide (credit history, wishlist, saving the profile, preferences) comes from the Andamen
+  account backend through the app proxy set in "Backend proxy path". See assets/account-dashboard.js.
 {%- endcomment -%}
+{%- if customer -%}
+  {%- render 'account-shared', section: section -%}
+  {%- liquid
+    capture done
+      render 'account-score'
+    endcapture
+    assign done = done | strip | plus: 0
+    assign pct = done | times: 100.0 | divided_by: 7 | round
+    assign start = section.settings.start_view
+    assign base = routes.account_url | append: '?view='
+    assign credit = customer.store_credit_account.balance | default: 0
+    assign gender = customer.metafields.andamen.gender.value
+    assign birthday = customer.metafields.andamen.birthday.value | date: '%Y-%m-%d'
+    assign anniversary = customer.metafields.andamen.anniversary.value | date: '%Y-%m-%d'
+    assign today = 'now' | date: '%Y-%m-%d'
+    assign genders = 'male:Male,female:Female,other:Other,prefer_not_to_say:Prefer not to say' | split: ','
+    assign gender_label = ''
+    for g in genders
+      assign bits = g | split: ':'
+      if bits[0] == gender
+        assign gender_label = bits[1]
+      endif
+    endfor
+    assign return_url = section.settings.return_portal_url
+  -%}
 
-{{ 'customer-account.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'account-dashboard.js' | asset_url }}" defer="defer"></script>
+  <div
+    class="aa section-{{ section.id }}-padding"
+    data-aa
+    data-view="{{ start }}"
+    data-start="{{ start }}"
+    data-base="{{ routes.account_url }}"
+    data-proxy="{{ section.settings.proxy_path | escape }}"
+    data-live-status="{{ section.settings.live_order_status }}"
+    data-remove-after-cart="{{ section.settings.remove_after_cart }}"
+    data-return-days="{{ section.settings.return_window_days }}"
+    data-root="{{ routes.root_url }}"
+  >
+    <script>
+      (function (root) {
+        var view = new URLSearchParams(location.search).get('view') || location.hash.slice(1);
+        if (/^(overview|profile|credits|orders|addresses|wishlist|settings)$/.test(view) && root.querySelector) root.setAttribute('data-view', view);
+      })(document.currentScript.parentNode);
+    </script>
 
-{%- style -%}
-  .section-{{ section.id }}-padding {
-    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
-    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
-  }
-  @media screen and (min-width: 750px) {
-    .section-{{ section.id }}-padding {
-      padding-top: {{ section.settings.padding_top }}px;
-      padding-bottom: {{ section.settings.padding_bottom }}px;
-    }
-  }
-{%- endstyle -%}
+    {%- render 'account-sidebar', current: start, pct: pct, done: done -%}
 
-{%- liquid
-  assign first_initial = customer.first_name | default: customer.email | slice: 0
-  assign display_name = customer.name | default: customer.email
-
-  assign mf = customer.metafields.andamen
-  assign gender = mf.gender.value | default: ''
-  assign birthday = mf.birthday.value | default: ''
-  assign anniversary = mf.anniversary.value | default: ''
-
-  comment
-    Profile completion: 7 items, each worth the same. Mirrors profileCompletion() in the backend.
-  endcomment
-  assign completion_total = 7
-  assign completion_done = 0
-  assign missing = ''
-  if customer.first_name != blank
-    assign completion_done = completion_done | plus: 1
-  else
-    assign missing = missing | append: 'first_name|Add your name,'
-  endif
-  if customer.email != blank
-    assign completion_done = completion_done | plus: 1
-  endif
-  if customer.phone != blank
-    assign completion_done = completion_done | plus: 1
-  else
-    assign missing = missing | append: 'phone|Add your mobile number,'
-  endif
-  if gender != blank
-    assign completion_done = completion_done | plus: 1
-  else
-    assign missing = missing | append: 'gender|Tell us your gender,'
-  endif
-  if birthday != blank
-    assign completion_done = completion_done | plus: 1
-  else
-    assign missing = missing | append: 'birthday|Add your birthday,'
-  endif
-  if anniversary != blank
-    assign completion_done = completion_done | plus: 1
-  else
-    assign missing = missing | append: 'anniversary|Add your anniversary,'
-  endif
-  if customer.default_address
-    assign completion_done = completion_done | plus: 1
-  else
-    assign missing = missing | append: 'address|Save a delivery address,'
-  endif
-  assign completion_score = completion_done | times: 100 | divided_by: completion_total | floor
-  assign missing_items = missing | split: ','
-
-  assign now_seconds = 'now' | date: '%s' | plus: 0
-  assign return_window_seconds = section.settings.return_window_days | times: 86400
--%}
-
-<div
-  class="page-width section-{{ section.id }}-padding"
-  data-account-dashboard
-  data-proxy="{{ section.settings.proxy_path | default: '/apps/andamen' }}"
-  data-currency="{{ cart.currency.iso_code | default: shop.currency }}"
-  data-remove-after-cart="{{ section.settings.remove_after_cart }}"
-  style="--acct-accent: {{ section.settings.accent_color }}; --acct-accent-rgb: {{ section.settings.accent_color.red }}, {{ section.settings.accent_color.green }}, {{ section.settings.accent_color.blue }}; --acct-progress-bg: {{ section.settings.progress_bg }};"
->
-  <h1 class="visually-hidden">{{ section.settings.heading | escape }}</h1>
-
-  <div class="acct">
-    {%- comment -%} ===================== Sidebar ===================== {%- endcomment -%}
-    <aside class="acct__side">
-      <div class="acct__menu">
-        <div class="acct__hello">
-          <span class="acct__avatar" aria-hidden="true">{{ first_initial | upcase }}</span>
-          <div class="acct__hello-text">
-            <p class="acct__name">Hi, {{ customer.first_name | default: display_name | escape }}</p>
-            <p class="acct__email">{{ customer.phone | default: customer.email | escape }}</p>
-          </div>
-          <a href="{{ routes.account_logout_url }}" class="acct__logout">
-            Log out
-            {%- render 'account-icon', name: 'logout' -%}
-          </a>
+    <div class="aa-main">
+      {%- comment -%} Overview {%- endcomment -%}
+      <section class="aa-panel" data-panel="overview" aria-labelledby="aa-h-overview">
+        <h1 class="aa-h1" id="aa-h-overview" tabindex="-1">
+          Welcome back{% if customer.first_name != blank %}, {{ customer.first_name | escape }}{% endif %}
+        </h1>
+        <div class="aa-tiles">
+          <a href="{{ base }}orders" data-go="orders"><span>Orders</span><b>{{ customer.orders_count }}</b></a>
+          <a href="{{ base }}credits" data-go="credits"><span>Andamen credits</span><b>{{ credit | money_without_trailing_zeros }}</b></a>
+          <a href="{{ base }}wishlist" data-go="wishlist"><span>Wishlist</span><b data-wish-count>0</b></a>
+          <a href="{{ base }}addresses" data-go="addresses"><span>Saved addresses</span><b>{{ customer.addresses_count }}</b></a>
         </div>
 
-        <ul class="acct__nav" role="tablist" aria-label="Account sections">
-          {%- liquid
-            assign tabs = 'overview:Overview,orders:My orders,credits:Andamen credits,wishlist:Wishlist,profile:My profile,addresses:Addresses,settings:Account settings' | split: ','
-          -%}
-          {%- for tab in tabs -%}
-            {%- assign parts = tab | split: ':' -%}
-            <li role="presentation">
-              <button
-                type="button"
-                class="acct__tab"
-                role="tab"
-                id="tab-{{ parts[0] }}"
-                aria-controls="panel-{{ parts[0] }}"
-                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
-                {% unless forloop.first %}
-                  tabindex="-1"
-                {% endunless %}
-                data-tab="{{ parts[0] }}"
-              >
-                {%- render 'account-icon', name: parts[0] -%}
-                <span>{{ parts[1] }}</span>
-              </button>
-            </li>
-          {%- endfor -%}
-          {%- if section.settings.support_url != blank -%}
-            <li role="presentation">
-              <a href="{{ section.settings.support_url }}" class="acct__tab">
-                {%- render 'account-icon', name: 'support' -%}
-                <span>{{ section.settings.support_label | default: 'Chat with us' | escape }}</span>
-              </a>
-            </li>
+        <section class="aa-block" aria-labelledby="aa-h-score">
+          <div class="aa-headrow">
+            <h2 class="aa-h2" id="aa-h-score">
+              {%- if done == 7 -%}Your profile is complete{%- else -%}Your profile is {{ pct }}% complete{%- endif -%}
+            </h2>
+            <span class="aa-muted">{{ done }} of 7 details added</span>
+          </div>
+          {%- render 'account-bar', done: done -%}
+          {%- if done < 7 -%}
+            <div class="aa-prompts">
+              {%- capture plus -%}<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v16M4 12h16"/></svg>{%- endcapture -%}
+              {%- if customer.first_name == blank -%}
+                <a href="{{ base }}profile&edit=first" data-go="profile" data-edit="first">{{ plus }}Add your name</a>
+              {%- endif -%}
+              {%- if gender == blank -%}
+                <a href="{{ base }}profile&edit=gender" data-go="profile" data-edit="gender">{{ plus }}Add gender</a>
+              {%- endif -%}
+              {%- if birthday == blank -%}
+                <a href="{{ base }}profile&edit=birthday" data-go="profile" data-edit="birthday">{{ plus }}Add birthday</a>
+              {%- endif -%}
+              {%- if anniversary == blank -%}
+                <a href="{{ base }}profile&edit=anniversary" data-go="profile" data-edit="anniversary">{{ plus }}Add anniversary</a>
+              {%- endif -%}
+              {%- if customer.addresses_count == 0 -%}
+                <a href="{{ base }}addresses&edit=new" data-go="addresses" data-edit="new">{{ plus }}Add address</a>
+              {%- endif -%}
+            </div>
           {%- endif -%}
-        </ul>
-      </div>
+        </section>
 
-      {%- comment -%} Promo card: profile completion until 100%, then the optional promo from settings {%- endcomment -%}
-      <div class="acct__promo" data-side-completion {% if completion_score == 100 %}hidden{% endif %}>
-        <p class="acct__promo-title">Complete your profile</p>
-        <p class="acct__promo-text">{{ section.settings.completion_text | escape }}</p>
-        <div class="acct__promo-score">
-          <div class="acct__bar" role="presentation">
-            <span class="acct__bar-fill" data-completion-bar style="width: {{ completion_score }}%"></span>
-          </div>
-          <strong data-completion-text>{{ completion_score }}%</strong>
-        </div>
-        <button type="button" class="acct__promo-btn" data-goto="profile">Complete now {% render 'account-icon', name: 'arrow' %}</button>
-      </div>
-      {%- if section.settings.promo_heading != blank -%}
-        <div class="acct__promo" data-side-promo {% if completion_score < 100 %}hidden{% endif %}>
-          <p class="acct__promo-title">{{ section.settings.promo_heading | escape }}</p>
-          {%- if section.settings.promo_text != blank -%}
-            <p class="acct__promo-text">{{ section.settings.promo_text | escape }}</p>
-          {%- endif -%}
-          {%- if section.settings.promo_button_label != blank -%}
-            <a href="{{ section.settings.promo_button_link | default: '#' }}" class="acct__promo-btn">
-              {{- section.settings.promo_button_label | escape }} {% render 'account-icon', name: 'arrow' -%}
-            </a>
-          {%- endif -%}
-        </div>
-      {%- endif -%}
-    </aside>
-
-    <div class="acct__main">
-      {%- comment -%} ===================== Overview ===================== {%- endcomment -%}
-      <section class="acct__panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" data-panel="overview">
-        <h2 class="h2">Welcome back{% if customer.first_name != blank %}, {{ customer.first_name | escape }}{% endif %}</h2>
-        <p class="acct__lead">{{ section.settings.welcome_text | escape }}</p>
-
-        <div class="acct__stats">
-          <button type="button" class="acct__stat" data-goto="orders">
-            <span class="acct__stat-label">Orders</span>
-            <span class="acct__stat-value">{{ customer.orders_count }}</span>
-          </button>
-          <button type="button" class="acct__stat" data-goto="credits">
-            <span class="acct__stat-label">Andamen credits</span>
-            <span class="acct__stat-value" data-credit-balance>
-              {%- if customer.store_credit_account -%}{{ customer.store_credit_account.balance | money }}{%- else -%}{{ 0 | money }}{%- endif -%}
-            </span>
-          </button>
-          <button type="button" class="acct__stat" data-goto="wishlist">
-            <span class="acct__stat-label">Wishlist</span>
-            <span class="acct__stat-value" data-wishlist-count>—</span>
-          </button>
-          <button type="button" class="acct__stat" data-goto="addresses">
-            <span class="acct__stat-label">Saved addresses</span>
-            <span class="acct__stat-value">{{ customer.addresses_count }}</span>
-          </button>
-        </div>
-
-        <div class="acct__card acct__completion" data-completion-card {% if completion_score == 100 %}hidden{% endif %}>
-          <div class="acct__completion-ring" style="--score: {{ completion_score }}" data-completion-ring>
-            <span data-completion-text>{{ completion_score }}%</span>
-          </div>
-          <div class="acct__completion-body">
-            <h3 class="h4">Complete your profile</h3>
-            <p>{{ section.settings.completion_text | escape }}</p>
-            <ul class="acct__prompts" data-completion-prompts>
-              {%- for item in missing_items -%}
-                {%- assign bits = item | split: '|' -%}
-                <li>
-                  {%- if bits[0] == 'address' -%}
-                    <a href="{{ routes.account_addresses_url }}">{{ bits[1] }}</a>
-                  {%- else -%}
-                    <button type="button" class="link" data-goto="profile" data-focus="{{ bits[0] }}">{{ bits[1] }}</button>
-                  {%- endif -%}
-                </li>
-              {%- endfor -%}
-            </ul>
-          </div>
-        </div>
-
-        <div class="acct__card">
-          <div class="acct__card-row">
-            <h3 class="h4">Latest order</h3>
+        <section class="aa-block" aria-labelledby="aa-h-latest">
+          <div class="aa-headrow">
+            <h2 class="aa-h2" id="aa-h-latest">Latest order</h2>
             {%- if customer.orders_count > 0 -%}
-              <button type="button" class="link underlined-link" data-goto="orders">View all orders</button>
+              <a href="{{ base }}orders" data-go="orders">View all orders</a>
             {%- endif -%}
           </div>
           {%- if customer.last_order -%}
-            {%- assign last = customer.last_order -%}
-            <div class="acct__card-row">
-              <div>
-                <p class="acct__m0"><a href="{{ last.customer_url }}" class="link"><strong>{{ last.name }}</strong></a></p>
-                <p class="acct__m0 acct__muted">
-                  {{ last.created_at | time_tag: format: 'date' }} · {{ last.total_net_amount | money }}
-                </p>
-              </div>
-              {%- if last.cancelled -%}
-                <span class="customer-badge customer-badge--cancelled">Cancelled</span>
-              {%- else -%}
-                <span class="customer-badge customer-badge--{{ last.fulfillment_status | default: 'unfulfilled' }}">
-                  {{- last.fulfillment_status_label -}}
-                </span>
-              {%- endif -%}
-            </div>
+            {%- render 'account-order-card', order: customer.last_order, open: true, group: 'aa-latest', return_url: return_url -%}
           {%- else -%}
-            <p class="acct__m0">You haven't placed any orders yet.</p>
-            <a href="{{ routes.all_products_collection_url }}" class="button acct__mt">Start shopping</a>
+            <p class="aa-muted">You haven't ordered yet. <a href="{{ routes.all_products_collection_url }}">Start shopping</a></p>
           {%- endif -%}
-        </div>
+        </section>
       </section>
 
-      {%- comment -%} ===================== My profile ===================== {%- endcomment -%}
-      <section class="acct__panel" role="tabpanel" id="panel-profile" aria-labelledby="tab-profile" data-panel="profile" hidden>
-        <h2 class="h2">My profile</h2>
-        <p class="acct__lead">{{ section.settings.profile_text | escape }}</p>
-
-        <div class="acct__card acct__score-strip">
-          <div class="acct__mini-score-row">
-            <span>Your profile is <strong data-completion-text>{{ completion_score }}%</strong> complete</span>
-          </div>
-          <div class="acct__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ completion_score }}" aria-label="Profile completion" data-completion-progress>
-            <span class="acct__bar-fill" data-completion-bar style="width: {{ completion_score }}%"></span>
-          </div>
-        </div>
-
-        <form class="acct__form" data-profile-form novalidate>
-          <div class="customer-msg" data-form-message hidden role="status"></div>
-
-          <div class="acct__grid-2">
-            <div class="customer">
-              <div class="field">
-                <input type="text" id="Profile-first_name" name="first_name" value="{{ customer.first_name | escape }}" autocomplete="given-name" placeholder="First name" required>
-                <label for="Profile-first_name">First name</label>
-              </div>
-              <span class="customer-field-error" data-error-for="first_name" hidden></span>
+      {%- comment -%} My profile {%- endcomment -%}
+      <section class="aa-panel" data-panel="profile" aria-labelledby="aa-h-profile">
+        <h1 class="aa-h1" id="aa-h-profile" tabindex="-1">My profile</h1>
+        <p class="aa-alert" role="alert" data-profile-alert hidden></p>
+        <div class="aa-card">
+          <form class="aa-group" data-profile="personal" data-phone="{{ customer.phone | escape }}" novalidate>
+            <h2 class="aa-h3">Personal details</h2>
+            <div class="aa-group__view" data-read>
+              <dl class="aa-facts">
+                <div><dt>Name</dt><dd>{{ customer.name | escape | default: 'Not added yet' }}</dd></div>
+                <div><dt>Gender</dt><dd>{{ gender_label | default: 'Not added yet' }}</dd></div>
+                <div><dt>Email</dt><dd>{{ customer.email | escape | default: 'Not added yet' }}</dd></div>
+                <div><dt>Mobile number</dt><dd>{{ customer.phone | escape | default: 'Not added yet' }}</dd></div>
+              </dl>
+              <button class="aa-link" type="button" data-edit-profile aria-label="Edit personal details">Edit</button>
             </div>
-            <div class="customer">
-              <div class="field">
-                <input type="text" id="Profile-last_name" name="last_name" value="{{ customer.last_name | escape }}" autocomplete="family-name" placeholder="Last name">
-                <label for="Profile-last_name">Last name</label>
+            <div class="aa-fields" data-write hidden>
+              <div class="aa-field">
+                <label for="aa-first">First name *</label>
+                <input id="aa-first" name="first_name" value="{{ customer.first_name | escape }}" autocomplete="given-name" maxlength="60" required data-msg="Enter your first name.">
               </div>
-              <span class="customer-field-error" data-error-for="last_name" hidden></span>
-            </div>
-
-            <div class="customer">
-              <div class="field">
-                <input type="email" id="Profile-email" value="{{ customer.email | escape }}" placeholder="Email" readonly aria-describedby="Profile-email-help">
-                <label for="Profile-email">Email</label>
+              <div class="aa-field">
+                <label for="aa-last">Last name *</label>
+                <input id="aa-last" name="last_name" value="{{ customer.last_name | escape }}" autocomplete="family-name" maxlength="60" required data-msg="Enter your last name.">
               </div>
-              <p class="acct__help" id="Profile-email-help">This is your login. To change it, contact us.</p>
-            </div>
-            <div class="customer">
-              <div class="field">
-                <input type="tel" id="Profile-phone" name="phone" value="{{ customer.phone | escape }}" autocomplete="tel" inputmode="tel" placeholder="Mobile number">
-                <label for="Profile-phone">Mobile number</label>
-              </div>
-              <span class="customer-field-error" data-error-for="phone" hidden></span>
-            </div>
-
-            <div>
-              <label for="Profile-gender" class="customer-addresses__select-label">Gender</label>
-              <div class="select">
-                <select id="Profile-gender" name="gender" class="select__select">
-                  <option value="" {% if gender == blank %}selected{% endif %}>Select</option>
-                  <option value="male" {% if gender == 'male' %}selected{% endif %}>Male</option>
-                  <option value="female" {% if gender == 'female' %}selected{% endif %}>Female</option>
-                  <option value="other" {% if gender == 'other' %}selected{% endif %}>Other</option>
-                  <option value="prefer_not_to_say" {% if gender == 'prefer_not_to_say' %}selected{% endif %}>Prefer not to say</option>
+              <div class="aa-field">
+                <label for="aa-gender">Gender</label>
+                <select id="aa-gender" name="gender">
+                  <option value="">Select</option>
+                  {%- for g in genders -%}
+                    {%- assign bits = g | split: ':' -%}
+                    <option value="{{ bits[0] }}" {% if bits[0] == gender %}selected{% endif %}>{{ bits[1] }}</option>
+                  {%- endfor -%}
                 </select>
-                <span class="svg-wrapper">{{ 'icon-caret.svg' | inline_asset_content }}</span>
               </div>
-              <span class="customer-field-error" data-error-for="gender" hidden></span>
+              <dl class="aa-facts aa-facts--locked">
+                <div><dt>Email</dt><dd>{{ customer.email | escape | default: 'Not added yet' }}</dd></div>
+                <div><dt>Mobile number</dt><dd>{{ customer.phone | escape | default: 'Not added yet' }}</dd></div>
+              </dl>
             </div>
+            <div class="aa-savebar" data-savebar hidden>
+              <span>Save to update your details.</span>
+              <div>
+                <button class="aa-btn" type="submit">Save changes</button>
+                <button class="aa-link" type="button" data-cancel>Cancel</button>
+              </div>
+            </div>
+          </form>
 
+          <form class="aa-group" data-profile="days" novalidate>
             <div>
-              <label for="Profile-birthday" class="customer-addresses__select-label">Birthday</label>
-              <input type="date" id="Profile-birthday" name="birthday" value="{{ birthday }}" max="{{ 'now' | date: '%Y-%m-%d' }}" class="acct__date">
-              <span class="customer-field-error" data-error-for="birthday" hidden></span>
+              <h2 class="aa-h3">Special days</h2>
+              <p class="aa-small aa-muted">We use your birthday and anniversary only to send you offers.</p>
             </div>
-            <div>
-              <label for="Profile-anniversary" class="customer-addresses__select-label">Anniversary <span class="acct__muted">(optional)</span></label>
-              <input type="date" id="Profile-anniversary" name="anniversary" value="{{ anniversary }}" max="{{ 'now' | date: '%Y-%m-%d' }}" class="acct__date">
-              <span class="customer-field-error" data-error-for="anniversary" hidden></span>
+            <div class="aa-fields">
+              <div class="aa-field">
+                <label for="aa-birthday">Birthday</label>
+                <input id="aa-birthday" type="date" name="birthday" value="{{ birthday }}" min="1900-01-01" max="{{ today }}" autocomplete="bday" data-check="past" data-msg="Choose a date that isn't in the future.">
+              </div>
+              <div class="aa-field">
+                <label for="aa-anniversary">Anniversary</label>
+                <input id="aa-anniversary" type="date" name="anniversary" value="{{ anniversary }}" min="1900-01-01" max="{{ today }}" data-check="past" data-msg="Choose a date that isn't in the future.">
+              </div>
             </div>
-          </div>
-
-          {%- if section.settings.occasion_text != blank -%}
-            <p class="acct__help">{{ section.settings.occasion_text | escape }}</p>
-          {%- endif -%}
-
-          <button type="submit" class="button acct__mt" data-submit>Save changes</button>
-        </form>
-      </section>
-
-      {%- comment -%} ===================== Store credits ===================== {%- endcomment -%}
-      <section class="acct__panel" role="tabpanel" id="panel-credits" aria-labelledby="tab-credits" data-panel="credits" hidden>
-        <h2 class="h2">Andamen store credits</h2>
-        <p class="acct__lead">{{ section.settings.credits_text | escape }}</p>
-
-        <div data-credits aria-live="polite">
-          <div class="acct__loading">Loading your credits…</div>
+            <div class="aa-savebar" data-savebar hidden>
+              <span>You have unsaved changes.</span>
+              <div>
+                <button class="aa-btn" type="submit">Save changes</button>
+                <button class="aa-link" type="button" data-cancel>Cancel</button>
+              </div>
+            </div>
+          </form>
         </div>
       </section>
 
-      {%- comment -%} ===================== Orders ===================== {%- endcomment -%}
-      <section class="acct__panel" role="tabpanel" id="panel-orders" aria-labelledby="tab-orders" data-panel="orders" hidden>
-        <h2 class="h2">My orders</h2>
+      {%- comment -%} Andamen credits {%- endcomment -%}
+      <section class="aa-panel" data-panel="credits" aria-labelledby="aa-h-credits">
+        <h1 class="aa-h1" id="aa-h-credits" tabindex="-1">Andamen credits</h1>
+        <div class="aa-credit">
+          <div>
+            <span>Available to spend</span>
+            <strong data-credit-balance>{{ credit | money_without_trailing_zeros }}</strong>
+            <span>{{ section.settings.credits_text | escape }}</span>
+          </div>
+          <a class="aa-btn aa-btn--white" href="{{ section.settings.credit_link | default: routes.all_products_collection_url }}">Shop with credits</a>
+        </div>
+        <section class="aa-block" aria-labelledby="aa-h-history" data-credits>
+          <h2 class="aa-h2" id="aa-h-history">History</h2>
+          <p class="aa-muted" data-credits-note>Loading your credit history…</p>
+          <div data-credits-body hidden>
+            <div class="aa-totals">
+              <span>Total received <b data-credits-in></b></span>
+              <span>Total used <b data-credits-out></b></span>
+            </div>
+            <table class="aa-table">
+              <thead><tr><th scope="col">Date</th><th scope="col">Details</th><th scope="col">Amount</th></tr></thead>
+              <tbody data-credits-rows></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
 
+      {%- comment -%} My orders {%- endcomment -%}
+      <section class="aa-panel" data-panel="orders" aria-labelledby="aa-h-orders">
+        <h1 class="aa-h1" id="aa-h-orders" tabindex="-1">My orders</h1>
         {%- paginate customer.orders by section.settings.orders_per_page -%}
-          {%- if customer.orders.size > 0 -%}
-            <div class="acct__olist">
-              {%- for order in customer.orders -%}
-                {%- liquid
-                  assign tracking_url = ''
-                  assign shipped_at = ''
-                  for line_item in order.line_items
-                    if line_item.fulfillment
-                      if shipped_at == ''
-                        assign shipped_at = line_item.fulfillment.created_at
-                      endif
-                      if tracking_url == '' and line_item.fulfillment.tracking_url != blank
-                        assign tracking_url = line_item.fulfillment.tracking_url
-                      endif
-                    endif
-                  endfor
-
-                  assign order_number = order.name | remove: '#'
-                  assign email_param = order.email | url_encode
-                  assign phone_param = order.phone | default: customer.phone | url_encode
-                  if section.settings.tracking_page_url != blank and order.fulfillment_status != 'unfulfilled' and order.fulfillment_status != blank
-                    assign tracking_url = section.settings.tracking_page_url | replace: '{order_number}', order_number | replace: '{email}', email_param
-                  endif
-
-                  assign payment = order.transactions.first.gateway_display_name | default: order.transactions.first.gateway | default: ''
-                  if payment contains 'Cash on Delivery' or payment contains 'COD' or payment contains 'cash_on_delivery'
-                    assign payment = 'Cash on Delivery'
-                  elsif payment != blank
-                    assign payment = 'Paid online'
-                  endif
-
-                  comment
-                    Status shown on the right + the line under the meta, and the progress steps.
-                    Liquid has no "delivered" signal, so a fulfilled order shows as Shipped with a tracking link.
-                  endcomment
-                  assign status_class = 'progress'
-                  assign step = 1
-                  if order.cancelled
-                    assign status = 'Cancelled'
-                    assign status_class = 'bad'
-                    assign status_line = ''
-                  elsif order.financial_status == 'refunded'
-                    assign status = 'Refunded'
-                    assign status_class = 'bad'
-                    assign status_line = 'Refund processed'
-                    assign step = 3
-                  elsif order.financial_status == 'partially_refunded'
-                    assign status = 'Partly refunded'
-                    assign status_class = 'bad'
-                    assign status_line = 'Part of this order was refunded'
-                    assign step = 3
-                  elsif order.fulfillment_status == 'fulfilled'
-                    assign status = 'Shipped'
-                    assign status_class = 'good'
-                    assign status_line = 'On its way to you'
-                    assign step = 3
-                  elsif order.fulfillment_status == 'partial'
-                    assign status = 'Partly shipped'
-                    assign status_class = 'good'
-                    assign status_line = 'Some items have shipped'
-                    assign step = 2
-                  else
-                    assign status = 'Confirmed'
-                    assign status_line = 'We’re getting your order ready'
-                    assign step = 2
-                  endif
-
-                  assign can_return = false
-                  if section.settings.return_portal_url != blank and order.cancelled == false
-                    if order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'partial'
-                      assign start = shipped_at | default: order.created_at
-                      assign start_seconds = start | date: '%s' | plus: 0
-                      assign age = now_seconds | minus: start_seconds
-                      if age <= return_window_seconds
-                        assign can_return = true
-                      endif
-                    endif
-                  endif
-                  assign first_image = order.line_items.first.image
-                -%}
-                <details class="acct__orow"{% if forloop.first and paginate.current_page == 1 %} open{% endif %}>
-                  <summary class="acct__orow-head">
-                    <span class="acct__orow-thumb">
-                      {%- if first_image -%}
-                        {{ first_image | image_url: width: 160 | image_tag: loading: 'lazy', width: 80, height: 80, alt: '' }}
-                      {%- endif -%}
-                    </span>
-                    <span class="acct__orow-info">
-                      <span class="acct__orow-name">{{ order.name }}</span>
-                      <span class="acct__orow-meta">
-                        {{- order.created_at | date: '%d %b' }} · {{ order.item_count }} {{ order.item_count | pluralize: 'item', 'items' -}}
-                        {%- if payment != blank %} · {{ payment }}{% endif -%}
-                      </span>
-                      <span class="acct__orow-sub">
-                        {%- if order.cancelled -%}
-                          Cancelled on {{ order.cancelled_at | date: '%d/%m/%Y' }}
-                        {%- elsif status == 'Shipped' and shipped_at != '' -%}
-                          Shipped on {{ shipped_at | date: '%d/%m/%Y' }}
-                        {%- else -%}
-                          {{ status_line }}
-                        {%- endif -%}
-                      </span>
-                    </span>
-                    <span class="acct__orow-right">
-                      <span class="acct__orow-price">{{ order.total_net_amount | money }}</span>
-                      <span class="acct__orow-status acct__orow-status--{{ status_class }}">{{ status }}</span>
-                    </span>
-                    <span class="acct__orow-chevron" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                    </span>
-                  </summary>
-
-                  <div class="acct__orow-body">
-                    <div class="acct__progress-wrap">
-                      <p class="acct__progress-title">Delivery progress</p>
-                      {%- if order.cancelled -%}
-                        <ol class="acct__progress acct__progress--bad acct__progress--2">
-                          <li class="is-done"><span>Order placed</span><small>{{ order.created_at | date: '%d %b' }}</small></li>
-                          <li class="is-done is-end"><span>Cancelled</span><small>{{ order.cancelled_at | date: '%d %b' }}</small></li>
-                        </ol>
-                      {%- elsif status_class == 'bad' -%}
-                        <ol class="acct__progress acct__progress--bad">
-                          <li class="is-done"><span>Order placed</span><small>{{ order.created_at | date: '%d %b' }}</small></li>
-                          <li class="is-done"><span>Shipped</span>{% if shipped_at != '' %}<small>{{ shipped_at | date: '%d %b' }}</small>{% endif %}</li>
-                          <li class="is-done is-end"><span>{{ status }}</span></li>
-                        </ol>
-                      {%- else -%}
-                        <ol class="acct__progress">
-                          <li class="is-done"><span>Order placed</span><small>{{ order.created_at | date: '%d %b' }}</small></li>
-                          <li class="{% if step >= 2 %}is-done{% endif %}"><span>Confirmed</span></li>
-                          <li class="{% if step >= 3 %}is-done{% elsif order.fulfillment_status == 'partial' %}is-half{% endif %}"><span>Shipped</span>{% if shipped_at != '' %}<small>{{ shipped_at | date: '%d %b' }}</small>{% endif %}</li>
-                          <li><span>Delivered</span>{% if step >= 3 and tracking_url != '' %}<small><a href="{{ tracking_url }}" target="_blank" rel="noopener">Track</a></small>{% endif %}</li>
-                        </ol>
-                      {%- endif -%}
-
-                      <div class="acct__orow-actions">
-                        <a href="{{ order.customer_url }}" class="acct__chip">Order summary</a>
-                        {%- if tracking_url != '' and order.cancelled == false -%}
-                          <a href="{{ tracking_url }}" class="acct__chip" target="_blank" rel="noopener">Track shipment</a>
-                        {%- endif -%}
-                        {%- if can_return -%}
-                          {%- assign return_url = section.settings.return_portal_url | replace: '{order_number}', order_number | replace: '{email}', email_param | replace: '{phone}', phone_param -%}
-                          <button type="button" class="acct__chip acct__chip--dark" data-return-url="{{ return_url | escape }}" data-order-name="{{ order.name }}">
-                            Return / exchange
-                          </button>
-                        {%- endif -%}
-                      </div>
-                    </div>
-
-                    <ul class="acct__orow-items" role="list">
-                      {%- for line_item in order.line_items limit: 6 -%}
-                        <li>
-                          {%- if line_item.image -%}
-                            {{ line_item.image | image_url: width: 96 | image_tag: loading: 'lazy', width: 48, height: 48, alt: '' }}
-                          {%- endif -%}
-                          <span>{{ line_item.title | escape }}</span>
-                          <span class="acct__muted">× {{ line_item.quantity }}</span>
-                        </li>
-                      {%- endfor -%}
-                      {%- if order.line_items.size > 6 -%}
-                        <li class="acct__muted">+ {{ order.line_items.size | minus: 6 }} more in the order summary</li>
-                      {%- endif -%}
-                    </ul>
-                  </div>
-                </details>
-              {%- endfor -%}
-            </div>
-
-            {%- if paginate.pages > 1 -%}
-              <nav class="acct__pager" aria-label="Order pages">
-                {%- if paginate.previous -%}
-                  <a href="{{ paginate.previous.url }}#orders" class="acct__page acct__page--arrow" aria-label="Previous page">‹</a>
-                {%- else -%}
-                  <span class="acct__page acct__page--arrow is-disabled" aria-hidden="true">‹</span>
-                {%- endif -%}
-                {%- for part in paginate.parts -%}
-                  {%- if part.is_link -%}
-                    <a href="{{ part.url }}#orders" class="acct__page">{{ part.title }}</a>
-                  {%- elsif part.title == '&hellip;' or part.title == '…' or part.title == '...' -%}
-                    <span class="acct__page-gap" aria-hidden="true">…</span>
-                  {%- else -%}
-                    <span class="acct__page is-current" aria-current="page">{{ part.title }}</span>
-                  {%- endif -%}
-                {%- endfor -%}
-                {%- if paginate.next -%}
-                  <a href="{{ paginate.next.url }}#orders" class="acct__page acct__page--arrow" aria-label="Next page">›</a>
-                {%- else -%}
-                  <span class="acct__page acct__page--arrow is-disabled" aria-hidden="true">›</span>
-                {%- endif -%}
-              </nav>
-            {%- endif -%}
-            {%- liquid
-              assign first_item = paginate.current_offset | plus: 1
-              assign last_item = paginate.current_offset | plus: customer.orders.size
-            -%}
-            <p class="acct__pager-count">Showing {{ first_item }}–{{ last_item }} of {{ paginate.items }}</p>
+          {%- for order in customer.orders -%}
+            {%- render 'account-order-card', order: order, open: forloop.first, group: 'aa-orders', return_url: return_url -%}
           {%- else -%}
-            <div class="acct__empty">
-              <p>You haven't placed any orders yet.</p>
-              <a href="{{ routes.all_products_collection_url }}" class="button">Start shopping</a>
-            </div>
+            <p class="aa-muted">You haven't ordered yet. <a href="{{ routes.all_products_collection_url }}">Start shopping</a></p>
+          {%- endfor -%}
+          {%- if paginate.pages > 1 -%}
+            <nav class="aa-pages" aria-label="Order pages">
+              {%- assign prev = paginate.current_page | minus: 1 -%}
+              {%- assign next = paginate.current_page | plus: 1 -%}
+              {%- capture left -%}<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg>{%- endcapture -%}
+              {%- capture right -%}<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg>{%- endcapture -%}
+              {%- if paginate.previous -%}
+                <a href="{{ base }}orders&page={{ prev }}" aria-label="Previous page">{{ left }}</a>
+              {%- else -%}
+                <span class="is-off">{{ left }}</span>
+              {%- endif -%}
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}
+                  <a href="{{ base }}orders&page={{ part.title }}" aria-label="Page {{ part.title }}">{{ part.title }}</a>
+                {%- elsif part.title == paginate.current_page or part.title contains paginate.current_page -%}
+                  <span aria-current="page" aria-label="Page {{ part.title }}">{{ part.title }}</span>
+                {%- else -%}
+                  <span class="is-off">{{ part.title }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if paginate.next -%}
+                <a href="{{ base }}orders&page={{ next }}" aria-label="Next page">{{ right }}</a>
+              {%- else -%}
+                <span class="is-off">{{ right }}</span>
+              {%- endif -%}
+            </nav>
           {%- endif -%}
         {%- endpaginate -%}
-      </section>
 
-      {%- comment -%} ===================== Addresses ===================== {%- endcomment -%}
-      <section class="acct__panel" role="tabpanel" id="panel-addresses" aria-labelledby="tab-addresses" data-panel="addresses" hidden>
-        <div class="acct__card-row acct__mb">
-          <h2 class="h2 acct__m0">My addresses</h2>
-          <a href="{{ routes.account_addresses_url }}" class="button">Add or edit addresses</a>
-        </div>
-
-        {%- if customer.addresses_count > 0 -%}
-          <div class="customer-addresses__grid">
-            {%- for address in customer.addresses limit: 12 -%}
-              <div class="customer-addresses__item">
-                {%- if address == customer.default_address -%}
-                  <span class="customer-badge customer-badge--default">Default</span>
-                {%- endif -%}
-                {{ address | format_address }}
-              </div>
+        {%- if section.blocks.size > 0 -%}
+          <section class="aa-faq" aria-labelledby="aa-h-faq">
+            <h2 class="aa-h2" id="aa-h-faq">Frequently asked questions</h2>
+            {%- for block in section.blocks -%}
+              <details name="aa-faq" {% if forloop.first %}open{% endif %} {{ block.shopify_attributes }}>
+                <summary>
+                  {{ block.settings.question | escape }}
+                  <svg class="aa-chevron" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9l7 7 7-7"/></svg>
+                </summary>
+                <div>{{ block.settings.answer }}</div>
+              </details>
             {%- endfor -%}
-          </div>
-        {%- else -%}
-          <div class="acct__empty">
-            <p>No addresses saved yet. Save one for faster checkout.</p>
-            <a href="{{ routes.account_addresses_url }}" class="button">Add an address</a>
-          </div>
+          </section>
         {%- endif -%}
       </section>
 
-      {%- comment -%} ===================== Wishlist ===================== {%- endcomment -%}
-      <section class="acct__panel" role="tabpanel" id="panel-wishlist" aria-labelledby="tab-wishlist" data-panel="wishlist" hidden>
-        <h2 class="h2">My wishlist</h2>
-        <div class="customer-msg" data-wishlist-message hidden role="status"></div>
-        <div data-wishlist aria-live="polite">
-          <div class="acct__loading">Loading your wishlist…</div>
+      {%- comment -%} Addresses. These forms are Shopify's own, so they work without the hosted service. {%- endcomment -%}
+      <section class="aa-panel" data-panel="addresses" aria-labelledby="aa-h-addresses">
+        <div class="aa-headrow">
+          <h1 class="aa-h1" id="aa-h-addresses" tabindex="-1">Addresses</h1>
+          <button class="aa-btn" type="button" data-address-open="new">Add address</button>
         </div>
+
+        {%- form 'customer_address', customer.new_address, class: 'aa-address-form', data-address-form: 'new', novalidate: 'novalidate' -%}
+          <h2 class="aa-h2">Add address</h2>
+          {%- if form.errors -%}
+            <div class="aa-alert" role="alert" data-form-errors>{{ form.errors | default_errors }}</div>
+          {%- endif -%}
+          <div class="aa-fields">
+            {%- render 'account-address-fields', address: form, uid: 'aa-new' -%}
+            <label class="aa-check"><input type="checkbox" name="address[default]" value="1"> Use as my default address</label>
+          </div>
+          <div class="aa-acts">
+            <button class="aa-btn" type="submit">Save address</button>
+            <button class="aa-link" type="button" data-address-close>Cancel</button>
+          </div>
+        {%- endform -%}
+
+        {%- if customer.addresses_count == 0 -%}
+          <p class="aa-muted">No saved addresses. Add one to check out faster.</p>
+        {%- endif -%}
+
+        {%- paginate customer.addresses by 20 -%}
+          <div class="aa-addresses">
+            {%- for address in customer.addresses -%}
+              {%- assign is_default = false -%}
+              {%- if address.id == customer.default_address.id -%}{%- assign is_default = true -%}{%- endif -%}
+              <article class="aa-address {% if is_default %}is-default{% endif %}">
+                <div data-address-card="{{ address.id }}">
+                  <div class="aa-address__head">
+                    <b>{{ address.name | escape }}</b>
+                    {%- if is_default -%}<span class="aa-tag">Default</span>{%- endif -%}
+                  </div>
+                  <p>
+                    {{ address.address1 | escape }}{% if address.address2 != blank %}, {{ address.address2 | escape }}{% endif %}<br>
+                    {{ address.city | escape }}, {{ address.province | escape }} {{ address.zip | escape }}<br>
+                    {{ address.phone | escape }}
+                  </p>
+                  <div class="aa-address__acts">
+                    <button class="aa-link" type="button" data-address-open="{{ address.id }}" aria-label="Edit address for {{ address.name | escape }}">Edit</button>
+                    <form method="post" action="{{ address.url }}" data-address-delete>
+                      <input type="hidden" name="_method" value="delete">
+                      <button class="aa-link" type="submit" aria-label="Delete address for {{ address.name | escape }}">Delete</button>
+                    </form>
+                    {%- unless is_default -%}
+                      <button class="aa-link" type="button" data-address-default="{{ address.id }}">Set as default</button>
+                    {%- endunless -%}
+                  </div>
+                </div>
+                {%- assign uid = 'aa-' | append: address.id -%}
+                {%- form 'customer_address', address, class: 'aa-address-form', data-address-form: address.id, novalidate: 'novalidate' -%}
+                  <h2 class="aa-h2">Edit address</h2>
+                  {%- if form.errors -%}
+                    <div class="aa-alert" role="alert" data-form-errors>{{ form.errors | default_errors }}</div>
+                  {%- endif -%}
+                  <div class="aa-fields">
+                    {%- render 'account-address-fields', address: address, uid: uid -%}
+                    <label class="aa-check"><input type="checkbox" name="address[default]" value="1" {% if is_default %}checked{% endif %}> Use as my default address</label>
+                  </div>
+                  <div class="aa-acts">
+                    <button class="aa-btn" type="submit">Save address</button>
+                    <button class="aa-link" type="button" data-address-close>Cancel</button>
+                  </div>
+                {%- endform -%}
+              </article>
+            {%- endfor -%}
+          </div>
+        {%- endpaginate -%}
       </section>
 
-      {%- comment -%} ===================== Account settings ===================== {%- endcomment -%}
-      <section class="acct__panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" data-panel="settings" hidden>
-        <h2 class="h2">Account settings</h2>
+      {%- comment -%} Wishlist. Filled in by account-dashboard.js from the backend. {%- endcomment -%}
+      <section class="aa-panel" data-panel="wishlist" aria-labelledby="aa-h-wishlist">
+        <h1 class="aa-h1" id="aa-h-wishlist" tabindex="-1">Wishlist</h1>
+        <p class="aa-muted" data-wish-note>Loading your wishlist…</p>
+        <div class="aa-wishes" data-wishes></div>
+      </section>
 
-        <div class="acct__card">
-          <h3 class="h4">Communication preferences</h3>
-          <form data-preferences-form>
-            <div class="customer-msg" data-form-message hidden role="status"></div>
-            <label class="acct__toggle">
-              <input type="checkbox" name="email_marketing" {% if customer.accepts_marketing %}checked{% endif %}>
-              <span class="acct__toggle-ui" aria-hidden="true"></span>
-              <span>
-                <strong>Email</strong><br>
-                <span class="acct__muted">New arrivals, offers and Andamen news</span>
-              </span>
-            </label>
-            <label class="acct__toggle">
-              <input type="checkbox" name="sms_marketing" disabled data-sms-toggle>
-              <span class="acct__toggle-ui" aria-hidden="true"></span>
-              <span>
-                <strong>SMS &amp; WhatsApp</strong><br>
-                <span class="acct__muted" data-sms-help>Offers and order updates on your mobile</span>
-              </span>
-            </label>
-            <p class="acct__help">Order and delivery updates are always sent, whatever you choose here.</p>
-          </form>
+      {%- comment -%} Account settings {%- endcomment -%}
+      <section class="aa-panel aa-panel--narrow" data-panel="settings" aria-labelledby="aa-h-settings">
+        <h1 class="aa-h1" id="aa-h-settings" tabindex="-1">Account settings</h1>
+        <h2 class="aa-h2">Offers and news</h2>
+        <p class="aa-muted">Order and delivery updates always reach you, whatever you choose here.</p>
+        <div class="aa-toggle">
+          <div><b id="aa-pref-email">Email</b><span>New arrivals, offers and Andamen news</span></div>
+          <button type="button" role="switch" aria-checked="{{ customer.accepts_marketing }}" aria-labelledby="aa-pref-email" data-pref="email_marketing" disabled><i></i></button>
         </div>
-
-        <div class="acct__card">
-          <h3 class="h4">Password</h3>
-          <p>We'll email a secure link to <strong>{{ customer.email | escape }}</strong> so you can set a new password.</p>
-          {%- form 'recover_customer_password' -%}
-            <input type="hidden" name="email" value="{{ customer.email | escape }}">
-            <button type="submit" class="button button--secondary">Email me a reset link</button>
-          {%- endform -%}
+        <div class="aa-toggle">
+          <div><b id="aa-pref-sms">SMS and WhatsApp</b><span>Offers and early access on your phone</span></div>
+          <button type="button" role="switch" aria-checked="false" aria-labelledby="aa-pref-sms" data-pref="sms_marketing" disabled><i></i></button>
         </div>
-
-        <div class="acct__card">
-          <h3 class="h4">Sign out</h3>
-          <a href="{{ routes.account_logout_url }}" class="button button--secondary">Log out</a>
-          {%- if section.settings.support_url != blank -%}
-            <p class="acct__help acct__mt">
-              Want to change your email or delete your account?
-              <a href="{{ section.settings.support_url }}" class="link underlined-link">Contact us</a>.
-            </p>
-          {%- endif -%}
+        <div class="aa-block">
+          <h2 class="aa-h2">Log out</h2>
+          <p class="aa-muted">
+            We'll send you a new OTP when you log back in. To change your login mobile number, call us on
+            <a class="aa-nowrap" href="tel:{{ section.settings.phone | remove: ' ' }}">{{ section.settings.phone | escape }}</a>.
+          </p>
+          <a class="aa-btn aa-btn--line" href="{{ routes.account_logout_url }}">Log out</a>
         </div>
       </section>
     </div>
   </div>
-
-  {%- comment -%} ===================== Return nudge dialog ===================== {%- endcomment -%}
-  <dialog class="acct__dialog" data-return-dialog aria-labelledby="ReturnDialogTitle">
-    <form method="dialog" class="acct__dialog-inner">
-      <button type="submit" class="acct__dialog-close" aria-label="Close">&times;</button>
-      <p class="acct__dialog-eyebrow" data-return-order></p>
-      <h2 id="ReturnDialogTitle" class="h3">{{ section.settings.return_title | escape }}</h2>
-      <div class="acct__dialog-perks">
-        {{ section.settings.return_text }}
-      </div>
-      <div class="acct__dialog-actions">
-        <a href="#" class="button" data-return-continue target="_blank" rel="noopener">{{ section.settings.return_button | escape }}</a>
-        <button type="submit" class="button button--secondary">Keep my order</button>
-      </div>
-      <p class="acct__help">{{ section.settings.return_footnote | escape }}</p>
-    </form>
-  </dialog>
-</div>
+{%- endif -%}
 
 {% schema %}
 {
   "name": "Account dashboard",
   "settings": [
     {
-      "type": "text",
-      "id": "heading",
-      "label": "Page heading (for screen readers)",
-      "default": "My account"
-    },
-    {
-      "type": "text",
-      "id": "welcome_text",
-      "label": "Overview text",
-      "default": "Your orders, credits and saved favourites, all in one place."
+      "type": "select",
+      "id": "start_view",
+      "label": "Section shown first",
+      "options": [
+        {
+          "value": "overview",
+          "label": "Overview"
+        },
+        {
+          "value": "addresses",
+          "label": "Addresses"
+        }
+      ],
+      "default": "overview"
     },
     {
       "type": "header",
@@ -681,36 +405,11 @@
       "info": "The app proxy path of the Andamen account backend."
     },
     {
-      "type": "header",
-      "content": "Profile"
-    },
-    {
-      "type": "text",
-      "id": "profile_text",
-      "label": "Profile intro",
-      "default": "Keep your details up to date so we can make your shopping more personal."
-    },
-    {
-      "type": "text",
-      "id": "completion_text",
-      "label": "Completion prompt",
-      "default": "Finish your profile so we can send you birthday and anniversary surprises."
-    },
-    {
-      "type": "text",
-      "id": "occasion_text",
-      "label": "Birthday / anniversary note",
-      "default": "We'll use these dates only to send you special offers."
-    },
-    {
-      "type": "header",
-      "content": "Store credits"
-    },
-    {
-      "type": "text",
-      "id": "credits_text",
-      "label": "Store credits intro",
-      "default": "Credits from refunds and rewards. Sign in and use them at checkout on your next order."
+      "type": "checkbox",
+      "id": "live_order_status",
+      "label": "Get live delivery status from the backend",
+      "default": false,
+      "info": "Turn on once the backend answers /orders?ids=. Until then, statuses come from the order and its tags."
     },
     {
       "type": "header",
@@ -724,12 +423,6 @@
       "step": 1,
       "label": "Orders per page",
       "default": 5
-    },
-    {
-      "type": "text",
-      "id": "tracking_page_url",
-      "label": "Tracking page URL (optional)",
-      "info": "E.g. your Clickpost tracking page. Use {order_number} and {email}. Leave empty to use the carrier's tracking link."
     },
     {
       "type": "header",
@@ -749,31 +442,29 @@
       "step": 1,
       "unit": "d",
       "label": "Return window",
-      "default": 15
+      "default": 60,
+      "info": "Counted from delivery."
     },
     {
       "type": "text",
-      "id": "return_title",
-      "label": "Return dialog heading",
-      "default": "Choose Andamen Credit for the fastest refund"
+      "id": "return_bonus",
+      "label": "Bonus for choosing Andamen credit",
+      "info": "For example ₹ 200. Leave empty to hide the bonus."
     },
     {
-      "type": "richtext",
-      "id": "return_text",
-      "label": "Return dialog text",
-      "default": "<p>When you return an item, pick <strong>Andamen Store Credit</strong> as your refund method:</p><ul><li>Credit lands in your account as soon as we receive the item</li><li>Use it on anything, including new arrivals</li><li>No waiting for your bank</li></ul>"
-    },
-    {
-      "type": "text",
-      "id": "return_button",
-      "label": "Return dialog button",
-      "default": "Continue to return / exchange"
+      "type": "header",
+      "content": "Andamen credits"
     },
     {
       "type": "text",
-      "id": "return_footnote",
-      "label": "Return dialog footnote",
-      "default": "You can still choose a refund to your original payment method."
+      "id": "credits_text",
+      "label": "Line under the balance",
+      "default": "Apply it at checkout on anything in the store."
+    },
+    {
+      "type": "url",
+      "id": "credit_link",
+      "label": "Shop with credits link"
     },
     {
       "type": "header",
@@ -787,59 +478,29 @@
     },
     {
       "type": "header",
-      "content": "Sidebar"
-    },
-    {
-      "type": "url",
-      "id": "support_url",
-      "label": "Support / chat link"
+      "content": "Contact"
     },
     {
       "type": "text",
-      "id": "support_label",
-      "label": "Support link label",
-      "default": "Chat with us"
-    },
-    {
-      "type": "text",
-      "id": "promo_heading",
-      "label": "Promo card heading",
-      "default": "Andamen credits",
-      "info": "Shown under the menu once the customer's profile is 100% complete."
-    },
-    {
-      "type": "text",
-      "id": "promo_text",
-      "label": "Promo card text",
-      "default": "Choose Andamen Credit on returns and get your refund instantly. Spend it on anything in store."
-    },
-    {
-      "type": "text",
-      "id": "promo_button_label",
-      "label": "Promo button label",
-      "default": "Shop new arrivals"
-    },
-    {
-      "type": "url",
-      "id": "promo_button_link",
-      "label": "Promo button link"
-    },
-    {
-      "type": "color",
-      "id": "accent_color",
-      "label": "Accent colour",
-      "default": "#B4572E",
-      "info": "Avatar, log out button and highlights."
-    },
-    {
-      "type": "color",
-      "id": "progress_bg",
-      "label": "Delivery progress background",
-      "default": "#EEF3EC"
+      "id": "phone",
+      "label": "Phone number",
+      "default": "+91 98739 99110"
     },
     {
       "type": "header",
-      "content": "Section padding"
+      "content": "Look"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "jost_n3"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Text font",
+      "default": "poppins_n3"
     },
     {
       "type": "range",
@@ -849,7 +510,7 @@
       "step": 4,
       "unit": "px",
       "label": "Top padding",
-      "default": 36
+      "default": 48
     },
     {
       "type": "range",
@@ -859,7 +520,25 @@
       "step": 4,
       "unit": "px",
       "label": "Bottom padding",
-      "default": 36
+      "default": 88
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer"
+        }
+      ]
     }
   ]
 }

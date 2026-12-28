@@ -1,0 +1,52 @@
+{%- doc -%}
+  Address inputs, used by the add and edit forms.
+
+  @param {object} address - The address, or the form when adding.
+  @param {string} uid - Makes the ids unique.
+{%- enddoc -%}
+{%- liquid
+  assign states = 'Andaman and Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chandigarh,Chhattisgarh,Dadra and Nagar Haveli,Daman and Diu,Delhi,Goa,Gujarat,Haryana,Himachal Pradesh,Jammu and Kashmir,Jharkhand,Karnataka,Kerala,Ladakh,Lakshadweep,Madhya Pradesh,Maharashtra,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Puducherry,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal' | split: ','
+  assign country = address.country | default: 'India'
+-%}
+<input type="hidden" name="address[country]" value="{{ country | escape }}">
+<div class="aa-field">
+  <label for="{{ uid }}-first">First name *</label>
+  <input id="{{ uid }}-first" name="address[first_name]" value="{{ address.first_name | escape }}" autocomplete="given-name" required data-msg="Enter a first name.">
+</div>
+<div class="aa-field">
+  <label for="{{ uid }}-last">Last name *</label>
+  <input id="{{ uid }}-last" name="address[last_name]" value="{{ address.last_name | escape }}" autocomplete="family-name" required data-msg="Enter a last name.">
+</div>
+<div class="aa-field aa-field--wide">
+  <label for="{{ uid }}-line1">Flat, building and street *</label>
+  <input id="{{ uid }}-line1" name="address[address1]" value="{{ address.address1 | escape }}" autocomplete="address-line1" required data-msg="Enter the flat, building and street.">
+</div>
+<div class="aa-field aa-field--wide">
+  <label for="{{ uid }}-line2">Area or landmark</label>
+  <input id="{{ uid }}-line2" name="address[address2]" value="{{ address.address2 | escape }}" autocomplete="address-line2">
+</div>
+<div class="aa-field">
+  <label for="{{ uid }}-pin">Pincode *</label>
+  <input id="{{ uid }}-pin" name="address[zip]" value="{{ address.zip | escape }}" autocomplete="postal-code" inputmode="numeric" required {% if country == 'India' %}data-check="pin"{% endif %} data-msg="Enter a 6-digit pincode.">
+</div>
+<div class="aa-field">
+  <label for="{{ uid }}-city">City *</label>
+  <input id="{{ uid }}-city" name="address[city]" value="{{ address.city | escape }}" autocomplete="address-level2" required data-msg="Enter a city.">
+</div>
+<div class="aa-field">
+  <label for="{{ uid }}-state">State *</label>
+  {%- if country == 'India' -%}
+    <select id="{{ uid }}-state" name="address[province]" autocomplete="address-level1" required data-msg="Choose a state.">
+      <option value="">Select</option>
+      {%- for state in states -%}
+        <option value="{{ state }}" {% if state == address.province %}selected{% endif %}>{{ state }}</option>
+      {%- endfor -%}
+    </select>
+  {%- else -%}
+    <input id="{{ uid }}-state" name="address[province]" value="{{ address.province | escape }}" autocomplete="address-level1">
+  {%- endif -%}
+</div>
+<div class="aa-field">
+  <label for="{{ uid }}-phone">Mobile number *</label>
+  <input id="{{ uid }}-phone" name="address[phone]" type="tel" value="{{ address.phone | escape }}" autocomplete="tel" required {% if country == 'India' %}data-check="phone"{% endif %} data-msg="Enter a 10-digit mobile number, like 98765 43210.">
+</div>

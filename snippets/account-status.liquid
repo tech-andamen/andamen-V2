@@ -1,0 +1,24 @@
+{%- doc -%}
+  Works out one delivery status from what Liquid can see: confirmed, shipped, ofd, delivered, cancelled, rto or refunded.
+  Liquid has no "delivered" signal, so that comes from an order tag, or from the backend when live status is on.
+
+  @param {object} order - The order.
+{%- enddoc -%}
+{%- liquid
+  assign tags = order.tags | join: ',' | downcase | prepend: ',' | append: ','
+  if tags contains ',rto,' or tags contains ',rto delivered,'
+    echo 'rto'
+  elsif order.cancelled
+    echo 'cancelled'
+  elsif order.financial_status == 'refunded'
+    echo 'refunded'
+  elsif tags contains ',delivered,'
+    echo 'delivered'
+  elsif tags contains ',out for delivery,' or tags contains ',ofd,'
+    echo 'ofd'
+  elsif order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'complete' or order.fulfillment_status == 'partial'
+    echo 'shipped'
+  else
+    echo 'confirmed'
+  endif
+-%}

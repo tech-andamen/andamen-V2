@@ -1,0 +1,72 @@
+{%- doc -%}
+  Fonts, styles, script, return pop-up and message bar. Rendered once per account page.
+
+  @param {object} section - The section, for its settings.
+{%- enddoc -%}
+{%- liquid
+  assign heading = section.settings.heading_font
+  assign heading_regular = heading | font_modify: 'weight', '400'
+  assign body = section.settings.body_font
+  assign body_regular = body | font_modify: 'weight', '400'
+  assign body_medium = body | font_modify: 'weight', '500'
+  assign body_bold = body | font_modify: 'weight', '600'
+-%}
+{%- style -%}
+  {{ heading | font_face: font_display: 'swap' }}
+  {{ heading_regular | font_face: font_display: 'swap' }}
+  {{ body | font_face: font_display: 'swap' }}
+  {{ body_regular | font_face: font_display: 'swap' }}
+  {{ body_medium | font_face: font_display: 'swap' }}
+  {{ body_bold | font_face: font_display: 'swap' }}
+  .aa, .aa-dialog, .aa-toast {
+    --aa-heading: {{ heading.family }}, {{ heading.fallback_families }};
+    --aa-body: {{ body.family }}, {{ body.fallback_families }};
+  }
+  @media screen and (min-width: 821px) {
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+{{ 'account-dashboard.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'account-dashboard.js' | asset_url }}" defer></script>
+
+{%- assign statuses = 'confirmed,shipped,ofd,delivered,cancelled,rto,refunded' | split: ',' -%}
+<script type="application/json" data-aa-words>
+  {
+    {%- for st in statuses -%}
+      {%- capture w_label -%}{%- render 'account-words', status: st, kind: 'label' -%}{%- endcapture -%}
+      {%- capture w_when -%}{%- render 'account-words', status: st, kind: 'when' -%}{%- endcapture -%}
+      {%- capture w_title -%}{%- render 'account-words', status: st, kind: 'title' -%}{%- endcapture -%}
+      {%- capture w_text -%}{%- render 'account-words', status: st, kind: 'text' -%}{%- endcapture -%}
+      "{{ st }}": { "label": {{ w_label | strip | json }}, "when": {{ w_when | strip | json }}, "title": {{ w_title | strip | json }}, "text": {{ w_text | strip | json }} }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  }
+</script>
+
+<dialog class="aa-dialog" data-return-dialog aria-labelledby="aa-return-title">
+  <h2 id="aa-return-title" class="aa-dialog__title">Get your refund as Andamen credit</h2>
+  <p class="aa-muted">Order <span data-return-name></span>. You'll pick your refund method on the next screen.</p>
+  <div class="aa-ticket">
+    <div>
+      <b>Andamen credit</b><br>
+      In your account as soon as we receive the item
+      {%- if section.settings.return_bonus != blank -%}, plus {{ section.settings.return_bonus | escape }} extra{%- endif -%}.
+      Spend it on anything.
+    </div>
+  </div>
+  <div class="aa-dialog__other">
+    <b>Original payment method</b><br>
+    <span class="aa-muted">Paid back to your bank or card
+      {%- if section.settings.return_bonus != blank -%}, with no bonus{%- endif -%}. Banks take a few extra days.</span>
+  </div>
+  <div class="aa-acts">
+    <a class="aa-btn" data-return-link href="#" target="_blank" rel="noopener">Continue to returns</a>
+    <button class="aa-btn aa-btn--line" type="button" data-close>Keep my order</button>
+  </div>
+</dialog>
+
+<div class="aa-toast" role="status" aria-live="polite" data-toast hidden>
+  <span></span><button type="button">Dismiss</button>
+</div>

@@ -2,8 +2,15 @@
   "sections": {
     "main": {
       "type": "main-order",
-      "settings": {}
+      "settings": {
+        "proxy_path": "/apps/andamen",
+        "live_order_status": false,
+        "return_portal_url": "https://andamen.clickpost.in/en/returns",
+        "return_window_days": 60
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }
