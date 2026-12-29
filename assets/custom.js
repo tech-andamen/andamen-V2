@@ -8,7 +8,7 @@ document.addEventListener('click', (event) => {
   if (closeButton) closeButton.closest('cart-drawer')?.close();
 });
 
-// Three-dot menu on a side cart item: closes after a choice, a click outside, or Esc.
+// Bill summary: closes after a choice, a click outside, or Esc.
 const closeBagMenus = (except) => {
   document.querySelectorAll('[data-bag-menu][open]').forEach((menu) => {
     if (menu !== except) menu.open = false;
@@ -31,6 +31,44 @@ document.addEventListener(
     event.stopPropagation();
     closeBagMenus();
     openMenu.querySelector('summary').focus();
+  },
+  true
+);
+
+// Three-dot menu on a side cart item: the row slides to the left and shows the two actions behind it.
+const setBagItemMenu = (item, open) => {
+  item.classList.toggle('bag-item--open', open);
+  item.querySelector('[data-bag-item-menu]').setAttribute('aria-expanded', open);
+};
+
+// Capture phase, because the wishlist app stops the click on its own button.
+document.addEventListener(
+  'click',
+  (event) => {
+    const dots = event.target.closest('[data-bag-item-menu]');
+    const item = dots?.closest('.bag-item');
+    const open = item ? !item.classList.contains('bag-item--open') : false;
+
+    // One menu at a time. A tap on an action, on the row or anywhere else closes it too.
+    document.querySelectorAll('.bag-item--open').forEach((openItem) => setBagItemMenu(openItem, false));
+    if (!open) return;
+
+    setBagItemMenu(item, true);
+    // Opened with the keyboard: go to the first action.
+    if (event.detail === 0) item.querySelector('.bag-item__actions button')?.focus();
+  },
+  true
+);
+
+// Esc closes the item menu first, and the side cart only on the next press.
+document.addEventListener(
+  'keyup',
+  (event) => {
+    const item = document.querySelector('.bag-item--open');
+    if (event.code !== 'Escape' || !item) return;
+    event.stopPropagation();
+    setBagItemMenu(item, false);
+    item.querySelector('[data-bag-item-menu]').focus();
   },
   true
 );
