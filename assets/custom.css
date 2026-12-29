@@ -2309,3 +2309,22 @@ cart-drawer:not(.is-empty) .drawer__footer {
     color: var(--bag-more-card-hover-text, #5e666a);
   }
 }
+
+/* Side cart: no focus box after a mouse click or a tap. The Tab key brings it back. See assets/custom.js.
+   !important, because it has to win over the focus styles of every part of the side cart. */
+cart-drawer[data-bag-pointer] :focus,
+cart-drawer[data-bag-pointer] :focus-visible {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+/* No grey flash on a tap, and no selected text after quick taps on a button */
+cart-drawer {
+  -webkit-tap-highlight-color: transparent;
+}
+
+cart-drawer button,
+cart-drawer summary {
+  -webkit-user-select: none;
+  user-select: none;
+}

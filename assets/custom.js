@@ -700,3 +700,16 @@ document.addEventListener('click', (event) => {
     })),
   });
 });
+
+// Side cart: no focus box after a mouse click or a tap. It comes back when the customer uses the Tab key.
+{
+  const drawer = document.querySelector('cart-drawer');
+  document.addEventListener('pointerdown', () => drawer?.setAttribute('data-bag-pointer', ''), true);
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Tab') drawer?.removeAttribute('data-bag-pointer');
+    },
+    true
+  );
+}
