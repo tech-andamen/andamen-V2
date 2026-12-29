@@ -2059,3 +2059,9 @@ cart-drawer:not(.is-empty) .drawer__footer {
     color: var(--bag-bottom-coupon-remove-hover-text, #5e666a);
   }
 }
+
+/* Side cart: the title of the discount popup takes the focus when it opens, so no link gets a box around it */
+.cart-drawer .bag-offer__card h3:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}

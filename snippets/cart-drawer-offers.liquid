@@ -104,7 +104,7 @@
         aria-labelledby="BagOfferTitle"
       >
         <div class="bag-offer__card">
-          <h3 id="BagOfferTitle">{{ settings.bag_offer_title | default: 'Discount codes' | escape }}</h3>
+          <h3 id="BagOfferTitle" tabindex="-1" autofocus>{{ settings.bag_offer_title | default: 'Discount codes' | escape }}</h3>
           <p class="bag-offer__text">
             {{ settings.bag_offer_text | default: 'Use code at checkout.' | escape }}
             {% if terms != blank -%}
@@ -124,8 +124,8 @@
             class="bag-offer__code"
             data-bag-offer-code="{{ code_text }}"
             data-text-copied="{{ settings.bag_offer_copied | default: 'Code copied' | escape }}"
-            {% if settings.bag_offer_action == 'apply' %}
-              data-bag-offer-apply
+            {% if settings.bag_offer_action contains 'apply' %}
+              data-bag-offer-apply="{% if settings.bag_offer_action == 'apply_close' %}close{% else %}tap{% endif %}"
               data-text-error="{{ settings.bag_offer_error | default: 'This code cannot be used with this bag.' | escape }}"
             {% endif %}
             aria-describedby="BagOfferHint"
@@ -136,7 +136,7 @@
             </svg>
           </button>
           <p class="bag-offer__hint" id="BagOfferHint" aria-live="polite">
-            {%- if settings.bag_offer_action == 'apply' -%}
+            {%- if settings.bag_offer_action contains 'apply' -%}
               {{ settings.bag_offer_apply_hint | default: 'Tap the code to apply discount' | escape }}
             {%- else -%}
               {{ settings.bag_offer_hint | default: 'Tap the code to copy it' | escape }}

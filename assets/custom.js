@@ -398,17 +398,25 @@ document.addEventListener('shopify:cart:error', async (event) => {
   }
 }
 
-// Saves the discount codes on the cart and redraws the side cart. Answers with the new cart, or null when it fails.
+// Discount codes in the side cart. Saves the codes on the cart and redraws the side cart.
+// Answers with the new cart, or null when it fails.
 const saveBagCodes = async (codes) => {
+  // No checkout while the price is changing. The redraw brings a fresh button.
+  const checkout = document.getElementById('CartDrawer-Checkout');
+  const wasDisabled = checkout?.disabled;
+  if (checkout) checkout.disabled = true;
+
   const response = await fetch(routes.cart_update_url, {
     ...fetchConfig(),
     body: JSON.stringify({ discount: codes.join(','), sections: 'cart-drawer,cart-icon-bubble' }),
   }).catch(() => null);
-  if (!response?.ok) return null;
-
-  const cart = await response.json().catch(() => null);
+  const cart = response?.ok ? await response.json().catch(() => null) : null;
   const html = cart?.sections?.['cart-drawer'];
-  if (!html) return null;
+  if (!html) {
+    if (checkout) checkout.disabled = wasDisabled;
+    return null;
+  }
+
   const newDrawer = new DOMParser().parseFromString(html, 'text/html').querySelector('.drawer__inner');
   const drawerInner = document.querySelector('cart-drawer .drawer__inner');
   // Close the popup first, so it does not come back after the redraw.
@@ -417,18 +425,40 @@ const saveBagCodes = async (codes) => {
   return cart;
 };
 
-const getBagCodes = () => [...document.querySelectorAll('[data-bag-coupon]')].map((button) => button.dataset.bagCoupon);
+const getBagCodes = () =>
+  [...document.querySelectorAll('[data-bag-coupon]')].map((button) => button.dataset.bagCoupon.toLowerCase());
+
+// Codes the customer removed, or Shopify refused. Closing the popup does not apply these again.
+const skippedBagCodes = new Set();
+
+// Applies one code. Answers true when Shopify accepts it. Otherwise the old codes come back.
+const applyBagCode = async (code) => {
+  const oldCodes = getBagCodes();
+  if (oldCodes.includes(code.toLowerCase())) return true;
+  const cart = await saveBagCodes([code]);
+  if (cart?.discount_codes?.some((item) => item.applicable && item.code.toLowerCase() === code.toLowerCase())) {
+    document.querySelector('cart-drawer .drawer__inner').focus();
+    return true;
+  }
+  if (cart) {
+    skippedBagCodes.add(code.toLowerCase());
+    await saveBagCodes(oldCodes);
+  }
+  return false;
+};
 
 // Remove link in the bill summary: takes the code off and keeps the summary open.
 document.addEventListener('click', async (event) => {
   const removeButton = event.target.closest('[data-bag-coupon]');
   if (!removeButton || removeButton.disabled) return;
   removeButton.disabled = true;
-  const cart = await saveBagCodes(getBagCodes().filter((code) => code !== removeButton.dataset.bagCoupon));
+  const removedCode = removeButton.dataset.bagCoupon.toLowerCase();
+  const cart = await saveBagCodes(getBagCodes().filter((code) => code !== removedCode));
   if (!cart) {
     removeButton.disabled = false;
     return;
   }
+  skippedBagCodes.add(removedCode);
   const bill = document.querySelector('.bag-bottom__bill');
   if (!bill) return;
   bill.open = true;
@@ -436,7 +466,7 @@ document.addEventListener('click', async (event) => {
 });
 
 // Discount popup in the side cart: opens from the offer strip and shows its terms.
-// A tap on the code copies it, or applies it to the cart. Theme settings > Side cart decides which.
+// Theme settings > Side cart decides if a tap on the code copies it or applies it to the cart.
 document.addEventListener('click', async (event) => {
   if (event.target.closest('[data-bag-offer-open]')) {
     document.querySelector('[data-bag-offer-popup]').showModal();
@@ -460,15 +490,12 @@ document.addEventListener('click', async (event) => {
 
   if ('bagOfferApply' in codeButton.dataset) {
     codeButton.disabled = true;
-    const oldCodes = getBagCodes();
-    let cart = await saveBagCodes([code]);
-    const isApplied = cart?.discount_codes?.some((item) => item.applicable && item.code.toLowerCase() === code.toLowerCase());
-    if (isApplied) {
-      document.querySelector('.bag-offers__open')?.focus();
+    if (await applyBagCode(code)) {
+      if (popup.open) popup.close();
+      codeButton.disabled = false;
       return;
     }
-    // Shopify did not accept the code: put the old codes back and say so.
-    if (cart) cart = await saveBagCodes(oldCodes);
+    // Show the popup again with the reason.
     const newPopup = document.querySelector('[data-bag-offer-popup]');
     if (!newPopup) return;
     if (!newPopup.open) newPopup.showModal();
@@ -488,6 +515,19 @@ document.addEventListener('click', async (event) => {
   clearTimeout(codeButton.copyTimer);
   codeButton.copyTimer = setTimeout(() => (label.textContent = code), 2000);
 });
+
+// Closing the popup with the X or Esc can apply the code too, when that option is chosen.
+// The close event does not bubble, so listen in the capture phase.
+document.addEventListener(
+  'close',
+  (event) => {
+    const codeButton = event.target.querySelector?.('[data-bag-offer-apply="close"]');
+    if (!codeButton || codeButton.disabled) return;
+    const code = codeButton.dataset.bagOfferCode;
+    if (!skippedBagCodes.has(code.toLowerCase())) applyBagCode(code);
+  },
+  true
+);
 
 // The discount popup also opens by itself when the cart reaches a new offer level.
 // The level is remembered for the visit, so the same coupon does not open again on every page.
