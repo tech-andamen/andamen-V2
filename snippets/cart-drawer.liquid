@@ -76,6 +76,9 @@
                   {%- endfor -%}
                 </div>
               </div>
+              {%- if settings.bag_more_show -%}
+                {%- render 'cart-drawer-more' -%}
+              {%- endif -%}
               {%- if settings.gift_wrap -%}
                 {%- render 'cart-drawer-gift' -%}
               {%- endif -%}

@@ -425,8 +425,9 @@ const saveBagCodes = async (codes) => {
   return cart;
 };
 
-const getBagCodes = () =>
-  [...document.querySelectorAll('[data-bag-coupon]')].map((button) => button.dataset.bagCoupon.toLowerCase());
+const getBagCodes = () => [
+  ...new Set([...document.querySelectorAll('[data-bag-coupon]')].map((button) => button.dataset.bagCoupon.toLowerCase())),
+];
 
 // Codes the customer removed, or Shopify refused. Closing the popup does not apply these again.
 const skippedBagCodes = new Set();
@@ -447,21 +448,28 @@ const applyBagCode = async (code) => {
   return false;
 };
 
-// Remove link in the bill summary: takes the code off and keeps the summary open.
+// Remove link of a coupon: takes the code off. The bill summary or discount popup it was in stays open.
 document.addEventListener('click', async (event) => {
   const removeButton = event.target.closest('[data-bag-coupon]');
   if (!removeButton || removeButton.disabled) return;
   removeButton.disabled = true;
   const removedCode = removeButton.dataset.bagCoupon.toLowerCase();
+  const wasInPopup = removeButton.closest('[data-bag-offer-popup]');
+  const wasInBill = removeButton.closest('.bag-bottom__bill');
   const cart = await saveBagCodes(getBagCodes().filter((code) => code !== removedCode));
   if (!cart) {
     removeButton.disabled = false;
     return;
   }
   skippedBagCodes.add(removedCode);
+  const popup = document.querySelector('[data-bag-offer-popup]');
+  if (wasInPopup && popup) {
+    popup.showModal();
+    return;
+  }
   const bill = document.querySelector('.bag-bottom__bill');
   if (!bill) return;
-  bill.open = true;
+  bill.open = Boolean(wasInBill);
   bill.querySelector('summary').focus();
 });
 
@@ -550,7 +558,7 @@ document.addEventListener(
     if (openPopup && !openPopup.isConnected) openPopup = null;
 
     const newLevel = Number(popup?.dataset.bagOfferAuto) || 0;
-    const isUnlocked = newLevel > level;
+    const isUnlocked = newLevel > level && !('bagOfferApplied' in popup.dataset);
     if ((isUnlocked || (wasRemoved && popup)) && !popup.open) {
       // Wait while another popup is open.
       if (drawer.querySelector('dialog[open]')) return;
@@ -571,6 +579,16 @@ document.addEventListener(
     }).observe(drawer, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
 }
+
+// You may also like: the Swipe button moves the row one step, and back to the start from the end.
+document.addEventListener('click', (event) => {
+  const swipeButton = event.target.closest('[data-bag-more-swipe]');
+  if (!swipeButton) return;
+  const row = swipeButton.closest('.bag-more').querySelector('.bag-more__cards');
+  const isAtEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  row.scrollTo({ left: isAtEnd ? 0 : row.scrollLeft + row.querySelector('li').offsetWidth * 2, behavior });
+});
 
 // Gift wrap row: opens the popup of the Wrapped app, which lives inside the app's own block.
 {

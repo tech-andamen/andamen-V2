@@ -1,0 +1,27 @@
+{% doc %}
+  Renders one applied coupon: the code, the amount and the Remove link. The logic is in assets/custom.js.
+  Labels and colours come from Theme settings > Side cart.
+
+  @param {object} discount - The discount application of the cart
+
+  @example
+  {% render 'cart-drawer-coupon', discount: discount %}
+{% enddoc %}
+
+<div class="bag-coupon">
+  <span class="bag-bottom__coupon-code bag-coupon__code">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" focusable="false">
+      <path d="M1.5 6.5l3 3 6-7"/>
+    </svg>
+    {{ discount.title | escape }}
+  </span>
+  <span class="bag-coupon__amount">&minus; {{ discount.total_allocated_amount | money_without_trailing_zeros | replace: '₹ ', '₹' }}</span>
+  <button
+    type="button"
+    class="bag-bottom__coupon-remove bag-coupon__remove"
+    data-bag-coupon="{{ discount.title | escape }}"
+  >
+    {{- settings.bag_bottom_coupon_remove_label | default: 'Remove' | escape -}}
+    <span class="visually-hidden">{{ discount.title | escape }}</span>
+  </button>
+</div>

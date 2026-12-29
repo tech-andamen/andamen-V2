@@ -16,6 +16,7 @@
   assign previous_reached = true
   for discount in cart.discount_applications
     if discount.type == 'discount_code'
+      assign applied_discount = discount
       assign applied_code = discount.title | upcase
       assign applied_amount = discount.total_allocated_amount | money_without_trailing_zeros | replace: '₹ ', '₹'
       break
@@ -69,13 +70,13 @@
 
 {%- if levels != blank -%}
   <div class="bag-offers">
-    {%- if applied_code != blank -%}
-      <p class="bag-offers__message bag-offers__message--applied">
-        {{ settings.bag_offer_applied | default: '[discount] off applied with [code]' | replace: '[discount]', applied_amount | replace: '[code]', applied_code | escape }}
-      </p>
-    {%- elsif next_amount > 0 -%}
+    {%- if next_amount > 0 -%}
       <p class="bag-offers__message">
         Spend {{ next_amount | minus: cart_total | money_without_trailing_zeros | replace: '₹ ', '₹' }} more to unlock {{ next_discount | money_without_trailing_zeros | replace: '₹ ', '₹' }} off
+      </p>
+    {%- elsif applied_code != blank -%}
+      <p class="bag-offers__message bag-offers__message--applied">
+        {{ settings.bag_offer_applied | default: '[discount] off applied with [code]' | replace: '[discount]', applied_amount | replace: '[code]', applied_code | escape }}
       </p>
     {%- endif -%}
     <ul class="bag-offers__levels" role="list">
@@ -86,6 +87,11 @@
         assign amount_text = offer_amount | money_without_trailing_zeros | replace: '₹ ', '₹'
         assign discount_text = offer_discount | money_without_trailing_zeros | replace: '₹ ', '₹'
         assign code_text = offer_code | escape
+        assign offer_code_upper = offer_code | upcase
+        assign offer_is_applied = false
+        if applied_code == offer_code_upper
+          assign offer_is_applied = true
+        endif
         assign terms = settings.bag_offer_terms | replace: '[discount]', discount_text | replace: '[code]', code_text | replace: '[amount]', amount_text
       -%}
       <button
@@ -101,48 +107,56 @@
         {% if settings.bag_offer_auto %}
           data-bag-offer-auto="{{ offer_amount }}"
         {% endif %}
+        {% if offer_is_applied %}
+          data-bag-offer-applied
+        {% endif %}
         aria-labelledby="BagOfferTitle"
       >
         <div class="bag-offer__card">
           <h3 id="BagOfferTitle" tabindex="-1" autofocus>{{ settings.bag_offer_title | default: 'Discount codes' | escape }}</h3>
-          <p class="bag-offer__text">
-            {{ settings.bag_offer_text | default: 'Use code at checkout.' | escape }}
-            {% if terms != blank -%}
-              <button
-                type="button"
-                class="bag-offer__terms-button"
-                data-bag-offer-terms-open
-                aria-expanded="false"
-                aria-controls="BagOfferTerms"
-              >
-                {{- settings.bag_offer_terms_label | default: 'T&C' | escape -}}
-              </button>
-            {%- endif %}
-          </p>
-          <button
-            type="button"
-            class="bag-offer__code"
-            data-bag-offer-code="{{ code_text }}"
-            data-text-copied="{{ settings.bag_offer_copied | default: 'Code copied' | escape }}"
-            {% if settings.bag_offer_action contains 'apply' %}
-              data-bag-offer-apply="{% if settings.bag_offer_action == 'apply_close' %}close{% else %}tap{% endif %}"
-              data-text-error="{{ settings.bag_offer_error | default: 'This code cannot be used with this bag.' | escape }}"
-            {% endif %}
-            aria-describedby="BagOfferHint"
-          >
-            <span data-bag-offer-label aria-live="polite">{{ code_text }}</span>
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M4 4h7.2v7.2H4zM2.3 8H.8V.8H8v1.5"/>
-            </svg>
-          </button>
-          <p class="bag-offer__hint" id="BagOfferHint" aria-live="polite">
-            {%- if settings.bag_offer_action contains 'apply' -%}
-              {{ settings.bag_offer_apply_hint | default: 'Tap the code to apply discount' | escape }}
-            {%- else -%}
-              {{ settings.bag_offer_hint | default: 'Tap the code to copy it' | escape }}
-            {%- endif -%}
-          </p>
-          {%- if terms != blank -%}
+          {%- if offer_is_applied -%}
+            <p class="bag-offer__applied-label">{{ settings.bag_bottom_coupon_label | default: 'Coupon applied' | escape }}</p>
+            {%- render 'cart-drawer-coupon', discount: applied_discount -%}
+          {%- else -%}
+            <p class="bag-offer__text">
+              {{ settings.bag_offer_text | default: 'Use code at checkout.' | escape }}
+              {% if terms != blank -%}
+                <button
+                  type="button"
+                  class="bag-offer__terms-button"
+                  data-bag-offer-terms-open
+                  aria-expanded="false"
+                  aria-controls="BagOfferTerms"
+                >
+                  {{- settings.bag_offer_terms_label | default: 'T&C' | escape -}}
+                </button>
+              {%- endif %}
+            </p>
+            <button
+              type="button"
+              class="bag-offer__code"
+              data-bag-offer-code="{{ code_text }}"
+              data-text-copied="{{ settings.bag_offer_copied | default: 'Code copied' | escape }}"
+              {% if settings.bag_offer_action contains 'apply' %}
+                data-bag-offer-apply="{% if settings.bag_offer_action == 'apply_close' %}close{% else %}tap{% endif %}"
+                data-text-error="{{ settings.bag_offer_error | default: 'This code cannot be used with this bag.' | escape }}"
+              {% endif %}
+              aria-describedby="BagOfferHint"
+            >
+              <span data-bag-offer-label aria-live="polite">{{ code_text }}</span>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 4h7.2v7.2H4zM2.3 8H.8V.8H8v1.5"/>
+              </svg>
+            </button>
+            <p class="bag-offer__hint" id="BagOfferHint" aria-live="polite">
+              {%- if settings.bag_offer_action contains 'apply' -%}
+                {{ settings.bag_offer_apply_hint | default: 'Tap the code to apply discount' | escape }}
+              {%- else -%}
+                {{ settings.bag_offer_hint | default: 'Tap the code to copy it' | escape }}
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+          {%- if terms != blank and offer_is_applied == false -%}
             <div class="bag-offer__terms" id="BagOfferTerms" data-bag-offer-terms hidden>{{ terms }}</div>
           {%- endif -%}
         </div>

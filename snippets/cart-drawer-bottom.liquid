@@ -15,6 +15,11 @@
 -%}
 
 <div class="cart-drawer__footer bag-bottom">
+  {%- for discount in cart.discount_applications -%}
+    {%- if discount.type == 'discount_code' -%}
+      {%- render 'cart-drawer-coupon', discount: discount -%}
+    {%- endif -%}
+  {%- endfor -%}
   <div class="bag-bottom__bar">
     <details class="bag-bottom__bill" data-bag-menu>
       <summary>

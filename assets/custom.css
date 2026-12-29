@@ -2065,3 +2065,247 @@ cart-drawer:not(.is-empty) .drawer__footer {
   outline: 0;
   box-shadow: none;
 }
+
+/* Side cart: coupon line above the bottom bar, also used in the discount popup */
+.bag-coupon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bag-bottom > .bag-coupon {
+  padding: 14px 28px 0;
+  background: #fff;
+}
+
+.bag-bottom > .bag-coupon + .bag-coupon {
+  padding-top: 8px;
+}
+
+.bag-coupon .bag-coupon__code {
+  gap: 6px;
+  min-width: 0;
+  min-height: 30px;
+  margin: 0 auto 0 0;
+  padding: 2px 11px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.bag-coupon__amount {
+  flex: none;
+  color: #2f6b4f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bag-coupon .bag-coupon__remove {
+  flex: none;
+  margin-top: 0;
+}
+
+/* Tap area of at least 44px */
+.bag-coupon .bag-coupon__remove::after {
+  inset: -15px -10px;
+}
+
+/* The popup is narrow: keep the code on one line, and let the amount go below a very long code */
+.bag-offer__card .bag-coupon {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bag-offer__card .bag-coupon__code {
+  padding: 2px 6px;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.bag-offer__card .bag-coupon__remove {
+  letter-spacing: 0.03em;
+}
+
+.bag-offer__card .bag-offer__applied-label {
+  margin: 18px 0 8px;
+  color: #5e666a;
+  font-size: 11px;
+  line-height: 18px;
+  letter-spacing: 0.18em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+/* Side cart: You may also like */
+.bag-more {
+  padding: 32px 28px 18px;
+}
+
+.bag-more__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.cart-drawer .bag-more__title {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.bag-more__swipe {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--bag-more-swipe-border, transparent);
+  background: var(--bag-more-swipe-bg, transparent);
+  color: var(--bag-more-swipe-text, #5e666a);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 19px;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+/* Bigger tap area around the small link */
+.bag-more__swipe::after {
+  position: absolute;
+  inset: -14px -8px;
+  content: "";
+}
+
+.cart-drawer .bag-more__cards {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.bag-more__cards::-webkit-scrollbar {
+  display: none;
+}
+
+/* The row fades out on the right. The space at the end keeps the last product clear of the fade. */
+.cart-drawer .bag-more--swipe .bag-more__cards {
+  padding-right: 36px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+
+.bag-more__cards li {
+  flex: 0 0 128px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.bag-more__card {
+  display: block;
+  border-bottom: 1px solid var(--bag-more-card-border, transparent);
+  background: var(--bag-more-card-bg, transparent);
+  color: var(--bag-more-card-text, #0c1a1f);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+
+.bag-more__media {
+  display: block;
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  overflow: hidden;
+  background: #e8e4d9;
+}
+
+.bag-more__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.bag-more__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 19px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.bag-more__price {
+  display: block;
+  color: #5e666a;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.bag-more + .bag-gift {
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+
+.bag-more__card,
+.bag-more__swipe {
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.cart-drawer .bag-more a:focus-visible,
+.cart-drawer .bag-more button:focus-visible {
+  outline: 2px solid #0c1a1f;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+@media screen and (max-width: 389px) {
+  .bag-bottom__coupon-code {
+    padding-right: 10px;
+    padding-left: 10px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .bag-bottom > .bag-coupon {
+    gap: 10px;
+  }
+
+  .bag-bottom > .bag-coupon .bag-coupon__code {
+    padding: 2px 8px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
+
+  .bag-bottom > .bag-coupon .bag-coupon__remove {
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (hover: hover) {
+  .bag-more__swipe:hover {
+    border-color: var(--bag-more-swipe-hover-border, transparent);
+    background: var(--bag-more-swipe-hover-bg, transparent);
+    color: var(--bag-more-swipe-hover-text, #0c1a1f);
+  }
+
+  .bag-more__card:hover {
+    border-color: var(--bag-more-card-hover-border, transparent);
+    background: var(--bag-more-card-hover-bg, transparent);
+    color: var(--bag-more-card-hover-text, #5e666a);
+  }
+}
