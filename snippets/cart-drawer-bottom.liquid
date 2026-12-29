@@ -6,17 +6,6 @@
   {% render 'cart-drawer-bottom' %}
 {% enddoc %}
 
-{%- liquid
-  assign product_total = 0
-  assign items_total = 0
-  for item in cart.items
-    assign old_line_price = item.variant.compare_at_price | default: 0 | at_least: item.original_price | times: item.quantity
-    assign product_total = product_total | plus: old_line_price
-    assign items_total = items_total | plus: item.final_line_price
-  endfor
-  assign savings = product_total | minus: items_total
--%}
-
 <div class="cart-drawer__footer bag-bottom">
   <div class="bag-bottom__bar">
     <details class="bag-bottom__bill" data-bag-menu>
@@ -30,37 +19,50 @@
         <span class="bag-bottom__total">{{ cart.total_price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</span>
         <span class="visually-hidden">{{ settings.bag_bottom_bill_title | default: 'Bill summary' | escape }}</span>
       </summary>
-      <div class="bag-bottom__panel">
-        <h3 class="bag-bottom__panel-title">{{ settings.bag_bottom_bill_title | default: 'Bill summary' | escape }}</h3>
-        <dl>
-          <div>
-            <dt>{{ settings.bag_bottom_product_total_label | default: 'Product Total' | escape }}</dt>
-            <dd>{{ product_total | money_without_trailing_zeros | replace: '₹ ', '₹' }}</dd>
-          </div>
-          {%- if savings > 0 -%}
-            <div class="bag-bottom__saving">
-              <dt>{{ settings.bag_bottom_savings_label | default: 'Your Savings' | escape }}</dt>
-              <dd>&minus;{{ savings | money_without_trailing_zeros | replace: '₹ ', '₹' }}</dd>
+      <div class="bag-bottom__sheet">
+        <button
+          type="button"
+          class="bag-bottom__bill-close"
+          data-bag-bill-close
+          aria-label="{{ settings.bag_bottom_bill_close_label | default: 'Close bill summary' | escape }}"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false">
+            <path d="M1 1l14 14M15 1L1 15"/>
+          </svg>
+        </button>
+        <div class="bag-bottom__panel">
+          <h3 class="bag-bottom__panel-title">{{ settings.bag_bottom_bill_title | default: 'Bill summary' | escape }}</h3>
+          <dl>
+            <div>
+              <dt>
+                {{ settings.bag_bottom_subtotal_label | default: 'Subtotal' | escape }} ({{ cart.item_count }}
+                {% if cart.item_count == 1 -%}
+                  {{ settings.bag_items_count_one | default: 'item' | escape }}
+                {%- else -%}
+                  {{ settings.bag_items_count_many | default: 'items' | escape }}
+                {%- endif %})
+              </dt>
+              <dd>{{ cart.items_subtotal_price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</dd>
             </div>
+            {%- for discount in cart.cart_level_discount_applications -%}
+              <div class="bag-bottom__saving">
+                <dt>{{ discount.title | escape }}</dt>
+                <dd>&minus;{{ discount.total_allocated_amount | money_without_trailing_zeros | replace: '₹ ', '₹' }}</dd>
+              </div>
+            {%- endfor -%}
+            <div>
+              <dt>{{ settings.bag_bottom_shipping_label | default: 'Shipping charges' | escape }}</dt>
+              <dd class="bag-bottom__shipping">{{ settings.bag_bottom_shipping_value | default: 'Calculated at checkout' | escape }}</dd>
+            </div>
+            <div class="bag-bottom__grand-total">
+              <dt>{{ settings.bag_bottom_grand_total_label | default: 'Estimated total' | escape }}</dt>
+              <dd>{{ cart.total_price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</dd>
+            </div>
+          </dl>
+          {%- if settings.bag_bottom_tax_note != blank -%}
+            <p class="bag-bottom__tax-note">{{ settings.bag_bottom_tax_note | escape }}</p>
           {%- endif -%}
-          {%- for discount in cart.cart_level_discount_applications -%}
-            <div class="bag-bottom__saving">
-              <dt>{{ discount.title | escape }}</dt>
-              <dd>&minus;{{ discount.total_allocated_amount | money_without_trailing_zeros | replace: '₹ ', '₹' }}</dd>
-            </div>
-          {%- endfor -%}
-          <div>
-            <dt>{{ settings.bag_bottom_shipping_label | default: 'Shipping' | escape }}</dt>
-            <dd>{{ settings.bag_bottom_shipping_value | default: 'FREE' | escape }}</dd>
-          </div>
-          <div class="bag-bottom__grand-total">
-            <dt>{{ settings.bag_bottom_grand_total_label | default: 'Total' | escape }}</dt>
-            <dd>{{ cart.total_price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</dd>
-          </div>
-        </dl>
-        {%- if settings.bag_bottom_tax_note != blank -%}
-          <p class="bag-bottom__tax-note">{{ settings.bag_bottom_tax_note | escape }}</p>
-        {%- endif -%}
+        </div>
       </div>
     </details>
 

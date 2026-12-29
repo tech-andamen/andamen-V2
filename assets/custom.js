@@ -18,6 +18,8 @@ const closeBagMenus = (except) => {
 document.addEventListener('click', (event) => {
   const menu = event.target.closest('[data-bag-menu]');
   closeBagMenus(event.target.closest('button') ? null : menu);
+  // The close button of the bill summary is hidden now, so move the focus back to the total.
+  if (event.target.closest('[data-bag-bill-close]')) menu.querySelector('summary').focus();
 });
 
 // Capture phase: Esc closes an open menu first, and the side cart only on the next press.

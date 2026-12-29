@@ -721,28 +721,61 @@ cart-drawer:not(.is-empty) .drawer__footer {
   transform: rotate(180deg);
 }
 
-.bag-bottom__panel {
+/* Bill summary: a sheet above the bottom bar. The dark layer belongs to the total, so a tap on it also closes the sheet. */
+.cart-drawer .bag-bottom__bill summary {
+  position: static;
+}
+
+.bag-bottom__bill[open] summary::before {
   position: absolute;
   right: 0;
   bottom: 100%;
   left: 0;
+  height: 100vh;
+  background: rgba(12, 26, 31, 0.6);
+  content: "";
+}
+
+.bag-bottom__sheet {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 1px);
+  left: 0;
+}
+
+.bag-bottom__bill-close {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: calc(50% - 22px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--bag-bottom-bill-close-border, transparent);
+  border-radius: 50%;
+  background: var(--bag-bottom-bill-close-bg, #fff);
+  color: var(--bag-bottom-bill-close-text, #0c1a1f);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.bag-bottom__panel {
   max-height: calc(100vh - 230px);
-  padding: 20px 28px;
+  padding: 12px 28px 8px;
   overflow-y: auto;
-  border-top: 1px solid #e4e0d8;
-  border-bottom: 1px solid #e4e0d8;
   background: #fff;
-  box-shadow: 0 -6px 20px rgba(12, 26, 31, 0.08);
 }
 
 .cart-drawer .bag-bottom__panel-title {
-  margin: 0 0 12px;
+  margin: 0 0 6px;
   color: inherit;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.13em;
+  line-height: 18px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
@@ -754,9 +787,9 @@ cart-drawer:not(.is-empty) .drawer__footer {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 5px 0;
+  padding: 6px 0;
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 20px;
 }
 
 .bag-bottom__panel dd {
@@ -764,23 +797,43 @@ cart-drawer:not(.is-empty) .drawer__footer {
   margin: 0;
 }
 
+.bag-bottom__panel .bag-bottom__shipping {
+  color: #5e666a;
+}
+
 .bag-bottom__panel .bag-bottom__saving {
   color: #2f6b4f;
 }
 
 .bag-bottom__panel .bag-bottom__grand-total {
-  margin-top: 8px;
-  padding-top: 12px;
+  margin-top: 7px;
+  padding: 11px 0 0;
   border-top: 1px solid #e4e0d8;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
+  line-height: 24px;
 }
 
 .cart-drawer .bag-bottom__tax-note {
-  margin: 2px 0 0;
+  margin: 11px 0 0;
+  padding-bottom: 16px;
   color: #5e666a;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 18px;
+}
+
+.cart-drawer .bag-bottom__bill-close:focus-visible {
+  outline: 2px solid #0c1a1f;
+  outline-offset: -5px;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .bag-bottom__bill-close:hover {
+    border-color: var(--bag-bottom-bill-close-hover-border, transparent);
+    background: var(--bag-bottom-bill-close-hover-bg, #f5f2ed);
+    color: var(--bag-bottom-bill-close-hover-text, #0c1a1f);
+  }
 }
 
 .cart-drawer .bag-bottom .cart__ctas {
