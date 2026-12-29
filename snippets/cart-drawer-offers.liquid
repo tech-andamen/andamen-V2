@@ -8,9 +8,19 @@
 {% enddoc %}
 
 {%- liquid
-  assign cart_total = cart.total_price
+  comment
+    The levels count the cart before the coupon. Otherwise a coupon could lock its own level again.
+  endcomment
+  assign cart_total = cart.items_subtotal_price
   assign next_amount = 0
   assign previous_reached = true
+  for discount in cart.discount_applications
+    if discount.type == 'discount_code'
+      assign applied_code = discount.title | upcase
+      assign applied_amount = discount.total_allocated_amount | money_without_trailing_zeros | replace: '₹ ', '₹'
+      break
+    endif
+  endfor
 -%}
 
 {%- capture levels -%}
@@ -59,7 +69,11 @@
 
 {%- if levels != blank -%}
   <div class="bag-offers">
-    {%- if next_amount > 0 -%}
+    {%- if applied_code != blank -%}
+      <p class="bag-offers__message bag-offers__message--applied">
+        {{ settings.bag_offer_applied | default: '[discount] off applied with [code]' | replace: '[discount]', applied_amount | replace: '[code]', applied_code | escape }}
+      </p>
+    {%- elsif next_amount > 0 -%}
       <p class="bag-offers__message">
         Spend {{ next_amount | minus: cart_total | money_without_trailing_zeros | replace: '₹ ', '₹' }} more to unlock {{ next_discount | money_without_trailing_zeros | replace: '₹ ', '₹' }} off
       </p>
@@ -110,6 +124,10 @@
             class="bag-offer__code"
             data-bag-offer-code="{{ code_text }}"
             data-text-copied="{{ settings.bag_offer_copied | default: 'Code copied' | escape }}"
+            {% if settings.bag_offer_action == 'apply' %}
+              data-bag-offer-apply
+              data-text-error="{{ settings.bag_offer_error | default: 'This code cannot be used with this bag.' | escape }}"
+            {% endif %}
             aria-describedby="BagOfferHint"
           >
             <span data-bag-offer-label aria-live="polite">{{ code_text }}</span>
@@ -117,7 +135,13 @@
               <path d="M4 4h7.2v7.2H4zM2.3 8H.8V.8H8v1.5"/>
             </svg>
           </button>
-          <p class="bag-offer__hint" id="BagOfferHint">{{ settings.bag_offer_hint | default: 'Tap the code to copy it' | escape }}</p>
+          <p class="bag-offer__hint" id="BagOfferHint" aria-live="polite">
+            {%- if settings.bag_offer_action == 'apply' -%}
+              {{ settings.bag_offer_apply_hint | default: 'Tap the code to apply discount' | escape }}
+            {%- else -%}
+              {{ settings.bag_offer_hint | default: 'Tap the code to copy it' | escape }}
+            {%- endif -%}
+          </p>
           {%- if terms != blank -%}
             <div class="bag-offer__terms" id="BagOfferTerms" data-bag-offer-terms hidden>{{ terms }}</div>
           {%- endif -%}

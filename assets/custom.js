@@ -398,8 +398,45 @@ document.addEventListener('shopify:cart:error', async (event) => {
   }
 }
 
-// Discount popup in the side cart: opens from the offer strip, copies the code and shows its terms.
-// The customer enters the code in GoKwik, so nothing here changes the cart.
+// Saves the discount codes on the cart and redraws the side cart. Answers with the new cart, or null when it fails.
+const saveBagCodes = async (codes) => {
+  const response = await fetch(routes.cart_update_url, {
+    ...fetchConfig(),
+    body: JSON.stringify({ discount: codes.join(','), sections: 'cart-drawer,cart-icon-bubble' }),
+  }).catch(() => null);
+  if (!response?.ok) return null;
+
+  const cart = await response.json().catch(() => null);
+  const html = cart?.sections?.['cart-drawer'];
+  if (!html) return null;
+  const newDrawer = new DOMParser().parseFromString(html, 'text/html').querySelector('.drawer__inner');
+  const drawerInner = document.querySelector('cart-drawer .drawer__inner');
+  // Close the popup first, so it does not come back after the redraw.
+  drawerInner.querySelector('dialog[open]')?.close();
+  drawerInner.innerHTML = newDrawer.innerHTML;
+  return cart;
+};
+
+const getBagCodes = () => [...document.querySelectorAll('[data-bag-coupon]')].map((button) => button.dataset.bagCoupon);
+
+// Remove link in the bill summary: takes the code off and keeps the summary open.
+document.addEventListener('click', async (event) => {
+  const removeButton = event.target.closest('[data-bag-coupon]');
+  if (!removeButton || removeButton.disabled) return;
+  removeButton.disabled = true;
+  const cart = await saveBagCodes(getBagCodes().filter((code) => code !== removeButton.dataset.bagCoupon));
+  if (!cart) {
+    removeButton.disabled = false;
+    return;
+  }
+  const bill = document.querySelector('.bag-bottom__bill');
+  if (!bill) return;
+  bill.open = true;
+  bill.querySelector('summary').focus();
+});
+
+// Discount popup in the side cart: opens from the offer strip and shows its terms.
+// A tap on the code copies it, or applies it to the cart. Theme settings > Side cart decides which.
 document.addEventListener('click', async (event) => {
   if (event.target.closest('[data-bag-offer-open]')) {
     document.querySelector('[data-bag-offer-popup]').showModal();
@@ -418,8 +455,28 @@ document.addEventListener('click', async (event) => {
   }
 
   const codeButton = event.target.closest('[data-bag-offer-code]');
-  if (!codeButton) return;
-  const { bagOfferCode: code, textCopied } = codeButton.dataset;
+  if (!codeButton || codeButton.disabled) return;
+  const { bagOfferCode: code, textCopied, textError } = codeButton.dataset;
+
+  if ('bagOfferApply' in codeButton.dataset) {
+    codeButton.disabled = true;
+    const oldCodes = getBagCodes();
+    let cart = await saveBagCodes([code]);
+    const isApplied = cart?.discount_codes?.some((item) => item.applicable && item.code.toLowerCase() === code.toLowerCase());
+    if (isApplied) {
+      document.querySelector('.bag-offers__open')?.focus();
+      return;
+    }
+    // Shopify did not accept the code: put the old codes back and say so.
+    if (cart) cart = await saveBagCodes(oldCodes);
+    const newPopup = document.querySelector('[data-bag-offer-popup]');
+    if (!newPopup) return;
+    if (!newPopup.open) newPopup.showModal();
+    newPopup.querySelector('[data-bag-offer-code]').disabled = false;
+    newPopup.querySelector('.bag-offer__hint').textContent = textError;
+    return;
+  }
+
   try {
     await navigator.clipboard.writeText(code);
   } catch {

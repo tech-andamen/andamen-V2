@@ -6,7 +6,7 @@
 {% enddoc %}
 
 {%- liquid
-  assign screens = 'bag_empty:close,button,chip,view_all,card|bag_items:close,name,menu,remove,wishlist,qty|bag_bottom:total,bill_close,checkout,service|bag_pin:bar,check,button,change,change_days,close|bag_gift:row|bag_offer:close,terms,code' | split: '|'
+  assign screens = 'bag_empty:close,button,chip,view_all,card|bag_items:close,name,menu,remove,wishlist,qty|bag_bottom:total,bill_close,coupon_remove,checkout,service|bag_pin:bar,check,button,change,change_days,close|bag_gift:row|bag_offer:close,terms,code' | split: '|'
   assign parts = 'bg,text,border,hover_bg,hover_text,hover_border' | split: ','
 -%}
 {% style %}
