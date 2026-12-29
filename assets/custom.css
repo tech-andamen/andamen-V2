@@ -2351,7 +2351,7 @@ cart-drawer summary {
 
 /* Side cart: the product row starts closer to the items */
 .bag-more {
-  padding-top: 0;
+  padding-top: 15px;
 }
 
 /* Side cart: the gift wrap row stays above the bottom bar, the products scroll behind it */
