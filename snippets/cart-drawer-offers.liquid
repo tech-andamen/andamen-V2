@@ -53,13 +53,6 @@
       <li class="bag-offers__level{% if reached %} bag-offers__level--reached{% endif %}">
         <span class="bag-offers__bar" style="--progress: {{ progress }}%"></span>
         <span class="bag-offers__label">
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" focusable="false">
-            {%- if reached -%}
-              <path d="M1.5 6.5l3 3 6-7"/>
-            {%- else -%}
-              <path d="M2 5.5h8v5.5H2zM3.8 5.5V3.4a2.2 2.2 0 0 1 4.4 0v2.1"/>
-            {%- endif -%}
-          </svg>
           <span class="visually-hidden">{% if reached %}Unlocked:{% else %}Locked:{% endif %}</span>
           <span>{{ level_discount | money_without_trailing_zeros | replace: '₹ ', '₹' }} off</span>
         </span>

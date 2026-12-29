@@ -2328,3 +2328,100 @@ cart-drawer summary {
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* Side cart: price on the right, quantity and bin icon below */
+.cart-drawer .bag-item.cart-item,
+.cart-drawer .bag-item.cart-item:last-child {
+  padding-bottom: 17px;
+}
+
+.bag-item__info {
+  min-height: 109px;
+}
+
+.cart-drawer .bag-item .bag-item__price {
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.bag-item__bottom {
+  flex-wrap: nowrap;
+  padding-top: 8px;
+}
+
+.bag-item__bin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -3px 0;
+  padding: 0;
+  border: 1px solid var(--bag-items-menu-border, transparent);
+  background: var(--bag-items-menu-bg, transparent);
+  color: var(--bag-items-menu-text, #5e666a);
+  cursor: pointer;
+}
+
+.bag-item__bottom .bag-item__menu {
+  margin: -3px 0;
+}
+
+.bag-item__bottom .bag-item__menu-list {
+  right: 0;
+}
+
+/* Tap area of at least 44px around the small quantity buttons */
+.cart-drawer .bag-item__quantity .quantity__button {
+  position: relative;
+}
+
+.cart-drawer .bag-item__quantity .quantity__button::after {
+  position: absolute;
+  inset: -4px 0 -4px -12px;
+  content: "";
+}
+
+.cart-drawer .bag-item__quantity .quantity__button[name="plus"]::after {
+  inset: -4px -12px -4px 0;
+}
+
+/* Side cart: benefits strip without icons */
+.bag-offers__level--reached {
+  color: #5e666a;
+}
+
+/* Side cart: the product row starts closer to the items */
+.bag-more {
+  padding-top: 0;
+}
+
+/* Side cart: the gift wrap row stays above the bottom bar, the products scroll behind it */
+.bag-gift,
+.bag-more + .bag-gift {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 10px 28px 0;
+  background: #fff;
+}
+
+/* The header and the benefits strip stay in place too, when the screen is tall enough */
+@media screen and (min-height: 700px) {
+  .cart-drawer .bag-offers {
+    position: sticky;
+    top: 66px;
+    z-index: 2;
+  }
+}
+
+@media (hover: hover) {
+  .bag-item__bin:hover {
+    border-color: var(--bag-items-menu-hover-border, transparent);
+    background: var(--bag-items-menu-hover-bg, #f5f2ed);
+    color: var(--bag-items-menu-hover-text, #0c1a1f);
+  }
+}

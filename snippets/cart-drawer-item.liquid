@@ -77,55 +77,6 @@
         {%- endif -%}
       </div>
 
-      {%- unless remove_locked -%}
-        <details class="bag-item__menu" data-bag-menu>
-          <summary aria-label="{{ settings.bag_items_menu_label | default: 'More options' | escape }}: {{ product_title }}">
-            <svg width="4" height="14" viewBox="0 0 4 14" fill="currentColor" aria-hidden="true" focusable="false">
-              <circle cx="2" cy="1.8" r="1.8"/><circle cx="2" cy="7" r="1.8"/><circle cx="2" cy="12.2" r="1.8"/>
-            </svg>
-          </summary>
-          <div class="bag-item__menu-list">
-            {%- if customer -%}
-              {%- comment -%} The Flits app shows this and handles the click. {%- endcomment -%}
-              {%- assign wishlist_discount = item.product.compare_at_price_max | default: 0 | minus: item.product.price | at_least: 0 -%}
-              <div
-                class="flits-move-to-wishlist bag-item__wishlist"
-                style="display: none"
-                data-flits-product-handle="{{ item.product.handle }}"
-                data-flits-product-id="{{ item.product.id }}"
-                data-flits-product-title="{{ product_title }}"
-                data-flits-product-image="{{ item.product.featured_image | image_url }}"
-                data-flits-product-wsl-count="{{ item.product.metafields.Flits.wsl-count }}"
-                data-flits-product-price="{{ item.product.price }}"
-                data-flits-product-discount="{{ wishlist_discount }}"
-                data-flits-product-collections="{{ item.product.type | escape }}"
-                data-flits-product-sku="{{ item.product.selected_or_first_available_variant.sku | escape }}"
-                data-flits-product-variant="{{ item.product.selected_or_first_available_variant.title | escape }}"
-              >
-                {{- settings.bag_items_wishlist_label | default: 'Move to wishlist' | escape -}}
-              </div>
-              <div class="flits-cart-wl-wrap" data-flits-cart-wl="true">
-                <button type="button" class="flits-cart-wl-text-btn bag-item__wishlist" style="display: none">
-                  {{- settings.bag_items_wishlist_label | default: 'Move to wishlist' | escape -}}
-                </button>
-              </div>
-            {%- endif -%}
-            <cart-remove-button id="CartDrawer-Remove-{{ line }}" data-index="{{ line }}">
-              <button
-                type="button"
-                class="bag-item__remove"
-                aria-label="{{ settings.bag_items_remove_label | default: 'Remove' | escape }}: {{ product_title }}"
-                data-variant-id="{{ item.variant.id }}"
-              >
-                {{- settings.bag_items_remove_label | default: 'Remove' | escape -}}
-              </button>
-            </cart-remove-button>
-          </div>
-        </details>
-      {%- endunless -%}
-    </div>
-
-    <div class="bag-item__bottom">
       <div class="bag-item__price">
         {%- if old_line_price > item.final_line_price -%}
           <span class="visually-hidden">{{ 'products.product.price.sale_price' | t }}</span>
@@ -139,7 +90,9 @@
           {%- render 'unit-price', price: item.unit_price, measurement: item.unit_price_measurement -%}
         {%- endif -%}
       </div>
+    </div>
 
+    <div class="bag-item__bottom">
       <quantity-input class="quantity cart-quantity bag-item__quantity">
         <button
           class="quantity__button"
@@ -191,6 +144,68 @@
           <span class="svg-wrapper">{{- 'icon-plus.svg' | inline_asset_content -}}</span>
         </button>
       </quantity-input>
+
+      {%- unless remove_locked -%}
+        {%- if settings.bag_items_remove_style == 'menu' -%}
+          <details class="bag-item__menu" data-bag-menu>
+            <summary aria-label="{{ settings.bag_items_menu_label | default: 'More options' | escape }}: {{ product_title }}">
+              <svg width="4" height="14" viewBox="0 0 4 14" fill="currentColor" aria-hidden="true" focusable="false">
+                <circle cx="2" cy="1.8" r="1.8"/><circle cx="2" cy="7" r="1.8"/><circle cx="2" cy="12.2" r="1.8"/>
+              </svg>
+            </summary>
+            <div class="bag-item__menu-list">
+              {%- if customer -%}
+                {%- comment -%} The Flits app shows this and handles the click. {%- endcomment -%}
+                {%- assign wishlist_discount = item.product.compare_at_price_max | default: 0 | minus: item.product.price | at_least: 0 -%}
+                <div
+                  class="flits-move-to-wishlist bag-item__wishlist"
+                  style="display: none"
+                  data-flits-product-handle="{{ item.product.handle }}"
+                  data-flits-product-id="{{ item.product.id }}"
+                  data-flits-product-title="{{ product_title }}"
+                  data-flits-product-image="{{ item.product.featured_image | image_url }}"
+                  data-flits-product-wsl-count="{{ item.product.metafields.Flits.wsl-count }}"
+                  data-flits-product-price="{{ item.product.price }}"
+                  data-flits-product-discount="{{ wishlist_discount }}"
+                  data-flits-product-collections="{{ item.product.type | escape }}"
+                  data-flits-product-sku="{{ item.product.selected_or_first_available_variant.sku | escape }}"
+                  data-flits-product-variant="{{ item.product.selected_or_first_available_variant.title | escape }}"
+                >
+                  {{- settings.bag_items_wishlist_label | default: 'Move to wishlist' | escape -}}
+                </div>
+                <div class="flits-cart-wl-wrap" data-flits-cart-wl="true">
+                  <button type="button" class="flits-cart-wl-text-btn bag-item__wishlist" style="display: none">
+                    {{- settings.bag_items_wishlist_label | default: 'Move to wishlist' | escape -}}
+                  </button>
+                </div>
+              {%- endif -%}
+              <cart-remove-button id="CartDrawer-Remove-{{ line }}" data-index="{{ line }}">
+                <button
+                  type="button"
+                  class="bag-item__remove"
+                  aria-label="{{ settings.bag_items_remove_label | default: 'Remove' | escape }}: {{ product_title }}"
+                  data-variant-id="{{ item.variant.id }}"
+                >
+                  {{- settings.bag_items_remove_label | default: 'Remove' | escape -}}
+                </button>
+              </cart-remove-button>
+            </div>
+          </details>
+        {%- else -%}
+          <cart-remove-button id="CartDrawer-Remove-{{ line }}" data-index="{{ line }}">
+            <button
+              type="button"
+              class="bag-item__bin"
+              aria-label="{{ settings.bag_items_remove_label | default: 'Remove' | escape }}: {{ product_title }}"
+              data-variant-id="{{ item.variant.id }}"
+            >
+              <svg width="14" height="15" viewBox="0 0 14 15" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true" focusable="false">
+                <path d="M1 3.6h12M4.6 3.4V1h4.8v2.4M2.4 3.8l.8 10.2h7.6l.8-10.2"/>
+              </svg>
+            </button>
+          </cart-remove-button>
+        {%- endif -%}
+      {%- endunless -%}
     </div>
 
     <div id="CartDrawer-LineItemError-{{ line }}" class="cart-item__error bag-item__error" role="alert">
