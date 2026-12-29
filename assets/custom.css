@@ -2279,7 +2279,7 @@ cart-drawer summary {
 }
 
 /* Side cart: three-dot menu. The row slides to the left and shows the actions behind it.
-   The wishlist action shows only when the Flits app has added its button. */
+   Logged in, the wishlist action shows only when the Flits app has added its button. */
 .cart-drawer .bag-item.cart-item,
 .cart-drawer .bag-item.cart-item:last-child {
   display: block;
@@ -2419,6 +2419,7 @@ cart-drawer summary {
   text-decoration: none;
 }
 
+.cart-drawer .bag-item__actions a:focus-visible,
 .cart-drawer .bag-item__actions button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -5px;

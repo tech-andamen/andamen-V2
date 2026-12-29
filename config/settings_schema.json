@@ -1542,7 +1542,7 @@
       {"type": "color", "id": "bag_items_remove_hover_bg", "label": "Hover background", "default": "#F2DDD6"},
       {"type": "color", "id": "bag_items_remove_hover_text", "label": "Hover text", "default": "#B23B2E"},
       {"type": "color", "id": "bag_items_remove_hover_border", "label": "Hover border"},
-      {"type": "header", "content": "Items: Move to wishlist", "info": "Shown by the Flits app to logged-in customers."},
+      {"type": "header", "content": "Items: Move to wishlist", "info": "Logged-in customers: the Flits app moves the item. Logged-out customers go to the login page first."},
       {"type": "text", "id": "bag_items_wishlist_label", "label": "Label", "default": "Move to Wishlist"},
       {"type": "color", "id": "bag_items_wishlist_bg", "label": "Background", "default": "#8A4B38"},
       {"type": "color", "id": "bag_items_wishlist_text", "label": "Text", "default": "#FFFFFF"},

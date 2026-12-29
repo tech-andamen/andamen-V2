@@ -55,10 +55,18 @@ document.addEventListener(
 
     setBagItemMenu(item, true);
     // Opened with the keyboard: go to the first action.
-    if (event.detail === 0) item.querySelector('.bag-item__actions button')?.focus();
+    if (event.detail === 0) item.querySelector('.bag-item__actions a, .bag-item__actions button')?.focus();
   },
   true
 );
+
+// Move to Wishlist for logged-out customers: after the login they come back to the page they were on.
+document.addEventListener('click', (event) => {
+  const loginLink = event.target.closest('[data-bag-login]');
+  if (!loginLink) return;
+  const page = encodeURIComponent(window.location.pathname + window.location.search);
+  loginLink.href = `/customer_authentication/login?return_to=${page}`;
+});
 
 // Esc closes the item menu first, and the side cart only on the next press.
 document.addEventListener(

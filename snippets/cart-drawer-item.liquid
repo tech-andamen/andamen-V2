@@ -177,8 +177,8 @@
     <div id="CartDrawer-Actions-{{ line }}" class="bag-item__actions">
       {%- if customer -%}
         {%- comment -%}
-          The Flits app adds its own button inside .cart-item__quantity-wrapper and handles the click.
-          Do not add .flits-cart-wl-wrap here: the app then thinks its button is already there.
+          Logged in: the Flits app adds its own button inside .cart-item__quantity-wrapper and handles the click.
+          Do not add .flits-cart-wl-wrap for logged-in customers: the app then thinks its button is already there.
         {%- endcomment -%}
         {%- assign wishlist_discount = item.product.compare_at_price_max | default: 0 | minus: item.product.price | at_least: 0 -%}
         <div
@@ -195,13 +195,21 @@
           data-flits-product-sku="{{ item.product.selected_or_first_available_variant.sku | escape }}"
           data-flits-product-variant="{{ item.product.selected_or_first_available_variant.title | escape }}"
         ></div>
-        <div class="cart-item__quantity-wrapper bag-item__action bag-item__wishlist">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M12 20.5 4.2 12.7a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.8.9.8-.9a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/>
-          </svg>
-          <span aria-hidden="true">{{ settings.bag_items_wishlist_label | default: 'Move to Wishlist' | escape }}</span>
-        </div>
       {%- endif -%}
+      <div class="bag-item__action bag-item__wishlist{% if customer %} cart-item__quantity-wrapper{% endif %}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 20.5 4.2 12.7a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.8.9.8-.9a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/>
+        </svg>
+        <span aria-hidden="true">{{ settings.bag_items_wishlist_label | default: 'Move to Wishlist' | escape }}</span>
+        {%- unless customer -%}
+          {%- comment -%} Logged out: go to the login page first. The item stays in the bag. {%- endcomment -%}
+          <div class="flits-cart-wl-wrap">
+            <a class="flits-cart-wl-text-btn" href="{{ routes.account_login_url }}" rel="nofollow" data-bag-login>
+              {{- settings.bag_items_wishlist_label | default: 'Move to Wishlist' | escape -}}
+            </a>
+          </div>
+        {%- endunless -%}
+      </div>
       <cart-remove-button id="CartDrawer-Remove-{{ line }}" data-index="{{ line }}">
         <button
           type="button"
