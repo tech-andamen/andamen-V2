@@ -6,7 +6,13 @@
   {% render 'cart-drawer-bottom' %}
 {% enddoc %}
 
-{%- assign saved = cart.original_total_price | minus: cart.total_price -%}
+{%- liquid
+  assign saved = cart.original_total_price | minus: cart.total_price
+  assign count_word = settings.bag_items_count_many | default: 'items'
+  if cart.item_count == 1
+    assign count_word = settings.bag_items_count_one | default: 'item'
+  endif
+-%}
 
 <div class="cart-drawer__footer bag-bottom">
   <div class="bag-bottom__bar">
@@ -42,12 +48,7 @@
           <dl>
             <div>
               <dt>
-                {{ settings.bag_bottom_subtotal_label | default: 'Subtotal' | escape }} ({{ cart.item_count }}
-                {% if cart.item_count == 1 -%}
-                  {{ settings.bag_items_count_one | default: 'item' | escape }}
-                {%- else -%}
-                  {{ settings.bag_items_count_many | default: 'items' | escape }}
-                {%- endif %})
+                {{ settings.bag_bottom_subtotal_label | default: 'Subtotal' | escape }} ({{ cart.item_count }} {{ count_word | escape }})
               </dt>
               <dd>{{ cart.original_total_price | money_without_trailing_zeros | replace: '₹ ', '₹' }}</dd>
             </div>
