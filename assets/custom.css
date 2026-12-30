@@ -699,3 +699,62 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   padding: calc(var(--spacing)/1.5) calc(var(--spacing));
   text-transform: uppercase;
 }
+
+
+
+.accordion {
+  width: 100%;
+  border-top: 1px solid #e6e8ec;
+}
+
+.accordion-item {
+  border-bottom: 1px solid #e6e8ec;
+}
+
+.accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #111827;
+}
+
+.accordion-icon {
+  flex-shrink: 0;
+  color: #4b5563;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.accordion-item.is-open .accordion-icon {
+  transform: rotate(180deg);
+}
+
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.accordion-item.is-open .accordion-panel {
+  grid-template-rows: 1fr;
+}
+
+.accordion-content {
+  overflow: hidden;
+}
+
+.accordion-body {
+  padding-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4b5563;
+}
