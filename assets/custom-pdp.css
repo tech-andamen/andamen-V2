@@ -2336,3 +2336,11 @@ html.color-drawer-lock {
 .offer--popup--container .popup--title{
   margin: 0 0 var(--spacing-3);
 }
+
+
+.offer {
+    border: 2px dashed var(--border-light);
+    border-radius: calc(var(--border-radius) * 2);
+    padding: var(--spacing-2);
+    line-height: 1;
+}
