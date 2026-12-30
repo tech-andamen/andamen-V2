@@ -2305,9 +2305,15 @@ html.color-drawer-lock {
 #closeTnc{
   position: absolute;
   right: 0;
-  padding: 1.5rem;
+  padding: var(--spacing-2);
   font-size: 2rem;
   top: 0;
+  line-height: 1;
+}
+
+#closeTnc svg{
+  height: 20px;
+  width: 20px;
 }
 
 .offer--popup--container p{
