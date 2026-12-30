@@ -2371,3 +2371,23 @@ html.color-drawer-lock {
     padding: var(--spacing-2) 0;
     font-size: calc(var(--fs-paragraph) * .9);
 }
+
+.coupon-code {
+    background: #fff;
+    border: 1px solid #a7773730;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing);
+    width: fit-content;
+    padding: var(--spacing) var(--spacing-2);
+    font-weight: 500;
+    letter-spacing: 1px;
+    font-size: calc(var(--fs-paragraph) * .9);
+    border-radius: var(--border-rounded);
+    line-height: 1;
+}
+
+.coupon-code svg {
+    width: 12px;
+    height: 12px;
+}
