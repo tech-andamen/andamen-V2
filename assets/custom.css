@@ -683,3 +683,12 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   .hide-lg{display: inherit;}
   .hide-sm{display: none;}
 }
+
+.badge {
+  font-size: calc(var(--fs-paragraph) * .9);
+  letter-spacing: 0;
+  line-height: 1;
+  border: none;
+  background: var(--badge-bg-color);
+  color: var(--badge-text-color);
+}
