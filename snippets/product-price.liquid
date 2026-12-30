@@ -27,7 +27,9 @@
 <div class="price-container">
   <div class="product-price flex flex-inline align-baseline">
     <div>{{ money_price }}</div>
-    <div class="sale-price">{{ compare_at_price | money }}</div>    
+    <div class="sale-price">{{ compare_at_price | money }}</div>  
+    
+    {%- render 'product-badges' -%}
   </div>
   <div class="text-xs">Incl. of Taxes</div>
 </div>
