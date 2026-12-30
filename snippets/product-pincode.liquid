@@ -210,17 +210,21 @@
         }
 
         [data-pdd] .pdd__btn--change {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--spacing);
-        padding: var(--spacing);
-        border: 1px solid var(--border-light);
-        border-radius: var(--border-radius);
-        background: #ffffff;
-        font-weight: 500;
-        cursor: pointer;
-        flex: 0 0 auto;
-        transition: border-color 0.15s ease, background-color 0.15s ease;
+            gap: var(--spacing);
+            font-weight: 500;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 84px;
+            height: 42px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: var(--border-radius);
+            background: var(--text-color);
+            color: #fff;
+            cursor: pointer;
         }
 
         [data-pdd] .pdd__btn--change:hover {
