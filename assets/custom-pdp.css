@@ -2353,10 +2353,12 @@ html.color-drawer-lock {
 }
 
 .offer-title {
-    background: #a7773730;
-    padding: var(--spacing) var(--spacing-2);
-    font-weight: 500;
-    border-radius: var(--border-radius);
+  background: #a7773730;
+  padding: calc(var(--spacing) * 0.8) calc(var(--spacing) * 1.2);
+  font-weight: 500;
+  border-radius: var(--border-radius);
+  color: #a77737;
+  font-size: calc(var(--fs-paragraph) * .9);
 }
 
 .tnc {
