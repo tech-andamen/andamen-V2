@@ -692,5 +692,6 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   background: var(--badge-bg-color);
   color: var(--badge-text-color);
   border-radius: 0;
-  padding: calc(var(--spacing)/2) calc(var(--spacing)/1.5);
+  padding: calc(var(--spacing)/1.5) calc(var(--spacing));
+  text-transform: uppercase;
 }
