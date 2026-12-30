@@ -1605,7 +1605,8 @@ html.color-drawer-lock {
   }
 
   .pvp-sticky-price .badges{
-
+    order: -2;
+    margin: 0 0 4px;
   }
 
   .pvp-sticky-price .badges .badge {
