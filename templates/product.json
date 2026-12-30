@@ -45,6 +45,10 @@
         "pincode_RbrdPN": {
           "type": "pincode",
           "settings": {}
+        },
+        "offers_DppQCG": {
+          "type": "Offers",
+          "settings": {}
         }
       },
       "block_order": [
@@ -55,7 +59,8 @@
         "description_pgra7A",
         "colors_CGen4F",
         "variants_xK3Gzp",
-        "pincode_RbrdPN"
+        "pincode_RbrdPN",
+        "offers_DppQCG"
       ],
       "name": "Product Section",
       "settings": {}
