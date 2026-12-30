@@ -1,0 +1,77 @@
+
+{% liquid
+  assign new_days = settings.badge_newdays
+  assign created_on = product.published_at | date: '%s'
+  assign now_date = 'now' | date: '%s'
+  assign check_new = now_date | minus: created_on | divided_by: 86400
+
+  assign discount = 0
+  if product.compare_at_price > product.price
+    assign discount = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | divided_by: 5.0 | round | times: 5
+  endif
+
+  assign happy_hour = false
+  assign date = 'now' | date: '%y%m%d'
+  assign time = 'now' | date: '%H%M%S'
+
+  if settings.happy_hour and date >= settings.happy_start_date and date <= settings.happy_end_date and time >= settings.happy_start_time and time <= settings.happy_end_time and product.metafields.custom.flash_sale.value == true
+    assign happy_hour = true
+  endif
+
+  assign ws_badges_class = ''
+  assign ws_save_class = ''
+  assign ws_extra_class = ''
+  assign ws_extra_word = ''
+  assign ws_sparkle = ''
+  assign ws_stopwatch = ''
+
+  if settings.enable_sale_ui
+    assign ws_badges_class = ' ws-badges'
+    assign ws_save_class = ' ws-ribbon__row ws-ribbon__row--save'
+    assign ws_extra_class = ' ws-ribbon__row ws-ribbon__row--extra'
+    assign ws_extra_word = 'Extra '
+
+    capture ws_sparkle
+      echo '<svg class="ws-icon ws-icon--sparkle" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 9.6L24 12l-9.6 2.4L12 24l-2.4-9.6L0 12l9.6-2.4z"/></svg>'
+    endcapture
+
+    capture ws_stopwatch
+      echo '<svg class="ws-icon ws-icon--stopwatch" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4"/><path d="M12 2v4"/><path d="M18.5 7.5l1.5-1.5"/><path d="M12 14l3-3"/></svg>'
+    endcapture
+  endif
+%}
+
+<div class="badges new{{ ws_badges_class }}">
+  {% unless product.tags contains 'NO_BADGE' %}
+
+    {% if product.available == false %}
+      <span class="badge badge-soldout">Sold Out</span>
+
+    {% elsif product.compare_at_price > product.price %}
+
+      {% if product.tags contains 'DOTD' %}
+        <span class="badge badge-discount{{ ws_save_class }}">{{ ws_sparkle }}Save {{ discount | minus: 10 }}%</span>
+        <span class="badge badge-flash{{ ws_extra_class }}">{{ ws_stopwatch }}{{ ws_extra_word }}+10%</span>
+
+      {% elsif discount > 58 %}
+        <span class="badge badge-discount{{ ws_save_class }}">FINAL CALL</span>
+
+      {% elsif discount > 9 %}
+        {% if happy_hour %}
+          <span class="badge badge-discount{{ ws_save_class }}">{{ ws_sparkle }}Save {{ discount | minus: 10 }}%</span>
+          <span class="badge badge-flash{{ ws_extra_class }}">{{ ws_stopwatch }}{{ ws_extra_word }}+{{ settings.happy_discount }}%</span>
+        {% else %}
+          <span class="badge badge-discount{{ ws_save_class }} {% if product.tags contains 'badge_callout_color_change' %}introductory-badge{% endif %}">{{ ws_sparkle }}Save {{ discount }}%</span>
+        {% endif %}
+      {% endif %}
+
+    {% elsif product.metafields.custom.custom_badge != blank %}
+      <span class="badge badge-custom">{{ product.metafields.custom.custom_badge }}</span>
+
+    {% elsif check_new <= new_days %}
+      <span class="badge badge-new">New</span>
+
+    {% endif %}
+
+  {% endunless %}
+</div>
