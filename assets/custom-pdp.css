@@ -2224,7 +2224,12 @@ html.color-drawer-lock {
 
 
 
-.description a{
+.description a.read-toggle{
+  font-size: calc(var(--fs-paragraph) * .8);
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid;
+  letter-spacing: 1px;
   color: inherit;
 }
 
