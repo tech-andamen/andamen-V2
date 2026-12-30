@@ -629,30 +629,17 @@
     </div>
 
     <div class="offers-track" data-offers-track>
-      {% if happy_hour %}
-        <article class="offer-card" data-offer-card>
-          <div class="offer-card__main">
-            <p class="offer-card__desc">{{ settings.flash_content }}</p>
-            <div class="offer-card__meta">
-              <span class="offer-card__note">Limited-time flash offer</span>
-              <button
-                type="button"
-                class="offer-card__tnc js-offer-tnc"
-                data-popup-title="{{ settings.flash_title | escape }}"
-                data-popup-content="{{ settings.flash_tnc | escape }}"
-              >
-                T&amp;C
-              </button>
-            </div>
-          </div>
-          <div class="offer-card__divider" aria-hidden="true"></div>
-          <div class="offer-card__action">
-            <span class="offer-card__label">Ends in</span>
-            <div class="countdown-timer" data-end-time="{{ d }} {{ t | slice: 0, 2 }}:{{ t | slice: 2, 2 }}:{{ t | slice: 4, 2 }}"></div>
-          </div>
-        </article>
-      {% endif %}
+        {% render 'offer-coupon',
+        discount_percentage: settings.ab_offer2_discount,
+        discount_cap: settings.ab_offer2_cap,
+        discount_code: settings.ab_offer2_code,
+        discount_content: settings.ab_offer2_content,
+        discount_tnc: settings.ab_offer2_tnc,
+        discount_act: settings.ab_offer2_act,
+        template: 'product'
+        %}
 
+      
       <article class="offer-card" data-offer-card target_date="{{ start_coupon }}" now_date="{{ now }}">
         <div class="offer-card__main">
           <p class="offer-card__desc">Extra 5% off on your order - applicable for 1 exchange only, no returns.</p>
