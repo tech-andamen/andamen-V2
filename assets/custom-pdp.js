@@ -1396,670 +1396,441 @@ if (!customElements.get('product-variant-picker')) {
 
 
 
+(function () {
+  'use strict';
 
+  var ROOT_SELECTOR = '[data-pdd]';
+  var API_URL = '/apps/andamen/delivery-timeline-v-shopify';
+  var PIN_STORAGE_KEY = 'user_pincode';
 
+  function safeStorageGet(key) {
+    try { return window.localStorage.getItem(key) || ''; }
+    catch (error) { return ''; }
+  }
 
-class ProductVariantPicker extends HTMLElement {
-  connectedCallback() {
-    if (this.initialized) return;
-    this.initialized = true;
+  function safeStorageSet(key, value) {
+    try { window.localStorage.setItem(key, value); }
+    catch (error) {}
+  }
 
-    this.productUrl = this.dataset.productUrl || window.location.pathname;
-    this.mobileQuery = window.matchMedia
-      ? window.matchMedia('(max-width: 749px)')
-      : { matches: false };
+  function safeSessionGet(key) {
+    try { return window.sessionStorage.getItem(key); }
+    catch (error) { return null; }
+  }
 
-    this.isAdding = false;
+  function safeSessionSet(key, value) {
+    try { window.sessionStorage.setItem(key, value); }
+    catch (error) {}
+  }
 
-    this.refreshElements();
+  function formatDate(value) {
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+  }
 
-    // Read variant data safely.
+  function getPicker(root) {
+    var section = root.closest('.shopify-section');
+    var picker = section && section.querySelector('product-variant-picker');
+    if (picker) return picker;
+
+    return document.querySelector('product-variant-picker');
+  }
+
+  function readVariantList(picker) {
+    if (!picker) return [];
+    var jsonNode = picker.querySelector('[data-pvp-variants]');
+    if (!jsonNode) return [];
+
     try {
-      this.variants = this.jsonEl
-        ? JSON.parse(this.jsonEl.textContent || '[]')
-        : [];
+      var variants = JSON.parse(jsonNode.textContent || '[]');
+      return Array.isArray(variants) ? variants : [];
     } catch (error) {
-      console.error('[ProductVariantPicker] Invalid variant JSON.', error);
-      this.variants = [];
-    }
-
-    try {
-      this.inventory = this.inventoryEl
-        ? JSON.parse(this.inventoryEl.textContent || '{}')
-        : {};
-    } catch (error) {
-      console.error('[ProductVariantPicker] Invalid inventory JSON.', error);
-      this.inventory = {};
-    }
-
-    // Delegated events: these continue working if child elements
-    // are dynamically added or replaced.
-    this.handleChange = this.handleChange.bind(this);
-    this.handleClick = this.handleClick.bind(this);
-    this.handleSubmit = this.handleSubmit.bind(this);
-
-    this.addEventListener('change', this.handleChange);
-    this.addEventListener('click', this.handleClick);
-    this.addEventListener('submit', this.handleSubmit);
-
-    // Prevent accidental native product form submission.
-    document.addEventListener('submit', this.preventNativeSubmit, true);
-
-    this.onOptionChange(false);
-  }
-
-  disconnectedCallback() {
-    this.removeEventListener('change', this.handleChange);
-    this.removeEventListener('click', this.handleClick);
-    this.removeEventListener('submit', this.handleSubmit);
-
-    document.removeEventListener('submit', this.preventNativeSubmit);
-  }
-
-  refreshElements() {
-    // Re-query elements instead of relying on cached references.
-    this.jsonEl = this.querySelector('[data-pvp-variants]');
-    this.inventoryEl = this.querySelector('[data-pvp-inventory]');
-
-    this.optionsWrap = this.querySelector('[data-pvp-options]');
-
-    // Supports the existing class and a data-attribute alternative.
-    this.groups = Array.from(
-      this.querySelectorAll('[data-option-group], .pvp-group')
-    );
-
-    this.form =
-      this.querySelector('[data-pvp-form]') ||
-      this.querySelector('form');
-
-    this.variantIdInput =
-      this.querySelector('[data-pvp-variant-id]') ||
-      this.querySelector('input[name="id"]');
-
-    this.submitBtn = this.querySelector('[data-pvp-submit]');
-    this.submitText = this.querySelector('[data-pvp-submit-text]');
-    this.buyNowBtn = this.querySelector('[data-pvp-buy-now]');
-
-    this.reopenBtn = this.querySelector('[data-pvp-reopen]');
-    this.reopenText = this.querySelector('[data-pvp-reopen-text]');
-
-    this.guideEl = this.querySelector('[data-pvp-guide]');
-    this.guideText = this.querySelector('[data-pvp-guide-text]');
-
-    this.errorEl = this.querySelector('[data-pvp-error]');
-    this.backdrop = this.querySelector('[data-pvp-backdrop]');
-    this.closeBtn = this.querySelector('[data-pvp-close]');
-  }
-
-  handleChange(event) {
-    if (event.target?.matches?.('[data-option-input]')) {
-      this.onOptionChange(true);
+      console.warn('[Pincode] Could not parse variant JSON.', error);
+      return [];
     }
   }
 
-  handleClick(event) {
-    const target = event.target?.closest?.(
-      '[data-pvp-submit], [data-pvp-reopen], [data-pvp-close], [data-pvp-backdrop]'
-    );
+  function getSelectedOptions(picker) {
+    if (!picker) return [];
 
-    if (!target || !this.contains(target)) return;
+    var checked = picker.querySelectorAll('[data-option-input]:checked');
+    var options = [];
 
-    if (target.matches('[data-pvp-submit]')) {
-      event.preventDefault();
-      event.stopPropagation();
+    checked.forEach(function (input) {
+      var index = parseInt(input.getAttribute('data-option-index'), 10);
+      if (!isNaN(index)) options[index] = input.value;
+    });
 
-      this.onSubmit(event);
-      return;
-    }
-
-    if (target.matches('[data-pvp-reopen]')) {
-      event.preventDefault();
-      this.setMobileOpen(true);
-      return;
-    }
-
-    if (
-      target.matches('[data-pvp-close]') ||
-      target.matches('[data-pvp-backdrop]')
-    ) {
-      event.preventDefault();
-      this.setMobileOpen(false);
-    }
+    return options;
   }
 
-  handleSubmit(event) {
-    event.preventDefault();
-    event.stopPropagation();
+  function getCurrentVariant(root) {
+    var picker = getPicker(root);
+    var variants = readVariantList(picker);
 
-    this.onSubmit(event);
-  }
+    if (!variants.length) return null;
 
-  preventNativeSubmit(event) {
-    const form = event.target;
+    var idInput = picker && picker.querySelector('[data-pvp-variant-id], input[name="id"]');
+    var currentId = idInput && idInput.value ? String(idInput.value) : '';
 
-    if (
-      form instanceof HTMLFormElement &&
-      form.querySelector('product-variant-picker')
-    ) {
-      event.preventDefault();
+    if (!currentId) {
+      var productForm = root.closest('.shopify-section') &&
+        root.closest('.shopify-section').querySelector('form[action*="/cart/add"]');
+      var standardId = productForm && productForm.querySelector('input[name="id"]');
+      currentId = standardId && standardId.value ? String(standardId.value) : '';
     }
-  }
 
-  setMobileOpen(open) {
-    this.classList.toggle('is-mobile-open', Boolean(open));
-
-    this.refreshElements();
-
-    if (!open && this.guideEl) {
-      this.guideEl.classList.remove('is-nudge');
+    if (!currentId) {
+      var urlVariant = new URLSearchParams(window.location.search).get('variant');
+      currentId = urlVariant || '';
     }
-  }
 
-  setBuyNowVisible(visible) {
-    this.refreshElements();
-
-    if (this.buyNowBtn) {
-      this.buyNowBtn.hidden = !visible;
+    if (currentId) {
+      var exactVariant = variants.find(function (variant) {
+        return String(variant.id) === currentId;
+      });
+      if (exactVariant) return exactVariant;
     }
+
+    var selectedOptions = getSelectedOptions(picker);
+    var selectedVariant = null;
+
+    if (selectedOptions.some(function (value) { return !!value; })) {
+      selectedVariant = variants.find(function (variant) {
+        if (!variant || !Array.isArray(variant.options)) return false;
+
+        return selectedOptions.every(function (value, index) {
+          return !value || String(variant.options[index]) === String(value);
+        }) && variant.available;
+      });
+
+      if (!selectedVariant) {
+        selectedVariant = variants.find(function (variant) {
+          if (!variant || !Array.isArray(variant.options)) return false;
+
+          return selectedOptions.every(function (value, index) {
+            return !value || String(variant.options[index]) === String(value);
+          });
+        });
+      }
+    }
+
+    if (selectedVariant) return selectedVariant;
+
+    return variants.find(function (variant) { return variant && variant.available; }) || variants[0] || null;
   }
 
-  updateReopenTrigger(selected) {
-    this.refreshElements();
+  function getSku(root) {
+    var variant = getCurrentVariant(root);
+    if (variant && variant.sku) return String(variant.sku).trim();
 
-    if (!this.reopenBtn || !this.reopenText) return;
+    var legacySku = document.getElementById('p_sku');
+    if (legacySku && legacySku.value) return legacySku.value.trim();
 
-    const visibleParts = this.groups
-      .map((group, index) => {
-        return group.hidden ? null : selected[index];
+    return (root.getAttribute('data-default-sku') || '').trim();
+  }
+
+  function verifyIndianPincode(pin) {
+    var cacheKey = 'pin_valid_' + pin;
+    var cached = safeSessionGet(cacheKey);
+
+    if (cached === '1') return Promise.resolve(true);
+    if (cached === '0') return Promise.resolve(false);
+
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timeoutId = window.setTimeout(function () {
+      if (controller) controller.abort();
+    }, 4500);
+
+    var options = controller ? { signal: controller.signal } : {};
+
+    return fetch('https://api.postalpincode.in/pincode/' + encodeURIComponent(pin), options)
+      .then(function (response) {
+        return response.ok ? response.json() : null;
       })
-      .filter(Boolean);
+      .then(function (json) {
+        var result = Array.isArray(json) ? json[0] : null;
+        if (!result || !result.Status) return null;
 
-    const ready =
-      this.groups.length > 0 &&
-      selected.length === this.groups.length &&
-      selected.every(value => value !== null);
+        var exists = result.Status === 'Success' &&
+          Array.isArray(result.PostOffice) &&
+          result.PostOffice.length > 0;
 
-    this.reopenText.textContent = visibleParts.join('-');
-    this.reopenBtn.hidden = !ready;
-  }
-
-  updateGuide(missingNames) {
-    this.refreshElements();
-
-    if (!this.guideEl || !this.guideText) return;
-
-    if (!missingNames.length) {
-      this.guideEl.hidden = true;
-      this.guideEl.classList.remove('is-nudge');
-      return;
-    }
-
-    const needsSize = missingNames.includes('size');
-    const needsFit = missingNames.includes('fit');
-
-    if (needsSize && needsFit) {
-      this.guideText.textContent =
-        'Please select a size and fit to continue';
-    } else if (needsSize) {
-      this.guideText.textContent =
-        'Please select a size to continue';
-    } else if (needsFit) {
-      this.guideText.textContent =
-        'Please select a fit to continue';
-    } else {
-      this.guideText.textContent =
-        `Please select a ${missingNames[0]} to continue`;
-    }
-
-    this.guideEl.hidden = false;
-  }
-
-  nudgeGuide() {
-    this.refreshElements();
-
-    if (!this.guideEl) return;
-
-    this.guideEl.hidden = false;
-    this.guideEl.classList.remove('is-nudge');
-
-    void this.guideEl.offsetWidth;
-
-    this.guideEl.classList.add('is-nudge');
-
-    this.guideEl.addEventListener(
-      'animationend',
-      () => {
-        this.guideEl?.classList.remove('is-nudge');
-      },
-      { once: true }
-    );
-  }
-
-  getSelectedOptions() {
-    this.refreshElements();
-
-    return this.groups.map(group => {
-      const checked = group.querySelector(
-        '[data-option-input]:checked'
-      );
-
-      return checked ? checked.value : null;
-    });
-  }
-
-  getFirstOptionValue(index) {
-    this.refreshElements();
-
-    const firstInput = this.groups[index]?.querySelector(
-      '[data-option-input]'
-    );
-
-    return firstInput ? firstInput.value : null;
-  }
-
-  findExactVariant(options) {
-    if (!Array.isArray(this.variants) || !this.variants.length) {
-      return null;
-    }
-
-    if (!this.groups.length) {
-      return this.variants[0] || null;
-    }
-
-    if (options.some(value => value === null)) return null;
-
-    return this.variants.find(variant =>
-      options.every(
-        (value, index) => variant.options?.[index] === value
-      )
-    ) || null;
-  }
-
-  findMatchingVariant(partialOptions) {
-    return this.variants.find(variant =>
-      partialOptions.every(
-        (value, index) =>
-          value === null || variant.options?.[index] === value
-      )
-    ) || null;
-  }
-
-  hasAvailableMatch(partialOptions) {
-    return this.variants.some(variant =>
-      variant.available &&
-      partialOptions.every(
-        (value, index) =>
-          value === null || variant.options?.[index] === value
-      )
-    );
-  }
-
-  getStockLabel(variant) {
-    if (!variant || !variant.available) return 'Sold out';
-
-    const inv = this.inventory[String(variant.id)];
-
-    if (!inv || !inv.tracked) return '';
-
-    if (inv.qty > 0 && inv.qty < 10) {
-      return `${inv.qty} ${inv.qty === 1 ? 'piece' : 'pieces'}`;
-    }
-
-    return '';
-  }
-
-  onOptionChange(updateUrl = true) {
-    this.refreshElements();
-
-    const selected = this.getSelectedOptions();
-
-    // Update selected option labels.
-    selected.forEach((value, index) => {
-      const label = this.querySelector(
-        `[data-option-selected="${index}"]`
-      );
-
-      if (label) label.textContent = value || '';
-    });
-
-    // Reference options for inventory checks.
-    const stockReference = selected.map((value, index) => {
-      if (value !== null) return value;
-
-      const name = this.groups[index]?.dataset.optionName || '';
-
-      return name !== 'size'
-        ? this.getFirstOptionValue(index)
-        : null;
-    });
-
-    // Update availability and stock labels.
-    this.querySelectorAll('[data-option-input]').forEach(input => {
-      const optIndex = Number(input.dataset.optionIndex);
-
-      if (!Number.isFinite(optIndex)) return;
-
-      const optName =
-        this.groups[optIndex]?.dataset.optionName || '';
-
-      const testOptions = stockReference.slice();
-      testOptions[optIndex] = input.value;
-
-      const available = this.hasAvailableMatch(testOptions);
-
-      const valueWrap =
-        input.closest('[data-option-value]') ||
-        input.closest('.pvp-value') ||
-        input.parentElement;
-
-      valueWrap?.classList.toggle(
-        'is-unavailable',
-        !available
-      );
-
-      if (optName === 'size') {
-        const stockEl = valueWrap?.querySelector(
-          '[data-pvp-stock]'
-        );
-
-        if (stockEl) {
-          const matchedVariant =
-            this.findMatchingVariant(testOptions);
-
-          const label = this.getStockLabel(matchedVariant);
-
-          stockEl.textContent = label;
-          stockEl.hidden = !label;
+        if (exists || result.Status === 'Error' || result.Status === '404') {
+          safeSessionSet(cacheKey, exists ? '1' : '0');
+          return exists;
         }
-      }
-    });
 
-    this.clearError();
-    this.updateReopenTrigger(selected);
-
-    // Products without selectable options.
-    if (!this.groups.length) {
-      const defaultVariant = this.variants[0];
-      const available = Boolean(defaultVariant?.available);
-
-      if (this.variantIdInput) {
-        this.variantIdInput.value = defaultVariant?.id || '';
-      }
-
-      this.setButtonState(
-        available ? 'Add to Bag' : 'Sold Out',
-        !available,
-        false
-      );
-
-      this.setBuyNowVisible(available);
-      this.updateGuide([]);
-
-      return;
-    }
-
-    // Missing options.
-    const missingNames = this.groups
-      .filter((group, index) => selected[index] === null)
-      .map(group => group.dataset.optionName || '');
-
-    if (missingNames.length) {
-      if (this.variantIdInput) {
-        this.variantIdInput.value = '';
-      }
-
-      this.setButtonState(
-        this.getPromptLabel(missingNames),
-        false,
-        true
-      );
-
-      this.setBuyNowVisible(false);
-      this.updateGuide(missingNames);
-
-      return;
-    }
-
-    const currentVariant = this.findExactVariant(selected);
-
-    if (!currentVariant) {
-      if (this.variantIdInput) {
-        this.variantIdInput.value = '';
-      }
-
-      this.setButtonState('Unavailable', true, false);
-      this.setBuyNowVisible(false);
-      this.updateGuide([]);
-
-      return;
-    }
-
-    if (this.variantIdInput) {
-      this.variantIdInput.value = currentVariant.id;
-    }
-
-    this.setButtonState(
-      currentVariant.available ? 'Add to Bag' : 'Sold Out',
-      !currentVariant.available,
-      false
-    );
-
-    this.setBuyNowVisible(currentVariant.available);
-    this.updateGuide([]);
-
-    if (updateUrl) {
-      const url = new URL(
-        this.productUrl,
-        window.location.origin
-      );
-
-      url.searchParams.set('variant', currentVariant.id);
-
-      window.history.replaceState({}, '', url.toString());
-    }
-
-    this.dispatchEvent(
-      new CustomEvent('variant:change', {
-        bubbles: true,
-        detail: { variant: currentVariant }
+        return null;
       })
-    );
+      .catch(function () { return null; })
+      .finally(function () { window.clearTimeout(timeoutId); });
   }
 
-  getPromptLabel(missingNames) {
-    const needsSize = missingNames.includes('size');
-    const needsFit = missingNames.includes('fit');
+  function init(root) {
+    if (!root || root.dataset.pddInitialized === 'true') return;
+    root.dataset.pddInitialized = 'true';
 
-    if (needsSize && needsFit) return 'Select Size & Fit';
-    if (needsSize) return 'Select Size';
-    if (needsFit) return 'Select Fit';
+    var input = root.querySelector('[data-pdd-input]') || root.querySelector('#pincode_text');
+    var clearButton = root.querySelector('[data-pdd-clear]');
+    var checkButton = root.querySelector('[data-pdd-check]') || root.querySelector('#checkPincode');
+    var loader = root.querySelector('[data-pdd-loader]') || root.querySelector('.checkPincode_loader');
+    var formRow = root.querySelector('[data-pdd-form]');
+    var successRow = root.querySelector('[data-pdd-success]');
+    var errorRow = root.querySelector('[data-pdd-error-row]');
+    var status = root.querySelector('[data-pdd-status]');
+    var dateEl = root.querySelector('[data-pdd-date]');
+    var prefixEl = root.querySelector('[data-pdd-prefix]');
+    var badgeEl = root.querySelector('[data-pdd-badge]');
+    var pinEl = root.querySelector('[data-pdd-pin]');
+    var errorMessageEl = root.querySelector('[data-pdd-error-message]');
+    var errorPinEl = root.querySelector('[data-pdd-error-pin]');
+    var changeButtons = root.querySelectorAll('[data-pdd-change]');
 
-    const first = missingNames[0] || 'option';
-
-    return `Select ${first.charAt(0).toUpperCase()}${first.slice(1)}`;
-  }
-
-  setButtonState(text, disabled, incomplete = false) {
-    this.refreshElements();
-
-    if (this.submitText) {
-      this.submitText.textContent = text;
-    }
-
-    if (this.submitBtn) {
-      this.submitBtn.disabled = disabled;
-      this.submitBtn.classList.toggle(
-        'is-incomplete',
-        incomplete
-      );
-    }
-  }
-
-  showError(message) {
-    this.refreshElements();
-
-    if (!this.errorEl) {
-      console.error('[ProductVariantPicker]', message);
+    if (!input || !checkButton || !formRow || !successRow || !errorRow) {
+      console.warn('[Pincode] Required pincode markup is missing. Check data-pdd-* attributes.', root);
       return;
     }
 
-    this.errorEl.textContent = message;
-    this.errorEl.hidden = false;
-  }
+    var requestSequence = 0;
 
-  clearError() {
-    this.refreshElements();
+    function syncClearButton() {
+      if (clearButton) {
+        clearButton.hidden = !input.value.length;
+      }
+    }
 
-    if (!this.errorEl) return;
+    function setStatus(message) {
+      if (status) status.textContent = message || '';
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
 
-    this.errorEl.textContent = '';
-    this.errorEl.hidden = true;
-  }
+    function showForm() {
+      formRow.hidden = false;
+      successRow.hidden = true;
+      errorRow.hidden = true;
+      root.classList.remove('pdd--success', 'pdd--error');
+      syncClearButton();
+    }
 
-  async onSubmit(event) {
-    event?.preventDefault?.();
-    event?.stopPropagation?.();
+    function showSuccess(message, pin, isStandard) {
+      if (dateEl) dateEl.textContent = message;
+      if (prefixEl) prefixEl.textContent = isStandard ? 'Delivery within' : 'Get it by';
+      if (badgeEl) badgeEl.hidden = !!isStandard;
+      if (pinEl) pinEl.textContent = pin;
+      formRow.hidden = true;
+      successRow.hidden = false;
+      errorRow.hidden = true;
+      root.classList.add('pdd--success');
+      root.classList.remove('pdd--error');
+      setStatus('');
+    }
 
-    if (this.isAdding) return;
+    function showError(message, pin) {
+      if (errorMessageEl) errorMessageEl.textContent = message;
+      if (errorPinEl) errorPinEl.textContent = pin || '';
+      formRow.hidden = true;
+      successRow.hidden = true;
+      errorRow.hidden = false;
+      root.classList.add('pdd--error');
+      root.classList.remove('pdd--success');
+      setStatus('');
+    }
 
-    this.refreshElements();
+    function setLoading(loading) {
+      root.classList.toggle('pdd--loading', loading);
+      checkButton.disabled = loading;
+      checkButton.setAttribute('aria-busy', loading ? 'true' : 'false');
+      if (loader) loader.hidden = !loading;
+      if (loading) setStatus('');
+    }
 
-    const variantId = this.variantIdInput?.value;
+    function validPin(pin) {
+      return /^[1-9][0-9]{5}$/.test(pin);
+    }
 
-    // No variant selected: open picker or show guide.
-    if (!variantId) {
-      if (
-        this.mobileQuery.matches &&
-        !this.classList.contains('is-mobile-open')
-      ) {
-        this.setMobileOpen(true);
-      } else {
-        this.nudgeGuide();
+    function showStandardDelivery(pin) {
+      showSuccess('3 to 5 Days', pin, true);
+    }
+
+    function handleNonServiceable(itemData, pin, sequence) {
+      var displayMessage = itemData && itemData.dispMessage ? String(itemData.dispMessage) : '';
+
+      if (/invalid/i.test(displayMessage)) {
+        if (sequence === requestSequence) showError('Invalid Pincode', pin);
+        return Promise.resolve();
       }
 
-      return;
+      return verifyIndianPincode(pin).then(function (isValid) {
+        if (sequence !== requestSequence) return;
+
+        if (isValid === false) showError('Invalid Pincode', pin);
+        else showStandardDelivery(pin);
+      });
     }
 
-    const currentVariant = this.variants.find(
-      variant => String(variant.id) === String(variantId)
-    );
+    function runCheck() {
+      var pin = String(input.value || '').replace(/\D/g, '').slice(0, 6);
+      input.value = pin;
+      syncClearButton();
 
-    if (!currentVariant || !currentVariant.available) {
-      this.showError('This variant is currently unavailable.');
-      return;
-    }
-
-    if (!this.form) {
-      this.showError('Product form is unavailable.');
-      return;
-    }
-
-    this.isAdding = true;
-
-    this.clearError();
-
-    if (this.submitBtn) {
-      this.submitBtn.disabled = true;
-      this.submitBtn.classList.add('is-loading');
-    }
-
-    const cartDrawer = document.querySelector('cart-drawer');
-    const formData = new FormData(this.form);
-
-    // Ensure the currently selected variant ID is submitted.
-    formData.set('id', variantId);
-
-    if (cartDrawer &&
-        typeof cartDrawer.getSectionsToRender === 'function') {
-      const sections = cartDrawer
-        .getSectionsToRender()
-        .map(section => section.id);
-
-      formData.set('sections', sections.join(','));
-      formData.set('sections_url', window.location.pathname);
-    }
-
-    try {
-      const response = await fetch(
-        `${window.Shopify?.routes?.root || '/'}cart/add.js`,
-        {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-          },
-          body: formData
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.description ||
-          data.message ||
-          'Could not add item to bag.'
-        );
+      if (!validPin(pin)) {
+        showForm();
+        setStatus('Please enter a valid 6-digit pincode');
+        input.focus();
+        return Promise.resolve();
       }
 
-      this.setMobileOpen(false);
-
-      if (
-        cartDrawer &&
-        typeof cartDrawer.renderContents === 'function'
-      ) {
-        cartDrawer.renderContents(data);
-      } else {
-        this.refreshElements();
-
-        if (this.submitText) {
-          this.submitText.textContent = 'Added to Bag';
-
-          window.setTimeout(() => {
-            this.refreshElements();
-
-            if (this.submitText) {
-              this.submitText.textContent = 'Add to Bag';
-            }
-          }, 1800);
-        }
+      var sku = getSku(root);
+      if (!sku) {
+        showForm();
+        setStatus('Unable to identify the product SKU. Please refresh the page and try again.');
+        console.error('[Pincode] No SKU found. Check product variant JSON or data-default-sku.', root);
+        return Promise.resolve();
       }
 
-      document.dispatchEvent(
-        new CustomEvent('cart:updated', {
-          detail: data
+      safeStorageSet(PIN_STORAGE_KEY, pin);
+
+      var sequence = ++requestSequence;
+      setLoading(true);
+
+      var payload = {
+        pincode: pin,
+        ndd: false,
+        variantSkuList: [sku]
+      };
+
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Delivery API returned HTTP ' + response.status);
+          return response.json();
         })
-      );
+        .then(function (response) {
+          if (sequence !== requestSequence) return;
 
-    } catch (error) {
-      this.showError(
-        error.message || 'Could not add item to bag.'
-      );
+          var responseData = response && response.data;
+          if (!responseData || typeof responseData !== 'object') {
+            showError('EDD Not Available', pin);
+            return;
+          }
 
-    } finally {
-      this.isAdding = false;
+          var skuKeys = Object.keys(responseData).filter(function (key) {
+            return key !== 'ndd_charges';
+          });
 
-      this.refreshElements();
+          if (!skuKeys.length) {
+            showError('EDD Not Available', pin);
+            return;
+          }
 
-      if (this.submitBtn) {
-        this.submitBtn.classList.remove('is-loading');
+          var itemData = responseData[sku] || responseData[skuKeys[0]];
 
-        const selectedVariant = this.findExactVariant(
-          this.getSelectedOptions()
-        );
+          if (!itemData || itemData.status === false ||
+              !Array.isArray(itemData.data) || itemData.data.length === 0) {
+            return handleNonServiceable(itemData, pin, sequence);
+          }
 
-        this.submitBtn.disabled = !(
-          selectedVariant &&
-          selectedVariant.available
-        );
+          var deliveryDate = itemData.data[0] && itemData.data[0].bufferedDeliveryDate;
+          var formattedDate = deliveryDate ? formatDate(deliveryDate) : '';
+
+          if (!formattedDate) {
+            showError('EDD Not Available', pin);
+            return;
+          }
+
+          showSuccess(formattedDate, pin, false);
+        })
+        .catch(function (error) {
+          if (sequence !== requestSequence) return;
+          console.error('[Pincode] Delivery check failed:', error);
+          showError('EDD Not Available', pin);
+        })
+        .finally(function () {
+          if (sequence === requestSequence) setLoading(false);
+        });
+    }
+
+    checkButton.addEventListener('click', runCheck);
+
+    if (clearButton) {
+      clearButton.addEventListener('click', function () {
+        input.value = '';
+        syncClearButton();
+        setStatus('');
+        input.focus();
+      });
+    }
+
+    input.addEventListener('input', function () {
+      var digits = input.value.replace(/\D/g, '').slice(0, 6);
+      if (digits !== input.value) input.value = digits;
+      syncClearButton();
+      if (status && status.textContent) setStatus('');
+    });
+
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        runCheck();
       }
+    });
+
+    changeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        requestSequence++;
+        setLoading(false);
+        showForm();
+        setStatus('');
+        input.focus();
+        try { input.setSelectionRange(input.value.length, input.value.length); }
+        catch (error) {}
+      });
+    });
+
+    var picker = getPicker(root);
+    if (picker && typeof MutationObserver !== 'undefined') {
+      var variantObserver = new MutationObserver(function () {
+        root.dataset.currentSku = getSku(root);
+      });
+      variantObserver.observe(picker, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['value', 'checked']
+      });
+      picker.addEventListener('change', function () {
+        root.dataset.currentSku = getSku(root);
+      });
+      picker.addEventListener('variant:change', function () {
+        root.dataset.currentSku = getSku(root);
+      });
+    }
+
+    var savedPin = safeStorageGet(PIN_STORAGE_KEY);
+    if (savedPin && validPin(savedPin)) {
+      input.value = savedPin;
+      syncClearButton();
+      runCheck();
+    } else {
+      setLoading(false);
+      showForm();
     }
   }
-}
 
-if (!customElements.get('product-variant-picker')) {
-  customElements.define(
-    'product-variant-picker',
-    ProductVariantPicker
-  );
-}
+  function boot() {
+    document.querySelectorAll(ROOT_SELECTOR).forEach(init);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  document.addEventListener('shopify:section:load', boot);
+})();
