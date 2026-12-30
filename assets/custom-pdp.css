@@ -2339,9 +2339,33 @@ html.color-drawer-lock {
 
 
 .offer {
-    border: 1px dashed #a7773720;
+    border: 1px dashed #a7773730;
     background: #a7773705;
     border-radius: calc(var(--border-radius) * 2);
     padding: var(--spacing-2);
     line-height: 1;
+}
+
+.offer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.offer-title {
+    background: #a7773730;
+    padding: var(--spacing) var(--spacing-2);
+    font-weight: 500;
+    border-radius: var(--border-radius);
+}
+
+.tnc {
+    border-bottom: 1px solid;
+    font-size: calc(var(--fs-paragraph) * .9);
+    letter-spacing: 1px;
+}
+
+.offer-description {
+    padding: var(--spacing-2) 0;
+    font-size: calc(var(--fs-paragraph) * .9);
 }
