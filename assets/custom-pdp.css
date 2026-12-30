@@ -2309,6 +2309,7 @@ html.color-drawer-lock {
   font-size: 2rem;
   top: 0;
   line-height: 1;
+  cursor: pointer;
 }
 
 #closeTnc svg{
