@@ -1,211 +1,17 @@
-{%  liquid
-    assign customer_segment = true
-
-    if customer and customer.tags contains 'tester'
-      assign customer_segment = true
-    endif
-%}
-
-{% if settings.pdp_offers and settings.new_offers and customer_segment %}
-
-  <div class="offers-title quick-add-hidden">
-      <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/tag.png?v=1778572585">
-      {{settings.ab_title}}
-  </div>
-  
-  <div class="offers quick-add-hidden">
-    {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l1_code and settings.upsell_l1_discount and settings.upsell_l1_amount %}
-        {% render 'offer-coupon',
-            discount: settings.upsell_l1_discount,
-            discount_code: settings.upsell_l1_code,
-            discount_amount: settings.upsell_l1_amount,
-            discount_content: settings.upsell_l1_text,
-            template: 'product',
-            bundle: true
-        %}
-    {% endif %}
-
-    {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l2_code and settings.upsell_l2_discount and settings.upsell_l2_amount %}
-        {% render 'offer-coupon',
-            discount: settings.upsell_l2_discount,
-            discount_code: settings.upsell_l2_code,
-            discount_amount: settings.upsell_l2_amount,
-            discount_content: settings.upsell_l2_text,
-            template: 'product',
-            bundle: true
-        %}
-    {% endif %}
-
-    {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l3_code and settings.upsell_l3_discount and settings.upsell_l3_amount %}
-        {% render 'offer-coupon',
-            discount: settings.upsell_l3_discount,
-            discount_code: settings.upsell_l3_code,
-            discount_amount: settings.upsell_l3_amount,
-            discount_content: settings.upsell_l3_text,
-            template: 'product',
-            bundle: true
-        %}
-    {% endif %}
-
-    {% if settings.ab_offer1 %}
-        {% render 'offer-coupon',
-            discount_percentage: settings.ab_offer1_discount,
-            discount_cap: settings.ab_offer1_cap,
-            discount_code: settings.ab_offer1_code,
-            discount_content: settings.ab_offer1_content,
-            discount_tnc: settings.ab_offer1_tnc,
-            discount_act: settings.ab_offer1_act,
-            template: 'product'
-        %}
-    {% endif %}
-    
-    {% if settings.ab_offer2 %}
-        {% render 'offer-coupon',
-            discount_percentage: settings.ab_offer2_discount,
-            discount_cap: settings.ab_offer2_cap,
-            discount_code: settings.ab_offer2_code,
-            discount_content: settings.ab_offer2_content,
-            discount_tnc: settings.ab_offer2_tnc,
-            discount_act: settings.ab_offer2_act,
-            template: 'product'
-        %}
-    {% endif %}
-  </div>
-  <div class="offers--info quick-add-hidden">
-      {{settings.ab_info}}
-  </div>
-
-  {% if settings.tote %}
-    {% if customer %}
-        {% assign order_count = customer.orders_count %}
-    {% endif %}
-
-    {% if order_count == 0 %}
-        <div class="tote--bag quick-add-hidden">
-            <i class="and-bag"></i>
-            <div>{{ settings.tote_content }}</div>
-        </div>
-    {% endif %}
-  {% endif %}
-
-
-
-{% else %}
-
-
-
-<style>
-  .offers{
-    display: grid;
-    gap: 1rem;
-  }
-
-  .offers::-webkit-scrollbar{
-    height: 0;
-    width: 0;
-    display: inherit;
-  }
-
-  .offer{
-    margin: 0 !important;
-    border: 1px dashed var(--border-light);
-    padding: 1.1rem 1.5rem 1.5rem;
-    min-width: 80%;
-    display: block;
-  }
-
-  .offer--title{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 0;
-  }
-
-  .offer--title a,
-  .offer--title .tnc{
-    text-decoration: underline;
-    font-size: var(--fss);
-    letter-spacing: var(--lls);
-    text-underline-offset: .3rem;
-    transition: all 0.3s ease;
-    cursor: pointer !important;
-  }
-
-  .offer--title a:hover,
-  .offer--title .tnc:hover{
-    text-underline-offset: .2rem;
-  }
-
-  .offer--desc{
-    font-size: var(--font-s);
-    line-height: 1.6;
-    padding: 0.5rem 0 0;
-  }
-
-  .offer .coupon-code{
-    text-decoration: underline;
-    color: var(--color-brand);
-    text-underline-offset: .3rem;
-    transition: all 0.3s ease;
-    letter-spacing: var(--lls);
-    text-transform: uppercase;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-  }
-
-  .offer .coupon-code:hover{
-    text-underline-offset: .2rem;
-  }
-
-  @media screen and (min-width: 1200px) and (max-width: 1400px){
-    .offer{
-      margin-bottom: 1rem !important;
-    }
-  }
-
-  .offer--title .countdown-timer span{
-    display: none;
-  }
-
-  .offer--title .countdown-timer {
-    display: flex;
-    gap: 0.3rem;
-  }
-
-  .offer--title .countdown-timer span.counts{
-    display: inherit;
-    background: {{settings.badge_happy_bg}};
-    border-radius: 2px;
-    text-transform: uppercase;
-    font-weight: 600;
-    color: {{settings.badge_happy_text}};
-    line-height: 1;
-    padding: 0.5rem 0.6rem 0.4rem;
-  }
-
-  .login_offers {
-    margin-top: -70px;
-    margin-bottom: 0;
-    text-align: center;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), #fff);
-    padding: 40px 0 20px;
-    position: relative;
-  }
-
-  .login_offers > div{
-    text-transform: uppercase;
-    letter-spacing: var(--lls);
-    color: #a77737;
-    cursor: pointer;
-    border-bottom: 1px solid #a77737;
-    display: inline-block;
-  }
-</style>
 {% liquid
-  assign d = "now" | date: "%Y-%m-%d"
-  assign date = "now" | date: "%y%m%d"
-  assign time = "now" | date: "%H%M%S"
+  assign customer_segment = true
+  if customer and customer.tags contains 'tester'
+    assign customer_segment = true
+  endif
+
+  assign order_count = 0
+  if customer
+    assign order_count = customer.orders_count
+  endif
+
+  assign d = 'now' | date: '%Y-%m-%d'
+  assign date = 'now' | date: '%y%m%d'
+  assign time = 'now' | date: '%H%M%S'
   assign start_date = settings.happy_start_date
   assign end_date = settings.happy_end_date
   assign start_time = settings.happy_start_time
@@ -213,169 +19,1092 @@
   assign t = settings.happy_end_time | append: '' | prepend: '000000' | slice: -6, 6
 
   assign happy_hour = false
-
   if settings.happy_hour and date >= start_date and date <= end_date and time >= start_time and time <= end_time and product.metafields.custom.flash_sale == true
-      assign happy_hour = true
+    assign happy_hour = true
   endif
 %}
 
-{% assign order_count = 0 %}
+<style>
+  /* =========================================================
+     Offers Carousel — Variation 2 (Split Coupon Card)
+     ========================================================= */
+  .offers-widget {
+    --ow-bg: #faf9f7;
+    --ow-surface: #ffffff;
+    --ow-border: var(--border-light, #e5e0d8);
+    --ow-divider: #d6cfc5;
+    --ow-brand: var(--color-brand, #9a6b2f);
+    --ow-text: #1c1917;
+    --ow-muted: #57534e;
+    --ow-success: #2f6b48;
+    --ow-gap: 12px;
+    width: 100%;
+    margin: 1.25rem 0;
+  }
 
-{% if customer %}
-  {% assign order_count = customer.orders_count %}
-{% endif %}
+  .offers-widget__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
 
-<h6 class="quick-add-hidden">Available benefits</h6>
+  .offers-widget__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: var(--fss, 0.8125rem);
+    font-weight: 600;
+    letter-spacing: var(--lls, 0.08em);
+    text-transform: uppercase;
+    color: var(--ow-text);
+  }
 
-<div class="offers quick-add-hidden visible--scrollbar">
-  
-  {% if happy_hour %}
-    <div class="offer">
-      <div class="offer--title">
-        <div class="countdown-timer" data-end-time="{{d}} {{ t | slice: 0, 2 }}:{{ t | slice: 2, 2 }}:{{ t | slice: 4, 2 }}"></div>
-        <div class="tnc" data-popup-title="{{ settings.flash_title }}" data-popup-content="{{ settings.flash_tnc }}">T&C</div>
+  .offers-widget__title img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  .offers-widget__controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .offers-widget__controls.is-hidden {
+    display: none;
+  }
+
+  .offers-widget__counter {
+    font-size: 0.75rem;
+    color: var(--ow-muted);
+    letter-spacing: 0.04em;
+    margin-right: 0.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .offers-widget__nav {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--ow-border);
+    background: var(--ow-surface);
+    color: var(--ow-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: border-color 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+  }
+
+  .offers-widget__nav:hover:not(:disabled) {
+    border-color: var(--ow-brand);
+    color: var(--ow-brand);
+  }
+
+  .offers-widget__nav:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  /* Horizontal Track with 20% Next-Card Peek */
+  .offers-track {
+    display: flex;
+    gap: var(--ow-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    cursor: grab;
+    padding-bottom: 2px;
+  }
+
+  .offers-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .offers-track.is-dragging {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  /* Split Coupon Card (Variation 2) */
+  .offer-card {
+    flex: 0 0 calc(80% - var(--ow-gap));
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    background: var(--ow-bg);
+    border: 1px solid var(--ow-border);
+    border-radius: 4px;
+    position: relative;
+    transition: border-color 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .offer-card:only-child {
+    flex: 0 0 100%;
+  }
+
+  .offer-card:hover {
+    border-color: #cfc6b9;
+  }
+
+  .offer-card__main {
+    flex: 1 1 62%;
+    min-width: 0;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.55rem;
+  }
+
+  .offer-card__desc {
+    margin: 0;
+    font-size: var(--font-s, 0.8125rem);
+    line-height: 1.5;
+    color: var(--ow-text);
+  }
+
+  .offer-card__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .offer-card__pay,
+  .offer-card__note {
+    font-size: 0.72rem;
+    color: var(--ow-muted);
+  }
+
+  .offer-card__pay strong {
+    color: var(--ow-text);
+    font-weight: 600;
+  }
+
+  .offer-card__tnc {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: var(--fss, 0.72rem);
+    letter-spacing: var(--lls, 0.06em);
+    text-transform: uppercase;
+    color: var(--ow-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .offer-card__tnc:hover {
+    color: var(--ow-text);
+  }
+
+  /* Dashed Split Divider */
+  .offer-card__divider {
+    flex: 0 0 1px;
+    border-left: 1px dashed var(--ow-divider);
+    margin: 0.65rem 0;
+  }
+
+  /* Right Action Zone */
+  .offer-card__action {
+    flex: 0 0 38%;
+    min-width: 128px;
+    padding: 0.9rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    text-align: center;
+  }
+
+  .offer-card__label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ow-muted);
+  }
+
+  .offer-card__code-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid var(--ow-brand);
+    padding: 0.2rem 0.15rem;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: var(--lls, 0.09em);
+    text-transform: uppercase;
+    color: var(--ow-brand);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    max-width: 100%;
+  }
+
+  .offer-card__code-btn:hover {
+    opacity: 0.8;
+  }
+
+  .offer-card__code-btn.is-copied {
+    color: var(--ow-success);
+    border-bottom-color: var(--ow-success);
+  }
+
+  .offer-card__code-btn.is-locked {
+    cursor: pointer;
+    border-bottom-color: transparent;
+  }
+
+  .offer-card__code-btn.is-locked .offer-card__code-text {
+    filter: blur(3px);
+    user-select: none;
+  }
+
+  .offer-card__copy-icon {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Countdown Timer inside Flash Card */
+  .offer-card .countdown-timer {
+    display: flex;
+    gap: 0.25rem;
+    justify-content: center;
+  }
+
+  .offer-card .countdown-timer span {
+    display: none;
+  }
+
+  .offer-card .countdown-timer span.counts {
+    display: inline-block;
+    background: {{ settings.badge_happy_bg | default: '#1c1917' }};
+    color: {{ settings.badge_happy_text | default: '#ffffff' }};
+    border-radius: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.72rem;
+    line-height: 1;
+    padding: 0.4rem 0.5rem 0.35rem;
+  }
+
+  /* Pagination Dots */
+  .offers-widget__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 0.65rem;
+  }
+
+  .offers-widget__dots:empty {
+    display: none;
+  }
+
+  .offers-widget__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    border: none;
+    padding: 0;
+    background: #d6cfc5;
+    cursor: pointer;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+
+  .offers-widget__dot.is-active {
+    width: 18px;
+    background: var(--ow-brand);
+  }
+
+  /* Guest Login Prompt & Info */
+  .offers--info {
+    margin-top: 0.6rem;
+    font-size: var(--font-s, 0.78rem);
+    color: var(--ow-muted);
+  }
+
+  .login_offers {
+    margin-top: 0.75rem;
+    text-align: center;
+  }
+
+  .login_offers__btn {
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--ow-brand);
+    padding: 0 0 2px;
+    font-family: inherit;
+    font-size: var(--fss, 0.75rem);
+    text-transform: uppercase;
+    letter-spacing: var(--lls, 0.08em);
+    color: var(--ow-brand);
+    cursor: pointer;
+  }
+
+  /* Mobile Responsive: Horizontal Split inside 80% Card */
+  @media screen and (max-width: 767px) {
+    .offer-card {
+      flex-direction: column;
+    }
+
+    .offer-card__main {
+      flex: 1 1 auto;
+      padding: 0.85rem 0.9rem 0.75rem;
+    }
+
+    .offer-card__divider {
+      flex: 0 0 1px;
+      border-left: none;
+      border-top: 1px dashed var(--ow-divider);
+      margin: 0 0.9rem;
+    }
+
+    .offer-card__action {
+      flex: 0 0 auto;
+      min-width: 0;
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 0.65rem 0.9rem 0.8rem;
+      text-align: left;
+    }
+  }
+
+  /* =========================================================
+     Dynamic T&C Modal (Desktop Dialog / Mobile Bottom Sheet)
+     ========================================================= */
+  .offer-tnc-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+
+  .offer-tnc-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .offer-tnc-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 18, 16, 0.52);
+    backdrop-filter: blur(2px);
+  }
+
+  .offer-tnc-modal__dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 460px;
+    max-height: 82vh;
+    background: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(12px);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .offer-tnc-modal.is-open .offer-tnc-modal__dialog {
+    transform: translateY(0);
+  }
+
+  .offer-tnc-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #ece7df;
+    background: #faf9f7;
+  }
+
+  .offer-tnc-modal__title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #1c1917;
+  }
+
+  .offer-tnc-modal__close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #57534e;
+    font-size: 1.25rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .offer-tnc-modal__close:hover {
+    background: #eee9e1;
+    color: #1c1917;
+  }
+
+  .offer-tnc-modal__body {
+    padding: 1.15rem 1.25rem 1.35rem;
+    overflow-y: auto;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: #292524;
+  }
+
+  .offer-tnc-modal__body p {
+    margin: 0 0 0.75rem;
+  }
+
+  .offer-tnc-modal__body ol,
+  .offer-tnc-modal__body ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .offer-tnc-modal__body li {
+    margin-bottom: 0.45rem;
+  }
+
+  .offer-tnc-modal__body li:last-child {
+    margin-bottom: 0;
+  }
+
+  @media screen and (max-width: 767px) {
+    .offer-tnc-modal {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    .offer-tnc-modal__dialog {
+      max-width: 100%;
+      max-height: 78vh;
+      border-radius: 14px 14px 0 0;
+      transform: translateY(100%);
+    }
+  }
+</style>
+
+{% if settings.pdp_offers and settings.new_offers and customer_segment %}
+  <div class="offers-widget quick-add-hidden" data-offers-carousel>
+    <div class="offers-widget__header">
+      <div class="offers-widget__title">
+        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/tag.png?v=1778572585" alt="" width="16" height="16">
+        <span>{{ settings.ab_title | default: 'Available benefits' }}</span>
       </div>
-      <div class="offer--desc">
-        {{ settings.flash_content }}
+      <div class="offers-widget__controls" data-offers-controls>
+        <span class="offers-widget__counter" data-offers-counter>1 / 1</span>
+        <button type="button" class="offers-widget__nav" data-offers-prev aria-label="Previous offer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="offers-widget__nav" data-offers-next aria-label="Next offer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="offers-track" data-offers-track>
+      {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l1_code and settings.upsell_l1_discount and settings.upsell_l1_amount %}
+        {% render 'offer-coupon',
+          discount: settings.upsell_l1_discount,
+          discount_code: settings.upsell_l1_code,
+          discount_amount: settings.upsell_l1_amount,
+          discount_content: settings.upsell_l1_text,
+          template: 'product',
+          bundle: true
+        %}
+      {% endif %}
+
+      {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l2_code and settings.upsell_l2_discount and settings.upsell_l2_amount %}
+        {% render 'offer-coupon',
+          discount: settings.upsell_l2_discount,
+          discount_code: settings.upsell_l2_code,
+          discount_amount: settings.upsell_l2_amount,
+          discount_content: settings.upsell_l2_text,
+          template: 'product',
+          bundle: true
+        %}
+      {% endif %}
+
+      {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l3_code and settings.upsell_l3_discount and settings.upsell_l3_amount %}
+        {% render 'offer-coupon',
+          discount: settings.upsell_l3_discount,
+          discount_code: settings.upsell_l3_code,
+          discount_amount: settings.upsell_l3_amount,
+          discount_content: settings.upsell_l3_text,
+          template: 'product',
+          bundle: true
+        %}
+      {% endif %}
+
+      {% if settings.ab_offer1 %}
+        {% render 'offer-coupon',
+          discount_percentage: settings.ab_offer1_discount,
+          discount_cap: settings.ab_offer1_cap,
+          discount_code: settings.ab_offer1_code,
+          discount_content: settings.ab_offer1_content,
+          discount_tnc: settings.ab_offer1_tnc,
+          discount_act: settings.ab_offer1_act,
+          template: 'product'
+        %}
+      {% endif %}
+
+      {% if settings.ab_offer2 %}
+        {% render 'offer-coupon',
+          discount_percentage: settings.ab_offer2_discount,
+          discount_cap: settings.ab_offer2_cap,
+          discount_code: settings.ab_offer2_code,
+          discount_content: settings.ab_offer2_content,
+          discount_tnc: settings.ab_offer2_tnc,
+          discount_act: settings.ab_offer2_act,
+          template: 'product'
+        %}
+      {% endif %}
+    </div>
+
+    <div class="offers-widget__dots" data-offers-dots></div>
+
+    {% if settings.ab_info != blank %}
+      <div class="offers--info">{{ settings.ab_info }}</div>
+    {% endif %}
+  </div>
+
+  {% if settings.tote and order_count == 0 %}
+    <div class="tote--bag quick-add-hidden">
+      <i class="and-bag"></i>
+      <div>{{ settings.tote_content }}</div>
+    </div>
+  {% endif %}
+
+{% else %}
+
+  <div class="offers-widget quick-add-hidden" data-offers-carousel>
+    <div class="offers-widget__header">
+      <h6 class="offers-widget__title">Available benefits</h6>
+      <div class="offers-widget__controls" data-offers-controls>
+        <span class="offers-widget__counter" data-offers-counter>1 / 1</span>
+        <button type="button" class="offers-widget__nav" data-offers-prev aria-label="Previous offer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="offers-widget__nav" data-offers-next aria-label="Next offer">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="offers-track" data-offers-track>
+      {% if happy_hour %}
+        <article class="offer-card" data-offer-card>
+          <div class="offer-card__main">
+            <p class="offer-card__desc">{{ settings.flash_content }}</p>
+            <div class="offer-card__meta">
+              <span class="offer-card__note">Limited-time flash offer</span>
+              <button
+                type="button"
+                class="offer-card__tnc js-offer-tnc"
+                data-popup-title="{{ settings.flash_title | escape }}"
+                data-popup-content="{{ settings.flash_tnc | escape }}"
+              >
+                T&amp;C
+              </button>
+            </div>
+          </div>
+          <div class="offer-card__divider" aria-hidden="true"></div>
+          <div class="offer-card__action">
+            <span class="offer-card__label">Ends in</span>
+            <div class="countdown-timer" data-end-time="{{ d }} {{ t | slice: 0, 2 }}:{{ t | slice: 2, 2 }}:{{ t | slice: 4, 2 }}"></div>
+          </div>
+        </article>
+      {% endif %}
+
+      <article class="offer-card" data-offer-card target_date="{{ start_coupon }}" now_date="{{ now }}">
+        <div class="offer-card__main">
+          <p class="offer-card__desc">Extra 5% off on your order - applicable for 1 exchange only, no returns.</p>
+          <div class="offer-card__meta">
+            <span class="offer-card__note">No min. order value</span>
+            <button
+              type="button"
+              class="offer-card__tnc js-offer-tnc"
+              data-popup-title="ONLYEXCHANGE - Terms &amp; Conditions"
+              data-popup-content="&lt;p&gt;Enjoy extra &lt;b&gt;5% off&lt;/b&gt; with code &lt;b&gt;ONLYEXCHANGE&lt;/b&gt; at checkout.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;Valid on all products, including discounted and non-discounted items.&lt;/li&gt;&lt;li&gt;No minimum order value required.&lt;/li&gt;&lt;li&gt;Cannot be combined with any other coupon codes, but can be used on already discounted products.&lt;/li&gt;&lt;li&gt;No return &amp;amp; 1 exchange applicable on orders placed using this offer.&lt;/li&gt;&lt;li&gt;Discount applicable only on applying the coupon code at checkout.&lt;/li&gt;&lt;/ol&gt;"
+            >
+              T&amp;C
+            </button>
+          </div>
+        </div>
+        <div class="offer-card__divider" aria-hidden="true"></div>
+        <div class="offer-card__action">
+          <span class="offer-card__label">Use code</span>
+          <button type="button" class="offer-card__code-btn js-copy-coupon" data-code="ONLYEXCHANGE" onclick="copyCoupon(this)">
+            <span class="offer-card__code-text">ONLYEXCHANGE</span>
+            <span class="offer-card__copy-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </span>
+          </button>
+        </div>
+      </article>
+
+      {% if customer == null %}
+        <article class="offer-card" data-offer-card>
+          <div class="offer-card__main">
+            <p class="offer-card__desc">Unlock your Andamen Wardrobe with ₹500 off on ₹7,000+ spend.</p>
+            <div class="offer-card__meta">
+              <span class="offer-card__note">Members-only code</span>
+              <button
+                type="button"
+                class="offer-card__tnc js-offer-tnc"
+                data-popup-title="SIGNATUREACCESS Benefit - Terms &amp; Conditions"
+                data-popup-content="&lt;p&gt;Get &lt;b&gt;₹500 off&lt;/b&gt; with code &lt;b&gt;SIGNATUREACCESS&lt;/b&gt; at checkout.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹7,000&lt;/b&gt; is required.&lt;/li&gt;&lt;li&gt;Valid on all products, including discounted and non-discounted items.&lt;/li&gt;&lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products.&lt;/li&gt;&lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed.&lt;/li&gt;&lt;/ol&gt;"
+              >
+                T&amp;C
+              </button>
+            </div>
+          </div>
+          <div class="offer-card__divider" aria-hidden="true"></div>
+          <div class="offer-card__action">
+            <span class="offer-card__label">Login to reveal</span>
+            <button
+              type="button"
+              class="offer-card__code-btn is-locked"
+              onclick="handleKpAndShopifyLogin(window.location.pathname);"
+              aria-label="Login to unlock member code"
+            >
+              <span class="offer-card__code-text">SIGNATUREACCESS</span>
+            </button>
+          </div>
+        </article>
+      {% endif %}
+
+      {% if customer %}
+        {% assign now_ts = 'now' | date: '%s' | plus: 0 %}
+        {% assign last_order_ts = customer.last_order.created_at | date: '%s' | plus: 0 %}
+        {% assign days_since_last_order = now_ts | minus: last_order_ts | divided_by: 86400 %}
+
+        {% if customer.orders_count == 1 and days_since_last_order > 30 %}
+          <article class="offer-card" data-offer-card>
+            <div class="offer-card__main">
+              <p class="offer-card__desc">Flat 10% OFF with code WELCOMEBACK on all products.</p>
+              <div class="offer-card__meta">
+                <span class="offer-card__note">Valid on all items</span>
+                <button
+                  type="button"
+                  class="offer-card__tnc js-offer-tnc"
+                  data-popup-title="WELCOMEBACK Benefit - Terms &amp; Conditions"
+                  data-popup-content="&lt;p&gt;Get &lt;b&gt;Flat 10%&lt;/b&gt; off with code &lt;b&gt;WELCOMEBACK&lt;/b&gt; at checkout.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;This code is valid on all products, including the ones on discount.&lt;/li&gt;&lt;li&gt;This code cannot be combined with other offers, but is applicable on products that are on discount.&lt;/li&gt;&lt;li&gt;The orders placed with this coupon are eligible for return however can be exchanged only once.&lt;/li&gt;&lt;/ol&gt;"
+                >
+                  T&amp;C
+                </button>
+              </div>
+            </div>
+            <div class="offer-card__divider" aria-hidden="true"></div>
+            <div class="offer-card__action">
+              <span class="offer-card__label">Use code</span>
+              <button type="button" class="offer-card__code-btn js-copy-coupon" data-code="WELCOMEBACK" onclick="copyCoupon(this)">
+                <span class="offer-card__code-text">WELCOMEBACK</span>
+                <span class="offer-card__copy-icon" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                </span>
+              </button>
+            </div>
+          </article>
+        {% endif %}
+
+        <article class="offer-card" data-offer-card>
+          <div class="offer-card__main">
+            <p class="offer-card__desc">Unlock your Andamen Wardrobe with ₹500 off on ₹7,000+ spend.</p>
+            <div class="offer-card__meta">
+              <span class="offer-card__note">Min. spend ₹7,000</span>
+              <button
+                type="button"
+                class="offer-card__tnc js-offer-tnc"
+                data-popup-title="SIGNATUREACCESS Benefit - Terms &amp; Conditions"
+                data-popup-content="&lt;p&gt;Get &lt;b&gt;₹500 off&lt;/b&gt; with code &lt;b&gt;SIGNATUREACCESS&lt;/b&gt; at checkout.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹7,000&lt;/b&gt; is required.&lt;/li&gt;&lt;li&gt;Valid on all products, including discounted and non-discounted items.&lt;/li&gt;&lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products.&lt;/li&gt;&lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed.&lt;/li&gt;&lt;/ol&gt;"
+              >
+                T&amp;C
+              </button>
+            </div>
+          </div>
+          <div class="offer-card__divider" aria-hidden="true"></div>
+          <div class="offer-card__action">
+            <span class="offer-card__label">Use code</span>
+            <button type="button" class="offer-card__code-btn js-copy-coupon" data-code="SIGNATUREACCESS" onclick="copyCoupon(this)">
+              <span class="offer-card__code-text">SIGNATUREACCESS</span>
+              <span class="offer-card__copy-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </span>
+            </button>
+          </div>
+        </article>
+
+        <article class="offer-card" data-offer-card>
+          <div class="offer-card__main">
+            <p class="offer-card__desc">Elevate Your Andamen Wardrobe — Enjoy ₹850 Off on ₹10,000+ spend.</p>
+            <div class="offer-card__meta">
+              <span class="offer-card__note">Min. spend ₹10,000</span>
+              <button
+                type="button"
+                class="offer-card__tnc js-offer-tnc"
+                data-popup-title="CURATEDSTYLE Benefit - Terms &amp; Conditions"
+                data-popup-content="&lt;p&gt;Get &lt;b&gt;₹850 off&lt;/b&gt; with code &lt;b&gt;CURATEDSTYLE&lt;/b&gt; at checkout.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹10,000&lt;/b&gt; is required.&lt;/li&gt;&lt;li&gt;Valid on all products, including discounted and non-discounted items.&lt;/li&gt;&lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products.&lt;/li&gt;&lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed.&lt;/li&gt;&lt;/ol&gt;"
+              >
+                T&amp;C
+              </button>
+            </div>
+          </div>
+          <div class="offer-card__divider" aria-hidden="true"></div>
+          <div class="offer-card__action">
+            <span class="offer-card__label">Use code</span>
+            <button type="button" class="offer-card__code-btn js-copy-coupon" data-code="CURATEDSTYLE" onclick="copyCoupon(this)">
+              <span class="offer-card__code-text">CURATEDSTYLE</span>
+              <span class="offer-card__copy-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </span>
+            </button>
+          </div>
+        </article>
+
+        <article class="offer-card" data-offer-card>
+          <div class="offer-card__main">
+            <p class="offer-card__desc">Elevate Your Andamen Wardrobe — Enjoy ₹2,000 Off on ₹20,000+ spend.</p>
+            <div class="offer-card__meta">
+              <span class="offer-card__note">Min. spend ₹20,000</span>
+              <button
+                type="button"
+                class="offer-card__tnc js-offer-tnc"
+                data-popup-title="EASYDRESSING Benefit - Terms &amp; Conditions"
+                data-popup-content="&lt;p&gt;Get &lt;b&gt;₹2,000 off&lt;/b&gt; with code &lt;b&gt;EASYDRESSING&lt;/b&gt; at checkout.&lt;/p&gt;&lt;ol&gt;&lt;li&gt;&lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹20,000&lt;/b&gt; is required.&lt;/li&gt;&lt;li&gt;Valid on all products, including discounted and non-discounted items.&lt;/li&gt;&lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products.&lt;/li&gt;&lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed.&lt;/li&gt;&lt;/ol&gt;"
+              >
+                T&amp;C
+              </button>
+            </div>
+          </div>
+          <div class="offer-card__divider" aria-hidden="true"></div>
+          <div class="offer-card__action">
+            <span class="offer-card__label">Use code</span>
+            <button type="button" class="offer-card__code-btn js-copy-coupon" data-code="EASYDRESSING" onclick="copyCoupon(this)">
+              <span class="offer-card__code-text">EASYDRESSING</span>
+              <span class="offer-card__copy-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </span>
+            </button>
+          </div>
+        </article>
+      {% endif %}
+    </div>
+
+    <div class="offers-widget__dots" data-offers-dots></div>
+
+    {% if customer == null %}
+      <div class="login_offers">
+        <button type="button" class="login_offers__btn" onclick="handleKpAndShopifyLogin(window.location.pathname);">
+          Login to view all benefits
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if order_count == 0 %}
+    <div class="andamen_test">
+      <div class="tote--bag quick-add-hidden" id="shop--look--anchor">
+        <i class="and-bag"></i>
+        <div>Enjoy a free tote on your first purchase.</div>
       </div>
     </div>
   {% endif %}
 
-      <div class="offer" target_date="{{ start_coupon }}" now_date="{{ now }}">
-          <div class="offer--title">
-            <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">ONLYEXCHANGE</span></div>
-            <div class="tnc" data-popup-title="ONLYEXCHANGE - Terms &amp; Conditions" data-popup-content="<p>Enjoy extra <b>5% off</b> with code <b>ONLYEXCHANGE</b> at checkout</p>
-            <ol>
-              <li>Valid on all products, including discounted and non-discounted items.</li>
-              <li>No minimum order value required.</li>
-              <li>Cannot be combined with any other coupon codes, but can be used on already discounted products.</li>
-              <li>No return & 1 exchange applicable on orders placed using this offer.</li>
-              <li>Discount applicable only on applying the coupon code at checkout.</li>
-            </ol>
-              ">T&C</div>
-          </div>
-          <div class="offer--desc">
-            Extra 5% off on your order - applicable for 1 exchange only, no returns.
-          </div>
-      </div>
-
-  {% if customer == null %} 
-
-      <div class="offer">
-          <div class="offer--title">
-              <div>Use code <span class="coupon-code" style="filter: blur(2.5px);">SIGNATUREACCESS</span></div>
-              {% comment %} <div>Use code <span class="coupon-code">SIGNATUREACCESS</span></div> {% endcomment %}
-              <div class="tnc" data-popup-title="SIGNATUREACCESS Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;₹500 off&lt;/b&gt; with code &lt;b&gt;SIGNATUREACCESS&lt;/b&gt; at checkout&lt;/p&gt;
-                &lt;ol&gt;
-                &lt;li&gt;
-                &lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹7,000&lt;/b&gt; is required&lt;/li&gt;
-                &lt;li&gt;Valid on all products, including discounted and non-discounted items&lt;/li&gt;
-                &lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products&lt;/li&gt;
-                &lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed&lt;/li&gt;
-                  &lt;/ol&gt;">T&amp;C
-                </div>
-          </div>
-          <div class="offer--desc">
-            Unlock your Andamen Wardrobe with ₹500 off on ₹7,000+ spend.
-          </div>
-      </div> 
-  {% endif %}
-
-
-
-  {% if customer %} 
-
-    {% comment %} {% if customer.orders_count == 1 %}       {% endcomment %}
-
-      {% assign now = 'now' | date: '%s' | plus: 0 %}
-      {% assign last_order = customer.last_order.created_at | date: '%s' | plus: 0 %}
-      {% assign days_since_last_order = now | minus: last_order | divided_by: 86400 %}
-
-      {% if customer.orders_count == 1 and days_since_last_order > 30 %}
-         
-        <div class="offer">
-            <div class="offer--title">
-                <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">WELCOMEBACK</span></div>
-                <div class="tnc" data-popup-title="WLECOMEBACK Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;Flat 10%&lt;/b&gt; off with code &lt;b&gt;WELCOMEBACK&lt;/b&gt; at checkout&lt;/p&gt;
-          &lt;ol&gt;
-          &lt;li&gt;
-          &lt;b&gt;This code is valid on all products, including the ones on discount&lt;/li&gt;
-          &lt;li&gt;This code cannot be combined with other offers, but is applicable on products that are on discount&lt;/li&gt;
-          &lt;li&gt;The orders placed with this coupon are eligible for return however can be exchanged only once&lt;/li&gt;
-          &lt;/ol&gt;">T&amp;C</div>
-            </div>
-            <div class="offer--desc">
-              Flat 10% OFF with code WELCOMEBACK on all products.
-            </div>
-        </div>
-        
-      {% endif %}
-      <div class="offer">
-          <div class="offer--title">
-              <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">SIGNATUREACCESS</span></div>
-              <div class="tnc" data-popup-title="SIGNATUREACCESS Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;₹500 off&lt;/b&gt; with code &lt;b&gt;SIGNATUREACCESS&lt;/b&gt; at checkout&lt;/p&gt;
-        &lt;ol&gt;
-        &lt;li&gt;
-        &lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹7,000&lt;/b&gt; is required&lt;/li&gt;
-        &lt;li&gt;Valid on all products, including discounted and non-discounted items&lt;/li&gt;
-        &lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products&lt;/li&gt;
-        &lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed&lt;/li&gt;
-        &lt;/ol&gt;">T&amp;C</div>
-          </div>
-          <div class="offer--desc">
-            Unlock your Andamen Wardrobe with ₹500 off on ₹7,000+ spend.
-          </div>
-      </div> 
-      
-      <div class="offer">
-          <div class="offer--title">
-              <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">CURATEDSTYLE</span></div>
-              <div class="tnc" data-popup-title="CURATEDSTYLE Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;₹850  off&lt;/b&gt; with code &lt;b&gt;CURATEDSTYLE&lt;/b&gt; at checkout&lt;/p&gt;
-        &lt;ol&gt;
-        &lt;li&gt;
-        &lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹10,000&lt;/b&gt; is required&lt;/li&gt;
-        &lt;li&gt;Valid on all products, including discounted and non-discounted items&lt;/li&gt;
-        &lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products&lt;/li&gt;
-        &lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed&lt;/li&gt;
-        &lt;/ol&gt;">T&amp;C</div>
-          </div>
-          <div class="offer--desc">
-            Elevate Your Andamen Wardrobe — Enjoy ₹850 Off on ₹10,000+ spend.
-          </div>
-      </div>
-
-      <div class="offer">
-          <div class="offer--title">
-              <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">EASYDRESSING</span></div>
-              <div class="tnc" data-popup-title="EASY DRESSING Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;₹2,000 off&lt;/b&gt; with code &lt;b&gt;EASYDRESSING&lt;/b&gt; at checkout&lt;/p&gt;
-        &lt;ol&gt;
-        &lt;li&gt;
-        &lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹20,000&lt;/b&gt; is required&lt;/li&gt;
-        &lt;li&gt;Valid on all products, including discounted and non-discounted items&lt;/li&gt;
-        &lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products&lt;/li&gt;
-        &lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed&lt;/li&gt;
-        &lt;/ol&gt;">T&amp;C</div>
-          </div>
-          <div class="offer--desc">
-            Elevate Your Andamen Wardrobe — Enjoy ₹2,000 Off on ₹20,000+ spend.
-          </div>
-      </div>
-    {% endif %} 
-  {% comment %} {% endif %} {% endcomment %}
-
-</div>
-
- {% if customer == null %}
-<div class="login_offers quick-add-hidden"><div onclick="handleKpAndShopifyLogin(window.location.pathname);">Login to view all benefits</div></div>
 {% endif %}
 
-{% if order_count == 0 %}
-<div class="andamen_test">
-  <div class="tote--bag quick-add-hidden" id="shop--look--anchor">
-    <i class="and-bag"></i>
-    <div>Enjoy a free tote on your first purchase.</div>
+<!-- Dynamic T&C Modal (Teleported to body by JS) -->
+<div class="offer-tnc-modal" id="offerTncModal" role="dialog" aria-modal="true" aria-labelledby="offerTncModalTitle" aria-hidden="true">
+  <div class="offer-tnc-modal__backdrop" data-tnc-close></div>
+  <div class="offer-tnc-modal__dialog">
+    <div class="offer-tnc-modal__header">
+      <h3 class="offer-tnc-modal__title" id="offerTncModalTitle">Terms &amp; Conditions</h3>
+      <button type="button" class="offer-tnc-modal__close" data-tnc-close aria-label="Close Terms &amp; Conditions">&times;</button>
+    </div>
+    <div class="offer-tnc-modal__body" id="offerTncModalBody"></div>
   </div>
 </div>
-{% endif %}
 
-{% endif %}
+<script>
+  (function () {
+    /* -------------------------------------------------------
+       1. Copy Coupon Code (Global + Safe Fallback)
+       ------------------------------------------------------- */
+    const COPY_ICON =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+    const CHECK_ICON =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    window.copyCoupon = function (el) {
+      if (!el || el.classList.contains('is-locked')) return;
+      const code = (el.dataset.code || el.textContent || '').trim();
+      if (!code) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(function () { fallbackCopy(code); });
+      } else {
+        fallbackCopy(code);
+      }
+
+      const textEl = el.querySelector('.offer-card__code-text');
+      const iconEl = el.querySelector('.offer-card__copy-icon');
+
+      if (!el.dataset.originalWidth) {
+        el.style.minWidth = el.offsetWidth + 'px';
+        el.dataset.originalWidth = '1';
+      }
+
+      if (el._copyTimer) clearTimeout(el._copyTimer);
+      el.classList.add('is-copied');
+      if (textEl) textEl.textContent = 'COPIED';
+      if (iconEl) iconEl.innerHTML = CHECK_ICON;
+
+      el._copyTimer = setTimeout(function () {
+        el.classList.remove('is-copied');
+        if (textEl) textEl.textContent = code;
+        if (iconEl) iconEl.innerHTML = COPY_ICON;
+      }, 2000);
+    };
+
+    /* -------------------------------------------------------
+       2. Dynamic T&C Modal (Delegated — Works After Ajax)
+       ------------------------------------------------------- */
+    function getOrMoveModal() {
+      const modals = document.querySelectorAll('#offerTncModal');
+      if (!modals.length) return null;
+      const modal = modals[0];
+      // Remove duplicate modals if section re-rendered
+      for (let i = 1; i < modals.length; i++) modals[i].remove();
+      if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+      }
+      return modal;
+    }
+
+    function decodeHtmlIfNeeded(str) {
+      if (!str) return '';
+      if (str.indexOf('&lt;') !== -1 || str.indexOf('&gt;') !== -1 || str.indexOf('&amp;') !== -1) {
+        const txt = document.createElement('textarea');
+        txt.innerHTML = str;
+        return txt.value;
+      }
+      return str;
+    }
+
+    function openTncModal(title, content) {
+      const modal = getOrMoveModal();
+      if (!modal) return;
+      const titleEl = modal.querySelector('#offerTncModalTitle');
+      const bodyEl = modal.querySelector('#offerTncModalBody');
+
+      titleEl.textContent = title || 'Terms & Conditions';
+      bodyEl.innerHTML = decodeHtmlIfNeeded(content) || '<p>No terms available for this offer.</p>';
+
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden';
+    }
+
+    function closeTncModal() {
+      const modal = document.getElementById('offerTncModal');
+      if (!modal || !modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+    }
+
+    if (!window.__offerTncBound) {
+      window.__offerTncBound = true;
+
+      document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('.js-offer-tnc, .tnc[data-popup-content]');
+        if (trigger) {
+          e.preventDefault();
+          e.stopPropagation();
+          openTncModal(
+            trigger.getAttribute('data-popup-title'),
+            trigger.getAttribute('data-popup-content')
+          );
+          return;
+        }
+
+        if (e.target.closest('[data-tnc-close]')) {
+          e.preventDefault();
+          closeTncModal();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeTncModal();
+      });
+    }
+
+    /* -------------------------------------------------------
+       3. Horizontal Carousel (20% Peek, Arrows, Dots, Drag)
+       ------------------------------------------------------- */
+    function initOffersCarousels() {
+      document.querySelectorAll('[data-offers-carousel]').forEach(function (root) {
+        if (root.dataset.carouselInit === '1') return;
+        root.dataset.carouselInit = '1';
+
+        const track = root.querySelector('[data-offers-track]');
+        const cards = Array.from(track ? track.querySelectorAll('[data-offer-card]') : []);
+        const controls = root.querySelector('[data-offers-controls]');
+        const counter = root.querySelector('[data-offers-counter]');
+        const prevBtn = root.querySelector('[data-offers-prev]');
+        const nextBtn = root.querySelector('[data-offers-next]');
+        const dotsWrap = root.querySelector('[data-offers-dots]');
+
+        if (!track || cards.length <= 1) {
+          if (controls) controls.classList.add('is-hidden');
+          if (dotsWrap) dotsWrap.innerHTML = '';
+          return;
+        }
+
+        // Build pagination dots
+        dotsWrap.innerHTML = '';
+        const dots = cards.map(function (_, idx) {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'offers-widget__dot' + (idx === 0 ? ' is-active' : '');
+          dot.setAttribute('aria-label', 'Go to offer ' + (idx + 1));
+          dot.addEventListener('click', function () { scrollToCard(idx); });
+          dotsWrap.appendChild(dot);
+          return dot;
+        });
+
+        let activeIndex = 0;
+
+        function getStep() {
+          const gap = parseFloat(getComputedStyle(track).gap) || 12;
+          return cards[0].offsetWidth + gap;
+        }
+
+        function scrollToCard(idx) {
+          const clamped = Math.max(0, Math.min(idx, cards.length - 1));
+          track.scrollTo({ left: clamped * getStep(), behavior: 'smooth' });
+        }
+
+        function updateUI() {
+          const step = getStep();
+          if (!step) return;
+          const maxScroll = track.scrollWidth - track.clientWidth;
+          const idx =
+            track.scrollLeft >= maxScroll - 8
+              ? cards.length - 1
+              : Math.min(cards.length - 1, Math.max(0, Math.round(track.scrollLeft / step)));
+
+          activeIndex = idx;
+          if (counter) counter.textContent = (idx + 1) + ' / ' + cards.length;
+          if (prevBtn) prevBtn.disabled = idx === 0;
+          if (nextBtn) nextBtn.disabled = idx === cards.length - 1;
+          dots.forEach(function (d, i) { d.classList.toggle('is-active', i === idx); });
+        }
+
+        if (prevBtn) prevBtn.addEventListener('click', function () { scrollToCard(activeIndex - 1); });
+        if (nextBtn) nextBtn.addEventListener('click', function () { scrollToCard(activeIndex + 1); });
+
+        let rafId = null;
+        track.addEventListener('scroll', function () {
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(updateUI);
+        }, { passive: true });
+
+        // Desktop click-and-drag scrolling
+        let isDown = false;
+        let startX = 0;
+        let startScroll = 0;
+
+        track.addEventListener('mousedown', function (e) {
+          if (e.target.closest('button, a')) return;
+          isDown = true;
+          startX = e.pageX - track.offsetLeft;
+          startScroll = track.scrollLeft;
+          track.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mouseup', function () {
+          if (!isDown) return;
+          isDown = false;
+          track.classList.remove('is-dragging');
+        });
+
+        track.addEventListener('mousemove', function (e) {
+          if (!isDown) return;
+          e.preventDefault();
+          const x = e.pageX - track.offsetLeft;
+          track.scrollLeft = startScroll - (x - startX) * 1.2;
+        });
+
+        updateUI();
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        getOrMoveModal();
+        initOffersCarousels();
+      });
+    } else {
+      getOrMoveModal();
+      initOffersCarousels();
+    }
+
+    document.addEventListener('shopify:section:load', function () {
+      getOrMoveModal();
+      initOffersCarousels();
+    });
+  })();
+</script>
+```[cite: 2, 3]
+
+If you also use this offers snippet inside your slide-out cart drawer and want the carousel to auto-reinitialize after cart Ajax updates, let me know your cart render event name and I can hook `initOffersCarousels()` right into it.
