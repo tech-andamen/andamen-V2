@@ -315,7 +315,7 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
 
 .product-price * {
   font-size: var(--fs-subheading);
-  line-height: 1.3;
+  line-height: 1;
 }
 
 .sale-price {
