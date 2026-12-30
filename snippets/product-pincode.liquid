@@ -292,7 +292,6 @@
         align-items: center;
         gap: 5px;
         margin: 0;
-        font-size: 15px;
         line-height: 1.3;
         color: var(--pdd-text);
         }
@@ -393,7 +392,6 @@
         [data-pdd] .pdd__result-location {
         display: block;
         margin: 3px 0 0;
-        font-size: 12.5px;
         line-height: 1.4;
         color: var(--pdd-text-muted);
         }
@@ -512,7 +510,7 @@
             <strong class="pdd__date" data-pdd-date></strong>
             <span class="pdd__pill" data-pdd-badge>Guaranteed</span>
           </p>
-          <p class="pdd__result-location">Delivering to <strong data-pdd-pin></strong></p>
+          <p class="pdd__result-location text-xs">Delivering to <strong data-pdd-pin></strong></p>
           <p class="pdd__note pdd__note--inline" data-pdd-urgency hidden>
             <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <circle cx="12" cy="12" r="9"/>
@@ -544,7 +542,7 @@
 
         <div class="pdd__text">
           <p class="pdd__line1 pdd__error-title" data-pdd-error-message></p>
-          <p class="pdd__result-location">Delivering to <strong data-pdd-error-pin></strong></p>
+          <p class="pdd__result-location text-xs">Delivering to <strong data-pdd-error-pin></strong></p>
         </div>
       </div>
 
