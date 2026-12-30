@@ -46,8 +46,8 @@
           "type": "pincode",
           "settings": {}
         },
-        "offers_DppQCG": {
-          "type": "Offers",
+        "offers_4iwLQk": {
+          "type": "offers",
           "settings": {}
         }
       },
@@ -60,7 +60,7 @@
         "colors_CGen4F",
         "variants_xK3Gzp",
         "pincode_RbrdPN",
-        "offers_DppQCG"
+        "offers_4iwLQk"
       ],
       "name": "Product Section",
       "settings": {}
