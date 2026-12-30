@@ -1,0 +1,381 @@
+{%  liquid
+    assign customer_segment = true
+
+    if customer and customer.tags contains 'tester'
+      assign customer_segment = true
+    endif
+%}
+
+{% if settings.pdp_offers and settings.new_offers and customer_segment %}
+
+  <div class="offers-title quick-add-hidden">
+      <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/tag.png?v=1778572585">
+      {{settings.ab_title}}
+  </div>
+  
+  <div class="offers quick-add-hidden">
+    {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l1_code and settings.upsell_l1_discount and settings.upsell_l1_amount %}
+        {% render 'offer-coupon',
+            discount: settings.upsell_l1_discount,
+            discount_code: settings.upsell_l1_code,
+            discount_amount: settings.upsell_l1_amount,
+            discount_content: settings.upsell_l1_text,
+            template: 'product',
+            bundle: true
+        %}
+    {% endif %}
+
+    {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l2_code and settings.upsell_l2_discount and settings.upsell_l2_amount %}
+        {% render 'offer-coupon',
+            discount: settings.upsell_l2_discount,
+            discount_code: settings.upsell_l2_code,
+            discount_amount: settings.upsell_l2_amount,
+            discount_content: settings.upsell_l2_text,
+            template: 'product',
+            bundle: true
+        %}
+    {% endif %}
+
+    {% if settings.upsell_offer and settings.pdp_upsell and settings.upsell_l3_code and settings.upsell_l3_discount and settings.upsell_l3_amount %}
+        {% render 'offer-coupon',
+            discount: settings.upsell_l3_discount,
+            discount_code: settings.upsell_l3_code,
+            discount_amount: settings.upsell_l3_amount,
+            discount_content: settings.upsell_l3_text,
+            template: 'product',
+            bundle: true
+        %}
+    {% endif %}
+
+    {% if settings.ab_offer1 %}
+        {% render 'offer-coupon',
+            discount_percentage: settings.ab_offer1_discount,
+            discount_cap: settings.ab_offer1_cap,
+            discount_code: settings.ab_offer1_code,
+            discount_content: settings.ab_offer1_content,
+            discount_tnc: settings.ab_offer1_tnc,
+            discount_act: settings.ab_offer1_act,
+            template: 'product'
+        %}
+    {% endif %}
+    
+    {% if settings.ab_offer2 %}
+        {% render 'offer-coupon',
+            discount_percentage: settings.ab_offer2_discount,
+            discount_cap: settings.ab_offer2_cap,
+            discount_code: settings.ab_offer2_code,
+            discount_content: settings.ab_offer2_content,
+            discount_tnc: settings.ab_offer2_tnc,
+            discount_act: settings.ab_offer2_act,
+            template: 'product'
+        %}
+    {% endif %}
+  </div>
+  <div class="offers--info quick-add-hidden">
+      {{settings.ab_info}}
+  </div>
+
+  {% if settings.tote %}
+    {% if customer %}
+        {% assign order_count = customer.orders_count %}
+    {% endif %}
+
+    {% if order_count == 0 %}
+        <div class="tote--bag quick-add-hidden">
+            <i class="and-bag"></i>
+            <div>{{ settings.tote_content }}</div>
+        </div>
+    {% endif %}
+  {% endif %}
+
+
+
+{% else %}
+
+
+
+<style>
+  .offers{
+    display: grid;
+    gap: 1rem;
+  }
+
+  .offers::-webkit-scrollbar{
+    height: 0;
+    width: 0;
+    display: inherit;
+  }
+
+  .offer{
+    margin: 0 !important;
+    border: 1px dashed var(--border-light);
+    padding: 1.1rem 1.5rem 1.5rem;
+    min-width: 80%;
+    display: block;
+  }
+
+  .offer--title{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+  }
+
+  .offer--title a,
+  .offer--title .tnc{
+    text-decoration: underline;
+    font-size: var(--fss);
+    letter-spacing: var(--lls);
+    text-underline-offset: .3rem;
+    transition: all 0.3s ease;
+    cursor: pointer !important;
+  }
+
+  .offer--title a:hover,
+  .offer--title .tnc:hover{
+    text-underline-offset: .2rem;
+  }
+
+  .offer--desc{
+    font-size: var(--font-s);
+    line-height: 1.6;
+    padding: 0.5rem 0 0;
+  }
+
+  .offer .coupon-code{
+    text-decoration: underline;
+    color: var(--color-brand);
+    text-underline-offset: .3rem;
+    transition: all 0.3s ease;
+    letter-spacing: var(--lls);
+    text-transform: uppercase;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+  }
+
+  .offer .coupon-code:hover{
+    text-underline-offset: .2rem;
+  }
+
+  @media screen and (min-width: 1200px) and (max-width: 1400px){
+    .offer{
+      margin-bottom: 1rem !important;
+    }
+  }
+
+  .offer--title .countdown-timer span{
+    display: none;
+  }
+
+  .offer--title .countdown-timer {
+    display: flex;
+    gap: 0.3rem;
+  }
+
+  .offer--title .countdown-timer span.counts{
+    display: inherit;
+    background: {{settings.badge_happy_bg}};
+    border-radius: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: {{settings.badge_happy_text}};
+    line-height: 1;
+    padding: 0.5rem 0.6rem 0.4rem;
+  }
+
+  .login_offers {
+    margin-top: -70px;
+    margin-bottom: 0;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), #fff);
+    padding: 40px 0 20px;
+    position: relative;
+  }
+
+  .login_offers > div{
+    text-transform: uppercase;
+    letter-spacing: var(--lls);
+    color: #a77737;
+    cursor: pointer;
+    border-bottom: 1px solid #a77737;
+    display: inline-block;
+  }
+</style>
+{% liquid
+  assign d = "now" | date: "%Y-%m-%d"
+  assign date = "now" | date: "%y%m%d"
+  assign time = "now" | date: "%H%M%S"
+  assign start_date = settings.happy_start_date
+  assign end_date = settings.happy_end_date
+  assign start_time = settings.happy_start_time
+  assign end_time = settings.happy_end_time
+  assign t = settings.happy_end_time | append: '' | prepend: '000000' | slice: -6, 6
+
+  assign happy_hour = false
+
+  if settings.happy_hour and date >= start_date and date <= end_date and time >= start_time and time <= end_time and product.metafields.custom.flash_sale == true
+      assign happy_hour = true
+  endif
+%}
+
+{% assign order_count = 0 %}
+
+{% if customer %}
+  {% assign order_count = customer.orders_count %}
+{% endif %}
+
+<h6 class="quick-add-hidden">Available benefits</h6>
+
+<div class="offers quick-add-hidden visible--scrollbar">
+  
+  {% if happy_hour %}
+    <div class="offer">
+      <div class="offer--title">
+        <div class="countdown-timer" data-end-time="{{d}} {{ t | slice: 0, 2 }}:{{ t | slice: 2, 2 }}:{{ t | slice: 4, 2 }}"></div>
+        <div class="tnc" data-popup-title="{{ settings.flash_title }}" data-popup-content="{{ settings.flash_tnc }}">T&C</div>
+      </div>
+      <div class="offer--desc">
+        {{ settings.flash_content }}
+      </div>
+    </div>
+  {% endif %}
+
+      <div class="offer" target_date="{{ start_coupon }}" now_date="{{ now }}">
+          <div class="offer--title">
+            <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">ONLYEXCHANGE</span></div>
+            <div class="tnc" data-popup-title="ONLYEXCHANGE - Terms &amp; Conditions" data-popup-content="<p>Enjoy extra <b>5% off</b> with code <b>ONLYEXCHANGE</b> at checkout</p>
+            <ol>
+              <li>Valid on all products, including discounted and non-discounted items.</li>
+              <li>No minimum order value required.</li>
+              <li>Cannot be combined with any other coupon codes, but can be used on already discounted products.</li>
+              <li>No return & 1 exchange applicable on orders placed using this offer.</li>
+              <li>Discount applicable only on applying the coupon code at checkout.</li>
+            </ol>
+              ">T&C</div>
+          </div>
+          <div class="offer--desc">
+            Extra 5% off on your order - applicable for 1 exchange only, no returns.
+          </div>
+      </div>
+
+  {% if customer == null %} 
+
+      <div class="offer">
+          <div class="offer--title">
+              <div>Use code <span class="coupon-code" style="filter: blur(2.5px);">SIGNATUREACCESS</span></div>
+              {% comment %} <div>Use code <span class="coupon-code">SIGNATUREACCESS</span></div> {% endcomment %}
+              <div class="tnc" data-popup-title="SIGNATUREACCESS Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;₹500 off&lt;/b&gt; with code &lt;b&gt;SIGNATUREACCESS&lt;/b&gt; at checkout&lt;/p&gt;
+                &lt;ol&gt;
+                &lt;li&gt;
+                &lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹7,000&lt;/b&gt; is required&lt;/li&gt;
+                &lt;li&gt;Valid on all products, including discounted and non-discounted items&lt;/li&gt;
+                &lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products&lt;/li&gt;
+                &lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed&lt;/li&gt;
+                  &lt;/ol&gt;">T&amp;C
+                </div>
+          </div>
+          <div class="offer--desc">
+            Unlock your Andamen Wardrobe with ₹500 off on ₹7,000+ spend.
+          </div>
+      </div> 
+  {% endif %}
+
+
+
+  {% if customer %} 
+
+    {% comment %} {% if customer.orders_count == 1 %}       {% endcomment %}
+
+      {% assign now = 'now' | date: '%s' | plus: 0 %}
+      {% assign last_order = customer.last_order.created_at | date: '%s' | plus: 0 %}
+      {% assign days_since_last_order = now | minus: last_order | divided_by: 86400 %}
+
+      {% if customer.orders_count == 1 and days_since_last_order > 30 %}
+         
+        <div class="offer">
+            <div class="offer--title">
+                <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">WELCOMEBACK</span></div>
+                <div class="tnc" data-popup-title="WLECOMEBACK Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;Flat 10%&lt;/b&gt; off with code &lt;b&gt;WELCOMEBACK&lt;/b&gt; at checkout&lt;/p&gt;
+          &lt;ol&gt;
+          &lt;li&gt;
+          &lt;b&gt;This code is valid on all products, including the ones on discount&lt;/li&gt;
+          &lt;li&gt;This code cannot be combined with other offers, but is applicable on products that are on discount&lt;/li&gt;
+          &lt;li&gt;The orders placed with this coupon are eligible for return however can be exchanged only once&lt;/li&gt;
+          &lt;/ol&gt;">T&amp;C</div>
+            </div>
+            <div class="offer--desc">
+              Flat 10% OFF with code WELCOMEBACK on all products.
+            </div>
+        </div>
+        
+      {% endif %}
+      <div class="offer">
+          <div class="offer--title">
+              <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">SIGNATUREACCESS</span></div>
+              <div class="tnc" data-popup-title="SIGNATUREACCESS Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;₹500 off&lt;/b&gt; with code &lt;b&gt;SIGNATUREACCESS&lt;/b&gt; at checkout&lt;/p&gt;
+        &lt;ol&gt;
+        &lt;li&gt;
+        &lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹7,000&lt;/b&gt; is required&lt;/li&gt;
+        &lt;li&gt;Valid on all products, including discounted and non-discounted items&lt;/li&gt;
+        &lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products&lt;/li&gt;
+        &lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed&lt;/li&gt;
+        &lt;/ol&gt;">T&amp;C</div>
+          </div>
+          <div class="offer--desc">
+            Unlock your Andamen Wardrobe with ₹500 off on ₹7,000+ spend.
+          </div>
+      </div> 
+      
+      <div class="offer">
+          <div class="offer--title">
+              <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">CURATEDSTYLE</span></div>
+              <div class="tnc" data-popup-title="CURATEDSTYLE Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;₹850  off&lt;/b&gt; with code &lt;b&gt;CURATEDSTYLE&lt;/b&gt; at checkout&lt;/p&gt;
+        &lt;ol&gt;
+        &lt;li&gt;
+        &lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹10,000&lt;/b&gt; is required&lt;/li&gt;
+        &lt;li&gt;Valid on all products, including discounted and non-discounted items&lt;/li&gt;
+        &lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products&lt;/li&gt;
+        &lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed&lt;/li&gt;
+        &lt;/ol&gt;">T&amp;C</div>
+          </div>
+          <div class="offer--desc">
+            Elevate Your Andamen Wardrobe — Enjoy ₹850 Off on ₹10,000+ spend.
+          </div>
+      </div>
+
+      <div class="offer">
+          <div class="offer--title">
+              <div>Use code <span class="coupon-code" onclick="copyCoupon(this)">EASYDRESSING</span></div>
+              <div class="tnc" data-popup-title="EASY DRESSING Benefit - Terms &amp; Conditions" data-popup-content="&lt;p&gt;Get &lt;b&gt;₹2,000 off&lt;/b&gt; with code &lt;b&gt;EASYDRESSING&lt;/b&gt; at checkout&lt;/p&gt;
+        &lt;ol&gt;
+        &lt;li&gt;
+        &lt;b&gt;Minimum order value&lt;/b&gt; of &lt;b&gt;₹20,000&lt;/b&gt; is required&lt;/li&gt;
+        &lt;li&gt;Valid on all products, including discounted and non-discounted items&lt;/li&gt;
+        &lt;li&gt;Cannot be combined with other coupon codes, but can be used on already discounted products&lt;/li&gt;
+        &lt;li&gt;Orders are eligible &lt;b&gt;for return. Only one-time exchange&lt;/b&gt; is allowed&lt;/li&gt;
+        &lt;/ol&gt;">T&amp;C</div>
+          </div>
+          <div class="offer--desc">
+            Elevate Your Andamen Wardrobe — Enjoy ₹2,000 Off on ₹20,000+ spend.
+          </div>
+      </div>
+    {% endif %} 
+  {% comment %} {% endif %} {% endcomment %}
+
+</div>
+
+ {% if customer == null %}
+<div class="login_offers quick-add-hidden"><div onclick="handleKpAndShopifyLogin(window.location.pathname);">Login to view all benefits</div></div>
+{% endif %}
+
+{% if order_count == 0 %}
+<div class="andamen_test">
+  <div class="tote--bag quick-add-hidden" id="shop--look--anchor">
+    <i class="and-bag"></i>
+    <div>Enjoy a free tote on your first purchase.</div>
+  </div>
+</div>
+{% endif %}
+
+{% endif %}
