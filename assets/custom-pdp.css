@@ -2254,7 +2254,7 @@ html.color-drawer-lock {
 
 .returns .title{
   margin: 0;
-  font-size: calc(var(--fs-paragraph) * 1.2);
+  font-size: var(--fs-paragraph);
   line-height: 1;
   letter-spacing: 0.2px;
   font-weight: 500;
