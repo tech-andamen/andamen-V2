@@ -2233,3 +2233,61 @@ html.color-drawer-lock {
   color: inherit;
 }
 
+
+
+.favourite-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background-color: #ffffff;
+  border: 1px solid #e6e8ec;
+  border-radius: 12px;
+  padding: 24px 28px;
+  width: 100%;
+  max-width: 640px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.favourite-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #eaf5ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.favourite-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke: #1b5e20;
+  stroke-width: 2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.favourite-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.favourite-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.favourite-subtitle {
+  font-size: 14px;
+  font-weight: 400;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
