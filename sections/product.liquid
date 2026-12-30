@@ -69,6 +69,13 @@
                 {%- render 'product-pincode' -%}
               {%- endif -%}
             {%- endif -%}
+
+          {%- when 'offers' -%}
+            {%- if show_block -%}
+              {%- if product.available -%}
+                {%- render 'product-offers' -%}
+              {%- endif -%}
+            {%- endif -%}
           
         {%- endcase -%}
       {%- endfor -%}
@@ -136,6 +143,11 @@
     {
       "type": "pincode",
       "name": "Pincode Checker",
+      "limit": 1
+    },
+    {
+      "type": "Offers",
+      "name": "Offers",
       "limit": 1
     },
   ],
