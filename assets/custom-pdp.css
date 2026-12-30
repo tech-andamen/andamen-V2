@@ -2385,6 +2385,8 @@ html.color-drawer-lock {
     font-size: calc(var(--fs-paragraph) * .9);
     border-radius: var(--border-rounded);
     line-height: 1;
+    cursor: pointer;
+    color: #a77737;
 }
 
 .coupon-code svg {
