@@ -2269,3 +2269,63 @@ html.color-drawer-lock {
 .manufacture_info p {
   font-size: calc(var(--fs-paragraph) * .8);
 }
+
+
+
+
+
+#offers--tnc--popup {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.offers--tnc--popup {
+  //display: none;
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.50);
+  overflow: auto;
+  transition: all 0.3s ease;
+}
+
+#offers--tnc--popup .offer--popup--container{
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  position: fixed;
+  max-width: 50rem;
+  padding: 3rem;
+  background: #fff;
+}
+
+#closeTnc{
+  position: absolute;
+  right: 0;
+  padding: 1.5rem;
+  font-size: 2rem;
+  top: 0;
+}
+
+.offer--popup--container p{
+  font-size: 1.15rem;
+  line-height: 1.75;  
+}
+
+.offer--popup--container ol{
+  font-size: 1.15rem;
+  line-height: 1.75;
+  padding: 0 0 0 2.5rem;
+  margin: 1rem 0 0;
+}
+
+.offer--popup--container p:last-of-type{
+  margin-bottom: 0;
+}
+
+.offer--popup--container .popup--title{
+  font-weight: 600;
+}
