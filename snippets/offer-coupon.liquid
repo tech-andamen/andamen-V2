@@ -1,0 +1,81 @@
+{% liquid
+    assign cart_total = cart.total_price
+    assign discount_percentage = discount_percentage | plus: 0
+    assign discount_cap = discount_cap | times: 100
+    assign calculated_discount = cart_total | times: discount_percentage | divided_by: 100
+    assign show_offer = false
+    if discount_cap > 0
+        if calculated_discount > discount_cap
+            assign final_discount = discount_cap
+        else
+            assign final_discount = calculated_discount
+        endif
+    else
+        assign final_discount = calculated_discount
+    endif
+
+    assign template = template
+%}
+
+{% case discount_act %}
+
+  {% when 'guest' %}
+    {% if customer == nil %}
+      {% assign show_offer = true %}
+    {% endif %}
+
+  {% when 'customer' %}
+    {% if customer %}
+      {% assign show_offer = true %}
+    {% endif %}
+
+  {% when 'newcustomer' %}
+    {% if customer and customer.orders_count == 0 %}
+      {% assign show_offer = true %}
+    {% endif %}
+
+  {% when 'all' %}
+    {% assign show_offer = true %}
+
+{% endcase %}
+
+{% if show_offer %}
+  <div class="coupon">
+    <div class="coupon--head">
+      <div>
+        <span class="coupon--title">Use code</span>
+        <div class="coupon--code">
+          <span class="offer--copy" onclick="copyCoupon(this)">{{discount_code}}</span>
+          <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/copy.png">
+        </div>
+          
+      </div>
+      <div class="coupon--pay">
+        <div>You pay</div>
+        {% assign difference = current_discount | times: 100 %}
+        <div class="offer--topay">{{ cart_total | minus: final_discount | money_with_currency }}</div>
+      </div>
+    </div>
+    <div class="coupon--tnc">
+      <div>Discounts will be calculated at checkout.</div>
+      <div class="offer--tnc tnc" data-popup-title="{{discount_code}} - Terms &amp; Conditions" data-popup-content="{{discount_tnc}}">T&C</div>
+    </div>
+  </div>
+  
+  {% comment %}
+  <div class="offer">
+      <div>
+          <div class="offer--title">Use code <span class="coupon-code" onclick="copyCoupon(this)">{{discount_code}}</span></div>
+          <div class="offer--desc">{{discount_content}}</div>
+          <div class="offer--copy btn-sm" data-code="{{ discount_code }}" onclick="copyCoupon(this)">COPY CODE</div>
+      </div>
+      <div class="offer--pay">
+          <div>
+              <div>You pay</div>
+              <div class="offer--topay">{{ cart_total | minus: final_discount | money_with_currency }}</div>
+          </div>
+          <div class="offer--tnc tnc" data-popup-title="{{discount_code}} - Terms &amp; Conditions" data-popup-content="{{discount_tnc}}">T&C</div>
+      </div>
+  </div>
+  {% endcomment %}
+{% endif %}
