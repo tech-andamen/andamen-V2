@@ -38,7 +38,8 @@
 
   --element-height: 40px;
 
-  --badge-color: var(--accent);
+  --badge-bg-color: var(--accent);
+  --badge-text-color: #fff;
 }
 
 * {
