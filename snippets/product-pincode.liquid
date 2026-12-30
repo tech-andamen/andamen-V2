@@ -1,11 +1,3 @@
-{%- comment -%}
-  Product Pincode / Delivery Check (Card Redesign - Max Width 400px)
-  - Preserves all data-pdd-* hooks and Shopify variant SKU resolution.
-  - Includes inline clear button, contextual Change action, and integrated urgency note.
-{%- endcomment -%}
-
-{{ 'product-pincode.css' | asset_url | stylesheet_tag }}
-
 <div
   class="check_delivery pdd pdd--pdp"
   data-pdd
@@ -13,7 +5,6 @@
   data-product-id="{{ product.id }}"
 >
   <div class="pdd__card">
-    {%- comment -%} STATE 01: FORM / CHANGE PINCODE {%- endcomment -%}
     <div class="pdd__view pdd__view--form" data-pdd-form>
       <label class="pdd__header-label" for="pdd-input-{{ product.id }}" data-pdd-label>
         <svg class="pdd__icon pdd__icon--pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
