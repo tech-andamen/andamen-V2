@@ -53,6 +53,10 @@
         "wellkept_gDEK6h": {
           "type": "wellkept",
           "settings": {}
+        },
+        "info_aGVFzV": {
+          "type": "info",
+          "settings": {}
         }
       },
       "block_order": [
@@ -65,7 +69,8 @@
         "variants_xK3Gzp",
         "pincode_RbrdPN",
         "offers_4iwLQk",
-        "wellkept_gDEK6h"
+        "wellkept_gDEK6h",
+        "info_aGVFzV"
       ],
       "name": "Product Section",
       "settings": {}
