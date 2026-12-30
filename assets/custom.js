@@ -48,3 +48,35 @@ function copyCode(code, element) {
     textElement.innerText = originalText;
   }, 2000);
 }
+
+
+const popupTnc = document.getElementById('offers--tnc--popup');
+const closeTncButton = document.getElementById('closeTnc');
+const popupTitle = document.getElementById('popTitle');
+const popupContent = document.getElementById('popContent');
+
+// Loop through all T&C buttons
+document.querySelectorAll('.tnc').forEach(button => {
+  button.addEventListener('click', function () {
+    // Get dynamic data from data attributes
+    const popTitle = this.getAttribute('data-popup-title');
+    const popContent = this.getAttribute('data-popup-content');
+
+    console.log("Title:", popTitle);
+    // Set popup content
+    popupTitle.innerHTML = popTitle;
+    popupContent.innerHTML = popContent;
+
+    // Show popup
+    popupTnc.style.opacity = '1';
+    popupTnc.style.visibility = 'visible';
+    document.body.style.overflow = 'hidden';
+  });
+});
+
+// Close button handler
+closeTncButton.addEventListener('click', function () {
+  popupTnc.style.visibility = 'hidden';
+  popupTnc.style.opacity = '0';
+  document.body.style.overflow = 'auto';
+});
