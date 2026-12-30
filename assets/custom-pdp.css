@@ -1611,7 +1611,7 @@ html.color-drawer-lock {
   }
 
   .pvp-sticky-price .badges .badge {
-    font-size: calc(var(--fs-paragraph) * 0.75);
+    font-size: calc(var(--fs-paragraph) * 0.7);
     line-height: 1;
   }
 
