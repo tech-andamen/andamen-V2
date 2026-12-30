@@ -2370,6 +2370,7 @@ html.color-drawer-lock {
 .offer-description {
     padding: var(--spacing-2) 0;
     font-size: calc(var(--fs-paragraph) * .9);
+    line-height: 1.6;
 }
 
 .coupon-code {
