@@ -76,6 +76,21 @@
                 {%- render 'product-offers' -%}
               {%- endif -%}
             {%- endif -%}
+
+          {%- when 'wellkept' -%}
+            {%- if show_block -%}
+              {%- if product.available -%}
+                {% if product.metafields.custom.return_info %}
+                <div class="returns">
+                    <i class="and-check"></i>
+                    <div>
+                        <div class="title">A well kept favourite</div>
+                        <p>This style has lower returns compared to similar products</p>
+                    </div>
+                </div>
+                {% endif %}
+              {%- endif -%}
+            {%- endif -%}
           
         {%- endcase -%}
       {%- endfor -%}
