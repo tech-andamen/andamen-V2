@@ -37,6 +37,8 @@
   --grid-gutter-y: 0;
 
   --element-height: 40px;
+
+  --badge-color: var(--accent);
 }
 
 * {
