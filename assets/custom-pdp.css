@@ -1604,6 +1604,10 @@ html.color-drawer-lock {
     white-space: nowrap;
   }
 
+  .pvp-sticky-price .badges{
+
+  }
+
   .pvp-reopen {
     display: flex;
     flex-direction: column;
