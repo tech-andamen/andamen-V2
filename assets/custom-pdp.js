@@ -976,41 +976,43 @@ if (!customElements.get('product-gallery')) {
 
 class ProductVariantPicker extends HTMLElement {
   connectedCallback() {
-  this.loadVariants();
+    if (this.initialized) return;
+    this.initialized = true;
 
-  this.submitBtn?.addEventListener(
-    'click',
-    this.handleSubmitClick
-  );
+    const jsonEl = this.querySelector('[data-pvp-variants]');
+    const invEl = this.querySelector('[data-pvp-inventory]');
+    this.variants = jsonEl ? JSON.parse(jsonEl.textContent) : [];
+    this.inventory = invEl ? JSON.parse(invEl.textContent) : {};
 
-  this.reopenBtn?.addEventListener(
-    'click',
-    this.handleReopenClick
-  );
+    this.optionsWrap = this.querySelector('[data-pvp-options]');
+    this.groups = Array.from(this.querySelectorAll('.pvp-group'));
+    this.form = this.querySelector('[data-pvp-form]');
+    this.variantIdInput = this.querySelector('[data-pvp-variant-id]');
+    this.submitBtn = this.querySelector('[data-pvp-submit]');
+    this.submitText = this.querySelector('[data-pvp-submit-text]');
+    this.buyNowBtn = this.querySelector('[data-pvp-buy-now]');
+    this.reopenBtn = this.querySelector('[data-pvp-reopen]');
+    this.reopenText = this.querySelector('[data-pvp-reopen-text]');
+    this.guideEl = this.querySelector('[data-pvp-guide]');
+    this.guideText = this.querySelector('[data-pvp-guide-text]');
+    this.errorEl = this.querySelector('[data-pvp-error]');
+    this.productUrl = this.dataset.productUrl || window.location.pathname;
+    this.mobileQuery = window.matchMedia('(max-width: 749px)');
 
-  this.closeBtn?.addEventListener(
-    'click',
-    this.handleCloseClick
-  );
+    this.addEventListener('change', event => {
+      if (event.target.matches('[data-option-input]')) {
+        this.onOptionChange(true);
+      }
+    });
 
-  this.backdrop?.addEventListener(
-    'click',
-    this.handleBackdropClick
-  );
+    this.reopenBtn?.addEventListener('click', () => this.setMobileOpen(true));
+    this.querySelector('[data-pvp-close]')?.addEventListener('click', () => this.setMobileOpen(false));
+    this.querySelector('[data-pvp-backdrop]')?.addEventListener('click', () => this.setMobileOpen(false));
 
-  this.addEventListener(
-    'change',
-    this.handleOptionChange
-  );
+    this.form?.addEventListener('submit', event => this.onSubmit(event));
 
-  // Keep form submission handling for other submit triggers.
-  this.form?.addEventListener(
-    'submit',
-    this.handleFormSubmit
-  );
-
-  this.updateButtonState();
-}
+    this.onOptionChange(false);
+  }
 
   setMobileOpen(open) {
     this.classList.toggle('is-mobile-open', open);
