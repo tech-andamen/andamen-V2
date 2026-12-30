@@ -704,11 +704,11 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
 
 .accordion {
   width: 100%;
-  border-top: 1px solid #e6e8ec;
+  border-top: 1px solid var(--border-light);
 }
 
 .accordion-item {
-  border-bottom: 1px solid #e6e8ec;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .accordion-trigger {
