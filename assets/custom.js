@@ -19,3 +19,32 @@ document.querySelectorAll('.accordion').forEach((accordion) => {
     }
   });
 });
+
+
+function copyCoupon(element) {
+  var copyText = element.dataset.code || element.innerText;
+  var tempTextArea = document.createElement('textarea');
+  tempTextArea.value = copyText;
+  document.body.appendChild(tempTextArea);
+  tempTextArea.select();
+  document.execCommand('copy');
+  document.body.removeChild(tempTextArea);
+  var originalText = element.innerText;
+  element.innerText = 'Code Copied';
+  setTimeout(() => {
+    element.innerText = originalText;
+  }, 2000);
+}
+
+function copyCode(code, element) {
+  navigator.clipboard.writeText(code);
+
+  const textElement = element.querySelector('.offer--copy');
+  const originalText = textElement.innerText;
+
+  textElement.innerText = 'Code Copied';
+
+  setTimeout(() => {
+    textElement.innerText = originalText;
+  }, 2000);
+}
