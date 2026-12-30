@@ -2254,11 +2254,13 @@ html.color-drawer-lock {
 
 .returns .title{
   margin: 0;
-  font-size: var(--font-m);
+  font-size: calc(var(--fs-paragraph) * 1.1);
   line-height: 1;
+  letter-spacing: 0.2px;
+  font-weight: 500;
 }
 
 .returns p{
-  margin: 1rem 0 0;
-  font-size: var(--font-s);
+  margin: var(--spacing) 0 0 0;
+  font-size: calc(var(--fs-paragraph) * .9);
 }
