@@ -368,6 +368,66 @@
         flex: 0 0 auto;
         color: #6b7280;
         }
+
+        /* Result layout: delivery information and Change action stay side by side. */
+        [data-pdd] .pdd__view--result {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        }
+
+        [data-pdd] .pdd__view--result[hidden] {
+        display: none !important;
+        }
+
+        [data-pdd] .pdd__view--result .pdd__result-body {
+        flex: 1 1 auto;
+        min-width: 0;
+        }
+
+        [data-pdd] .pdd__view--result .pdd__text {
+        min-width: 0;
+        }
+
+        [data-pdd] .pdd__result-location {
+        display: block;
+        margin: 3px 0 0;
+        font-size: 12.5px;
+        line-height: 1.4;
+        color: var(--pdd-text-muted);
+        }
+
+        [data-pdd] .pdd__result-location strong {
+        color: var(--pdd-text);
+        font-weight: 600;
+        }
+
+        [data-pdd] .pdd__view--result > [data-pdd-change] {
+        flex: 0 0 auto;
+        align-self: center;
+        }
+
+        [data-pdd] .pdd__view--result .pdd__note--inline {
+        margin-top: 5px;
+        }
+
+        @media screen and (max-width: 360px) {
+        [data-pdd] .pdd__view--result {
+            gap: 8px;
+        }
+
+        [data-pdd] .pdd__view--result .pdd__badge-icon {
+            width: 34px;
+            height: 34px;
+        }
+
+        [data-pdd] .pdd__view--result .pdd__btn--change {
+            padding: 7px;
+            gap: 4px;
+        }
+        }
+
 </style>
 <div
   class="check_delivery pdd pdd--pdp"
@@ -436,24 +496,6 @@
 
     {%- comment -%} STATE 02: ACTIVE DELIVERY ESTIMATE (SUCCESS) {%- endcomment -%}
     <div class="pdd__view pdd__view--result pdd__view--valid" data-pdd-success hidden aria-live="polite" aria-atomic="true">
-      <div class="pdd__result-top">
-        <div class="pdd__location">
-          <svg class="pdd__icon pdd__icon--pin-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
-            <circle cx="12" cy="9.5" r="2.5"/>
-          </svg>
-          <span>Delivering to <strong data-pdd-pin></strong></span>
-        </div>
-
-        <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">
-          <svg class="pdd__icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-          <span>Change</span>
-        </button>
-      </div>
-
       <div class="pdd__result-body">
         <div class="pdd__badge-icon pdd__badge-icon--success" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
@@ -470,7 +512,8 @@
             <strong class="pdd__date" data-pdd-date></strong>
             <span class="pdd__pill" data-pdd-badge>Guaranteed</span>
           </p>
-          <p class="pdd__note pdd__note--inline">
+          <p class="pdd__result-location">Delivering to <strong data-pdd-pin></strong></p>
+          <p class="pdd__note pdd__note--inline" data-pdd-urgency hidden>
             <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <circle cx="12" cy="12" r="9"/>
               <path d="M12 7v5l3 2"/>
@@ -479,29 +522,18 @@
           </p>
         </div>
       </div>
+
+      <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">
+        <svg class="pdd__icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        <span>Change</span>
+      </button>
     </div>
 
     {%- comment -%} STATE 03: ERROR / NON-SERVICEABLE {%- endcomment -%}
     <div class="pdd__view pdd__view--result pdd__view--error" data-pdd-error-row hidden aria-live="polite" aria-atomic="true">
-      <div class="pdd__result-top">
-        <div class="pdd__location">
-          <svg class="pdd__icon pdd__icon--pin-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
-            <circle cx="12" cy="9.5" r="2.5"/>
-          </svg>
-          <span>Delivering to <strong data-pdd-error-pin></strong></span>
-        </div>
-
-        <button type="button" class="pdd__action pdd__btn pdd__btn--change pdd__btn--change-error" data-pdd-change aria-label="Change pin code">
-          <svg class="pdd__icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-          <span>Change</span>
-        </button>
-      </div>
-
-
       <div class="pdd__result-body">
         <div class="pdd__badge-icon pdd__badge-icon--error" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
@@ -512,9 +544,17 @@
 
         <div class="pdd__text">
           <p class="pdd__line1 pdd__error-title" data-pdd-error-message></p>
-          <p class="pdd__error-sub">Please try another pincode</p>
+          <p class="pdd__result-location">Delivering to <strong data-pdd-error-pin></strong></p>
         </div>
       </div>
+
+      <button type="button" class="pdd__action pdd__btn pdd__btn--change pdd__btn--change-error" data-pdd-change aria-label="Change pin code">
+        <svg class="pdd__icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+        </svg>
+        <span>Change</span>
+      </button>
     </div>
   </div>
 </div>
@@ -708,6 +748,7 @@
             var dateEl = root.querySelector('[data-pdd-date]');
             var prefixEl = root.querySelector('[data-pdd-prefix]');
             var badgeEl = root.querySelector('[data-pdd-badge]');
+            var urgencyEl = root.querySelector('[data-pdd-urgency]');
             var pinEl = root.querySelector('[data-pdd-pin]');
             var errorMessageEl = root.querySelector('[data-pdd-error-message]');
             var errorPinEl = root.querySelector('[data-pdd-error-pin]');
@@ -743,6 +784,7 @@
             if (dateEl) dateEl.textContent = message;
             if (prefixEl) prefixEl.textContent = isStandard ? 'Delivery within' : 'Get it by';
             if (badgeEl) badgeEl.hidden = !!isStandard;
+            if (urgencyEl) urgencyEl.hidden = !!isStandard;
             if (pinEl) pinEl.textContent = pin;
             formRow.hidden = true;
             successRow.hidden = false;
