@@ -2265,3 +2265,7 @@ html.color-drawer-lock {
   font-size: calc(var(--fs-paragraph) * .9);
   line-height: 1;
 }
+
+.manufacture_info p {
+  font-size: calc(var(--fs-paragraph) * .8);
+}
