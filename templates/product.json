@@ -49,6 +49,10 @@
         "offers_4iwLQk": {
           "type": "offers",
           "settings": {}
+        },
+        "wellkept_gDEK6h": {
+          "type": "wellkept",
+          "settings": {}
         }
       },
       "block_order": [
@@ -60,7 +64,8 @@
         "colors_CGen4F",
         "variants_xK3Gzp",
         "pincode_RbrdPN",
-        "offers_4iwLQk"
+        "offers_4iwLQk",
+        "wellkept_gDEK6h"
       ],
       "name": "Product Section",
       "settings": {}
