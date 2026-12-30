@@ -493,7 +493,9 @@
         <button type="button" class="pdd__action pdd__btn pdd__btn--check checkPincode" data-pdd-check>
           <span class="pdd__btn-text">Check</span>
           <span class="checkPincode_loader pdd__loader" data-pdd-loader hidden aria-hidden="true">
-            {%- render 'loading-spinner' -%}
+            <div class="loading__spinner">
+            {{ 'loading-spinner.svg' | inline_asset_content }}
+            </div>
           </span>
         </button>
       </div>
