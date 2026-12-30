@@ -686,7 +686,7 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
 
 .badge {
   font-size: calc(var(--fs-paragraph) * .9);
-  letter-spacing: 0;
+  letter-spacing: 0.5px;
   line-height: 1;
   border: none;
   background: var(--badge-bg-color);
