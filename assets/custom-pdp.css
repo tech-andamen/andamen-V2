@@ -25,7 +25,7 @@ html.color-drawer-lock {
 }
 
 .product-details > * {
-  margin-bottom: var(--spacing-3);
+  margin-bottom: var(--spacing-6);
 }
 
 .product-features {
