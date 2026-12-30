@@ -1,81 +1,96 @@
 {% liquid
-    assign cart_total = cart.total_price
-    assign discount_percentage = discount_percentage | plus: 0
-    assign discount_cap = discount_cap | times: 100
-    assign calculated_discount = cart_total | times: discount_percentage | divided_by: 100
-    assign show_offer = false
-    if discount_cap > 0
-        if calculated_discount > discount_cap
-            assign final_discount = discount_cap
-        else
-            assign final_discount = calculated_discount
-        endif
-    else
-        assign final_discount = calculated_discount
-    endif
+  assign cart_total = cart.total_price | default: 0
+  assign discount_percentage = discount_percentage | default: 0 | plus: 0
+  assign discount_cap = discount_cap | default: 0 | times: 100
+  assign calculated_discount = cart_total | times: discount_percentage | divided_by: 100
+  assign show_offer = false
 
-    assign template = template
+  if discount_cap > 0
+    if calculated_discount > discount_cap
+      assign final_discount = discount_cap
+    else
+      assign final_discount = calculated_discount
+    endif
+  else
+    assign final_discount = calculated_discount
+  endif
+
+  if bundle == true
+    assign show_offer = true
+  else
+    case discount_act
+      when 'guest'
+        if customer == nil
+          assign show_offer = true
+        endif
+      when 'customer'
+        if customer
+          assign show_offer = true
+        endif
+      when 'newcustomer'
+        if customer and customer.orders_count == 0
+          assign show_offer = true
+        endif
+      when 'all'
+        assign show_offer = true
+    endcase
+  endif
 %}
 
-{% case discount_act %}
-
-  {% when 'guest' %}
-    {% if customer == nil %}
-      {% assign show_offer = true %}
-    {% endif %}
-
-  {% when 'customer' %}
-    {% if customer %}
-      {% assign show_offer = true %}
-    {% endif %}
-
-  {% when 'newcustomer' %}
-    {% if customer and customer.orders_count == 0 %}
-      {% assign show_offer = true %}
-    {% endif %}
-
-  {% when 'all' %}
-    {% assign show_offer = true %}
-
-{% endcase %}
-
 {% if show_offer %}
-  <div class="coupon">
-    <div class="coupon--head">
-      <div>
-        <span class="coupon--title">Use code</span>
-        <div class="coupon--code">
-          <span class="offer--copy" onclick="copyCoupon(this)">{{discount_code}}</span>
-          <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/copy.png">
-        </div>
-          
-      </div>
-      <div class="coupon--pay">
-        <div>You pay</div>
-        {% assign difference = current_discount | times: 100 %}
-        <div class="offer--topay">{{ cart_total | minus: final_discount | money_with_currency }}</div>
+  <article class="offer-card" data-offer-card>
+    <div class="offer-card__main">
+      {% if discount_content != blank %}
+        <p class="offer-card__desc">{{ discount_content }}</p>
+      {% else %}
+        <p class="offer-card__desc">Discounts will be calculated at checkout.</p>
+      {% endif %}
+
+      <div class="offer-card__meta">
+        {% if cart_total > 0 and final_discount > 0 %}
+          <span class="offer-card__pay">
+            You pay <strong>{{ cart_total | minus: final_discount | money_with_currency }}</strong>
+          </span>
+        {% elsif discount_amount != blank %}
+          <span class="offer-card__pay">
+            Min. spend <strong>{{ discount_amount }}</strong>
+          </span>
+        {% else %}
+          <span class="offer-card__note">Applied at checkout</span>
+        {% endif %}
+
+        {% if discount_tnc != blank %}
+          <button
+            type="button"
+            class="offer-card__tnc js-offer-tnc"
+            data-popup-title="{{ discount_code | escape }} - Terms &amp; Conditions"
+            data-popup-content="{{ discount_tnc | escape }}"
+          >
+            T&amp;C
+          </button>
+        {% endif %}
       </div>
     </div>
-    <div class="coupon--tnc">
-      <div>Discounts will be calculated at checkout.</div>
-      <div class="offer--tnc tnc" data-popup-title="{{discount_code}} - Terms &amp; Conditions" data-popup-content="{{discount_tnc}}">T&C</div>
+
+    <div class="offer-card__divider" aria-hidden="true"></div>
+
+    <div class="offer-card__action">
+      <span class="offer-card__label">Use code</span>
+      <button
+        type="button"
+        class="offer-card__code-btn js-copy-coupon"
+        data-code="{{ discount_code | escape }}"
+        onclick="copyCoupon(this)"
+        aria-label="Copy coupon code {{ discount_code | escape }}"
+      >
+        <span class="offer-card__code-text">{{ discount_code }}</span>
+        <span class="offer-card__copy-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </span>
+      </button>
     </div>
-  </div>
-  
-  {% comment %}
-  <div class="offer">
-      <div>
-          <div class="offer--title">Use code <span class="coupon-code" onclick="copyCoupon(this)">{{discount_code}}</span></div>
-          <div class="offer--desc">{{discount_content}}</div>
-          <div class="offer--copy btn-sm" data-code="{{ discount_code }}" onclick="copyCoupon(this)">COPY CODE</div>
-      </div>
-      <div class="offer--pay">
-          <div>
-              <div>You pay</div>
-              <div class="offer--topay">{{ cart_total | minus: final_discount | money_with_currency }}</div>
-          </div>
-          <div class="offer--tnc tnc" data-popup-title="{{discount_code}} - Terms &amp; Conditions" data-popup-content="{{discount_tnc}}">T&C</div>
-      </div>
-  </div>
-  {% endcomment %}
+  </article>
 {% endif %}
