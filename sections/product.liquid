@@ -38,10 +38,11 @@
             <div class="product-title">
               <h1 class="h3 my-0">{{ product.title }}</h1>
               <div class="text-xs quick-add-hidden">{{ product.metafields.custom.seo_description | strip_html }}</div>
+              {%- render 'product-price',product: product -%}
             </div>
 
           {%- when 'price' -%}
-            {%- render 'product-price',product: product -%}
+            
 
           {%- when 'features' -%}
             {%- if show_block -%}
