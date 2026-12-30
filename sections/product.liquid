@@ -81,16 +81,12 @@
             {%- if show_block -%}
               {%- if product.available -%}
                 {% if product.metafields.custom.return_info %}
-                <div class="favourite-card">
-                  <div class="favourite-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                  <div class="favourite-content">
-                    <h2 class="favourite-title">A well kept favourite</h2>
-                    <p class="favourite-subtitle">This style has lower returns compared to similar products</p>
-                  </div>
+                <div class="returns">
+                    <i class="and-check"></i>
+                    <div>
+                        <div class="title">A well kept favourite</div>
+                        <p>This style has lower returns compared to similar products</p>
+                    </div>
                 </div>
                 {% endif %}
               {%- endif -%}
