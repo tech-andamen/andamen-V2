@@ -1,12 +1,18 @@
 <div class="product-offers quick-add-hidden">
     <div class="h5">Available Offers</div>
 
-    {%- render 'offer-card',
-        discount: settings.upsell_l1_discount,
-        discount_code: settings.upsell_l1_code,
-        discount_amount: settings.upsell_l1_amount,
-        discount_content: settings.upsell_l1_text,
-        template: 'product',
-        bundle: true
-    -%}
+    <div class="offer">
+        <div>
+            <div class="offer-title">Extra 5% off </div>
+            <div class="tnc" data-popup-title="ONLYEXCHANGE - Terms &amp; Conditions" data-popup-content="<p>Enjoy extra <b>5% off</b> with code <b>ONLYEXCHANGE</b> at checkout</p>
+            <ol>
+              <li>Valid on all products, including discounted and non-discounted items.</li>
+              <li>No minimum order value required.</li>
+              <li>Cannot be combined with any other coupon codes, but can be used on already discounted products.</li>
+              <li>No return & 1 exchange applicable on orders placed using this offer.</li>
+              <li>Discount applicable only on applying the coupon code at checkout.</li>
+            </ol>
+              ">T&C</div>
+        </div>
+    </div>
 </div>
