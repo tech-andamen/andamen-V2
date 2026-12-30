@@ -2344,7 +2344,7 @@ html.color-drawer-lock {
     gap: var(--spacing-2);
 }
 
-.product-offers. offers > .offer {
+.product-offers .offers > .offer {
     min-width: 80%;
     border: 1px dashed #a7773730;
     background: #a7773705;
