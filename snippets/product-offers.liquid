@@ -1,10 +1,10 @@
 <div class="h5">Available Offers</div>
 
-{% render 'offer-card',
+{%- render 'offer-card',
     discount: settings.upsell_l1_discount,
     discount_code: settings.upsell_l1_code,
     discount_amount: settings.upsell_l1_amount,
     discount_content: settings.upsell_l1_text,
     template: 'product',
     bundle: true
-%}
+-%}
