@@ -2298,7 +2298,7 @@ html.color-drawer-lock {
   transform: translate(-50%, -50%);
   position: fixed;
   max-width: 50rem;
-  padding: 3rem;
+  padding: var(--spacing-4);
   background: #fff;
 }
 
@@ -2327,5 +2327,5 @@ html.color-drawer-lock {
 }
 
 .offer--popup--container .popup--title{
-  margin: 0;
+  margin: 0 0 var(--spacing-3);
 }
