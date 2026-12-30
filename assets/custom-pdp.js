@@ -1394,3 +1394,672 @@ if (!customElements.get('product-variant-picker')) {
 })();
 
 
+
+
+
+
+
+class ProductVariantPicker extends HTMLElement {
+  connectedCallback() {
+    if (this.initialized) return;
+    this.initialized = true;
+
+    this.productUrl = this.dataset.productUrl || window.location.pathname;
+    this.mobileQuery = window.matchMedia
+      ? window.matchMedia('(max-width: 749px)')
+      : { matches: false };
+
+    this.isAdding = false;
+
+    this.refreshElements();
+
+    // Read variant data safely.
+    try {
+      this.variants = this.jsonEl
+        ? JSON.parse(this.jsonEl.textContent || '[]')
+        : [];
+    } catch (error) {
+      console.error('[ProductVariantPicker] Invalid variant JSON.', error);
+      this.variants = [];
+    }
+
+    try {
+      this.inventory = this.inventoryEl
+        ? JSON.parse(this.inventoryEl.textContent || '{}')
+        : {};
+    } catch (error) {
+      console.error('[ProductVariantPicker] Invalid inventory JSON.', error);
+      this.inventory = {};
+    }
+
+    // Delegated events: these continue working if child elements
+    // are dynamically added or replaced.
+    this.handleChange = this.handleChange.bind(this);
+    this.handleClick = this.handleClick.bind(this);
+    this.handleSubmit = this.handleSubmit.bind(this);
+
+    this.addEventListener('change', this.handleChange);
+    this.addEventListener('click', this.handleClick);
+    this.addEventListener('submit', this.handleSubmit);
+
+    // Prevent accidental native product form submission.
+    document.addEventListener('submit', this.preventNativeSubmit, true);
+
+    this.onOptionChange(false);
+  }
+
+  disconnectedCallback() {
+    this.removeEventListener('change', this.handleChange);
+    this.removeEventListener('click', this.handleClick);
+    this.removeEventListener('submit', this.handleSubmit);
+
+    document.removeEventListener('submit', this.preventNativeSubmit);
+  }
+
+  refreshElements() {
+    // Re-query elements instead of relying on cached references.
+    this.jsonEl = this.querySelector('[data-pvp-variants]');
+    this.inventoryEl = this.querySelector('[data-pvp-inventory]');
+
+    this.optionsWrap = this.querySelector('[data-pvp-options]');
+
+    // Supports the existing class and a data-attribute alternative.
+    this.groups = Array.from(
+      this.querySelectorAll('[data-option-group], .pvp-group')
+    );
+
+    this.form =
+      this.querySelector('[data-pvp-form]') ||
+      this.querySelector('form');
+
+    this.variantIdInput =
+      this.querySelector('[data-pvp-variant-id]') ||
+      this.querySelector('input[name="id"]');
+
+    this.submitBtn = this.querySelector('[data-pvp-submit]');
+    this.submitText = this.querySelector('[data-pvp-submit-text]');
+    this.buyNowBtn = this.querySelector('[data-pvp-buy-now]');
+
+    this.reopenBtn = this.querySelector('[data-pvp-reopen]');
+    this.reopenText = this.querySelector('[data-pvp-reopen-text]');
+
+    this.guideEl = this.querySelector('[data-pvp-guide]');
+    this.guideText = this.querySelector('[data-pvp-guide-text]');
+
+    this.errorEl = this.querySelector('[data-pvp-error]');
+    this.backdrop = this.querySelector('[data-pvp-backdrop]');
+    this.closeBtn = this.querySelector('[data-pvp-close]');
+  }
+
+  handleChange(event) {
+    if (event.target?.matches?.('[data-option-input]')) {
+      this.onOptionChange(true);
+    }
+  }
+
+  handleClick(event) {
+    const target = event.target?.closest?.(
+      '[data-pvp-submit], [data-pvp-reopen], [data-pvp-close], [data-pvp-backdrop]'
+    );
+
+    if (!target || !this.contains(target)) return;
+
+    if (target.matches('[data-pvp-submit]')) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      this.onSubmit(event);
+      return;
+    }
+
+    if (target.matches('[data-pvp-reopen]')) {
+      event.preventDefault();
+      this.setMobileOpen(true);
+      return;
+    }
+
+    if (
+      target.matches('[data-pvp-close]') ||
+      target.matches('[data-pvp-backdrop]')
+    ) {
+      event.preventDefault();
+      this.setMobileOpen(false);
+    }
+  }
+
+  handleSubmit(event) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.onSubmit(event);
+  }
+
+  preventNativeSubmit(event) {
+    const form = event.target;
+
+    if (
+      form instanceof HTMLFormElement &&
+      form.querySelector('product-variant-picker')
+    ) {
+      event.preventDefault();
+    }
+  }
+
+  setMobileOpen(open) {
+    this.classList.toggle('is-mobile-open', Boolean(open));
+
+    this.refreshElements();
+
+    if (!open && this.guideEl) {
+      this.guideEl.classList.remove('is-nudge');
+    }
+  }
+
+  setBuyNowVisible(visible) {
+    this.refreshElements();
+
+    if (this.buyNowBtn) {
+      this.buyNowBtn.hidden = !visible;
+    }
+  }
+
+  updateReopenTrigger(selected) {
+    this.refreshElements();
+
+    if (!this.reopenBtn || !this.reopenText) return;
+
+    const visibleParts = this.groups
+      .map((group, index) => {
+        return group.hidden ? null : selected[index];
+      })
+      .filter(Boolean);
+
+    const ready =
+      this.groups.length > 0 &&
+      selected.length === this.groups.length &&
+      selected.every(value => value !== null);
+
+    this.reopenText.textContent = visibleParts.join('-');
+    this.reopenBtn.hidden = !ready;
+  }
+
+  updateGuide(missingNames) {
+    this.refreshElements();
+
+    if (!this.guideEl || !this.guideText) return;
+
+    if (!missingNames.length) {
+      this.guideEl.hidden = true;
+      this.guideEl.classList.remove('is-nudge');
+      return;
+    }
+
+    const needsSize = missingNames.includes('size');
+    const needsFit = missingNames.includes('fit');
+
+    if (needsSize && needsFit) {
+      this.guideText.textContent =
+        'Please select a size and fit to continue';
+    } else if (needsSize) {
+      this.guideText.textContent =
+        'Please select a size to continue';
+    } else if (needsFit) {
+      this.guideText.textContent =
+        'Please select a fit to continue';
+    } else {
+      this.guideText.textContent =
+        `Please select a ${missingNames[0]} to continue`;
+    }
+
+    this.guideEl.hidden = false;
+  }
+
+  nudgeGuide() {
+    this.refreshElements();
+
+    if (!this.guideEl) return;
+
+    this.guideEl.hidden = false;
+    this.guideEl.classList.remove('is-nudge');
+
+    void this.guideEl.offsetWidth;
+
+    this.guideEl.classList.add('is-nudge');
+
+    this.guideEl.addEventListener(
+      'animationend',
+      () => {
+        this.guideEl?.classList.remove('is-nudge');
+      },
+      { once: true }
+    );
+  }
+
+  getSelectedOptions() {
+    this.refreshElements();
+
+    return this.groups.map(group => {
+      const checked = group.querySelector(
+        '[data-option-input]:checked'
+      );
+
+      return checked ? checked.value : null;
+    });
+  }
+
+  getFirstOptionValue(index) {
+    this.refreshElements();
+
+    const firstInput = this.groups[index]?.querySelector(
+      '[data-option-input]'
+    );
+
+    return firstInput ? firstInput.value : null;
+  }
+
+  findExactVariant(options) {
+    if (!Array.isArray(this.variants) || !this.variants.length) {
+      return null;
+    }
+
+    if (!this.groups.length) {
+      return this.variants[0] || null;
+    }
+
+    if (options.some(value => value === null)) return null;
+
+    return this.variants.find(variant =>
+      options.every(
+        (value, index) => variant.options?.[index] === value
+      )
+    ) || null;
+  }
+
+  findMatchingVariant(partialOptions) {
+    return this.variants.find(variant =>
+      partialOptions.every(
+        (value, index) =>
+          value === null || variant.options?.[index] === value
+      )
+    ) || null;
+  }
+
+  hasAvailableMatch(partialOptions) {
+    return this.variants.some(variant =>
+      variant.available &&
+      partialOptions.every(
+        (value, index) =>
+          value === null || variant.options?.[index] === value
+      )
+    );
+  }
+
+  getStockLabel(variant) {
+    if (!variant || !variant.available) return 'Sold out';
+
+    const inv = this.inventory[String(variant.id)];
+
+    if (!inv || !inv.tracked) return '';
+
+    if (inv.qty > 0 && inv.qty < 10) {
+      return `${inv.qty} ${inv.qty === 1 ? 'piece' : 'pieces'}`;
+    }
+
+    return '';
+  }
+
+  onOptionChange(updateUrl = true) {
+    this.refreshElements();
+
+    const selected = this.getSelectedOptions();
+
+    // Update selected option labels.
+    selected.forEach((value, index) => {
+      const label = this.querySelector(
+        `[data-option-selected="${index}"]`
+      );
+
+      if (label) label.textContent = value || '';
+    });
+
+    // Reference options for inventory checks.
+    const stockReference = selected.map((value, index) => {
+      if (value !== null) return value;
+
+      const name = this.groups[index]?.dataset.optionName || '';
+
+      return name !== 'size'
+        ? this.getFirstOptionValue(index)
+        : null;
+    });
+
+    // Update availability and stock labels.
+    this.querySelectorAll('[data-option-input]').forEach(input => {
+      const optIndex = Number(input.dataset.optionIndex);
+
+      if (!Number.isFinite(optIndex)) return;
+
+      const optName =
+        this.groups[optIndex]?.dataset.optionName || '';
+
+      const testOptions = stockReference.slice();
+      testOptions[optIndex] = input.value;
+
+      const available = this.hasAvailableMatch(testOptions);
+
+      const valueWrap =
+        input.closest('[data-option-value]') ||
+        input.closest('.pvp-value') ||
+        input.parentElement;
+
+      valueWrap?.classList.toggle(
+        'is-unavailable',
+        !available
+      );
+
+      if (optName === 'size') {
+        const stockEl = valueWrap?.querySelector(
+          '[data-pvp-stock]'
+        );
+
+        if (stockEl) {
+          const matchedVariant =
+            this.findMatchingVariant(testOptions);
+
+          const label = this.getStockLabel(matchedVariant);
+
+          stockEl.textContent = label;
+          stockEl.hidden = !label;
+        }
+      }
+    });
+
+    this.clearError();
+    this.updateReopenTrigger(selected);
+
+    // Products without selectable options.
+    if (!this.groups.length) {
+      const defaultVariant = this.variants[0];
+      const available = Boolean(defaultVariant?.available);
+
+      if (this.variantIdInput) {
+        this.variantIdInput.value = defaultVariant?.id || '';
+      }
+
+      this.setButtonState(
+        available ? 'Add to Bag' : 'Sold Out',
+        !available,
+        false
+      );
+
+      this.setBuyNowVisible(available);
+      this.updateGuide([]);
+
+      return;
+    }
+
+    // Missing options.
+    const missingNames = this.groups
+      .filter((group, index) => selected[index] === null)
+      .map(group => group.dataset.optionName || '');
+
+    if (missingNames.length) {
+      if (this.variantIdInput) {
+        this.variantIdInput.value = '';
+      }
+
+      this.setButtonState(
+        this.getPromptLabel(missingNames),
+        false,
+        true
+      );
+
+      this.setBuyNowVisible(false);
+      this.updateGuide(missingNames);
+
+      return;
+    }
+
+    const currentVariant = this.findExactVariant(selected);
+
+    if (!currentVariant) {
+      if (this.variantIdInput) {
+        this.variantIdInput.value = '';
+      }
+
+      this.setButtonState('Unavailable', true, false);
+      this.setBuyNowVisible(false);
+      this.updateGuide([]);
+
+      return;
+    }
+
+    if (this.variantIdInput) {
+      this.variantIdInput.value = currentVariant.id;
+    }
+
+    this.setButtonState(
+      currentVariant.available ? 'Add to Bag' : 'Sold Out',
+      !currentVariant.available,
+      false
+    );
+
+    this.setBuyNowVisible(currentVariant.available);
+    this.updateGuide([]);
+
+    if (updateUrl) {
+      const url = new URL(
+        this.productUrl,
+        window.location.origin
+      );
+
+      url.searchParams.set('variant', currentVariant.id);
+
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    this.dispatchEvent(
+      new CustomEvent('variant:change', {
+        bubbles: true,
+        detail: { variant: currentVariant }
+      })
+    );
+  }
+
+  getPromptLabel(missingNames) {
+    const needsSize = missingNames.includes('size');
+    const needsFit = missingNames.includes('fit');
+
+    if (needsSize && needsFit) return 'Select Size & Fit';
+    if (needsSize) return 'Select Size';
+    if (needsFit) return 'Select Fit';
+
+    const first = missingNames[0] || 'option';
+
+    return `Select ${first.charAt(0).toUpperCase()}${first.slice(1)}`;
+  }
+
+  setButtonState(text, disabled, incomplete = false) {
+    this.refreshElements();
+
+    if (this.submitText) {
+      this.submitText.textContent = text;
+    }
+
+    if (this.submitBtn) {
+      this.submitBtn.disabled = disabled;
+      this.submitBtn.classList.toggle(
+        'is-incomplete',
+        incomplete
+      );
+    }
+  }
+
+  showError(message) {
+    this.refreshElements();
+
+    if (!this.errorEl) {
+      console.error('[ProductVariantPicker]', message);
+      return;
+    }
+
+    this.errorEl.textContent = message;
+    this.errorEl.hidden = false;
+  }
+
+  clearError() {
+    this.refreshElements();
+
+    if (!this.errorEl) return;
+
+    this.errorEl.textContent = '';
+    this.errorEl.hidden = true;
+  }
+
+  async onSubmit(event) {
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+
+    if (this.isAdding) return;
+
+    this.refreshElements();
+
+    const variantId = this.variantIdInput?.value;
+
+    // No variant selected: open picker or show guide.
+    if (!variantId) {
+      if (
+        this.mobileQuery.matches &&
+        !this.classList.contains('is-mobile-open')
+      ) {
+        this.setMobileOpen(true);
+      } else {
+        this.nudgeGuide();
+      }
+
+      return;
+    }
+
+    const currentVariant = this.variants.find(
+      variant => String(variant.id) === String(variantId)
+    );
+
+    if (!currentVariant || !currentVariant.available) {
+      this.showError('This variant is currently unavailable.');
+      return;
+    }
+
+    if (!this.form) {
+      this.showError('Product form is unavailable.');
+      return;
+    }
+
+    this.isAdding = true;
+
+    this.clearError();
+
+    if (this.submitBtn) {
+      this.submitBtn.disabled = true;
+      this.submitBtn.classList.add('is-loading');
+    }
+
+    const cartDrawer = document.querySelector('cart-drawer');
+    const formData = new FormData(this.form);
+
+    // Ensure the currently selected variant ID is submitted.
+    formData.set('id', variantId);
+
+    if (cartDrawer &&
+        typeof cartDrawer.getSectionsToRender === 'function') {
+      const sections = cartDrawer
+        .getSectionsToRender()
+        .map(section => section.id);
+
+      formData.set('sections', sections.join(','));
+      formData.set('sections_url', window.location.pathname);
+    }
+
+    try {
+      const response = await fetch(
+        `${window.Shopify?.routes?.root || '/'}cart/add.js`,
+        {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: formData
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.description ||
+          data.message ||
+          'Could not add item to bag.'
+        );
+      }
+
+      this.setMobileOpen(false);
+
+      if (
+        cartDrawer &&
+        typeof cartDrawer.renderContents === 'function'
+      ) {
+        cartDrawer.renderContents(data);
+      } else {
+        this.refreshElements();
+
+        if (this.submitText) {
+          this.submitText.textContent = 'Added to Bag';
+
+          window.setTimeout(() => {
+            this.refreshElements();
+
+            if (this.submitText) {
+              this.submitText.textContent = 'Add to Bag';
+            }
+          }, 1800);
+        }
+      }
+
+      document.dispatchEvent(
+        new CustomEvent('cart:updated', {
+          detail: data
+        })
+      );
+
+    } catch (error) {
+      this.showError(
+        error.message || 'Could not add item to bag.'
+      );
+
+    } finally {
+      this.isAdding = false;
+
+      this.refreshElements();
+
+      if (this.submitBtn) {
+        this.submitBtn.classList.remove('is-loading');
+
+        const selectedVariant = this.findExactVariant(
+          this.getSelectedOptions()
+        );
+
+        this.submitBtn.disabled = !(
+          selectedVariant &&
+          selectedVariant.available
+        );
+      }
+    }
+  }
+}
+
+if (!customElements.get('product-variant-picker')) {
+  customElements.define(
+    'product-variant-picker',
+    ProductVariantPicker
+  );
+}
