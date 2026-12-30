@@ -443,6 +443,34 @@
         }
         }
 
+        [data-pdd] .pdd__loader .loading__spinner {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  position: static !important;
+  width: 18px !important;
+  height: 18px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+[data-pdd] .pdd__loader svg {
+  width: 18px;
+  height: 18px;
+  animation: pdd-spin 0.8s linear infinite;
+}
+
+[data-pdd] .pdd__loader svg circle,
+[data-pdd] .pdd__loader svg path {
+  stroke: #ffffff !important;
+}
+
+@keyframes pdd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 </style>
 <div
   class="check_delivery pdd pdd--pdp"
