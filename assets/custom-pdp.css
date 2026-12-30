@@ -1598,7 +1598,7 @@ html.color-drawer-lock {
     line-height: 1.2;
   }
 
-  .pvp-sticky-price .small-text {
+  .pvp-sticky-price .price-info {
     font-size: 9px;
     line-height: 1.1;
     white-space: nowrap;
