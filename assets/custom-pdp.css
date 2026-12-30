@@ -2235,3 +2235,29 @@ html.color-drawer-lock {
 
 
 
+.returns{
+  margin: 0 0 2rem;
+  background: #f8f8f8;
+  padding: 2rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.returns svg{
+  border: 1px solid;
+  border-radius: 50%;
+  padding: 0.2rem;
+  font-weight: 600;
+}
+
+.returns .title{
+  margin: 0;
+  font-size: var(--font-m);
+  line-height: 1;
+}
+
+.returns p{
+  margin: 1rem 0 0;
+  font-size: var(--font-s);
+}
