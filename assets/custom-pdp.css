@@ -2342,6 +2342,7 @@ html.color-drawer-lock {
     overflow: hidden;
     overflow-x: scroll;
     gap: var(--spacing-2);
+    margin-top: var(--spacing-2);
 }
 
 .product-offers .offers > .offer {
