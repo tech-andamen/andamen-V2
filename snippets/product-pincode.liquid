@@ -541,6 +541,7 @@
 
     {%- comment -%} STATE 02: ACTIVE DELIVERY ESTIMATE (SUCCESS) {%- endcomment -%}
     <div class="pdd__view pdd__view--result pdd__view--valid" data-pdd-success hidden aria-live="polite" aria-atomic="true">
+      <div>
       <div class="pdd__result-body pdd__result-success">
         <div class="pdd__badge-icon pdd__badge-icon--success" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
@@ -570,7 +571,8 @@
         <span>Change</span>
       </button>
 
-      <p class="pdd__note pdd__note--inline" data-pdd-urgency hidden>
+    </div>
+    <p class="pdd__note pdd__note--inline" data-pdd-urgency hidden>
     <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
         <circle cx="12" cy="12" r="9"/>
         <path d="M12 7v5l3 2"/>
