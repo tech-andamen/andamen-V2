@@ -723,9 +723,8 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   cursor: pointer;
   text-align: left;
   font: inherit;
-  font-size: 15px;
+  font-size: calc(var(--fs-paragraph)*1.2);
   font-weight: 500;
-  color: #111827;
 }
 
 .accordion-icon {
