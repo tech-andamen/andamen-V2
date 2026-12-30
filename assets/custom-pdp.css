@@ -2339,7 +2339,8 @@ html.color-drawer-lock {
 
 
 .offer {
-    border: 2px dashed var(--border-light);
+    border: 1px dashed #a7773730;
+    background: #a7773710;
     border-radius: calc(var(--border-radius) * 2);
     padding: var(--spacing-2);
     line-height: 1;
