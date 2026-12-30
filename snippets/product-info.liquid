@@ -1,48 +1,50 @@
-<div class="accordion">
-  <div class="accordion-item">
-    <button class="accordion-trigger" type="button" aria-expanded="true">
-      <span class="h5">Care</span>
-      {%- render 'icon', icon: 'caret' -%}
-    </button>
-    <div class="accordion-panel">
-      <div class="accordion-content">
-        <div class="accordion-body">
-          {{product.metafields.custom.material_care}}
+<div class="product-info">
+  <div class="accordion">
+    <div class="accordion-item">
+      <button class="accordion-trigger" type="button" aria-expanded="true">
+        <span class="h5">Care</span>
+        {%- render 'icon', icon: 'caret' -%}
+      </button>
+      <div class="accordion-panel">
+        <div class="accordion-content">
+          <div class="accordion-body">
+            {{product.metafields.custom.material_care}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" type="button" aria-expanded="false">
+        <span class="h5">Style details</span>
+        {%- render 'icon', icon: 'caret' -%}
+      </button>
+      <div class="accordion-panel">
+        <div class="accordion-content">
+          <div class="accordion-body">
+            {{product.metafields.custom.features_specifications}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <button class="accordion-trigger" type="button" aria-expanded="false">
+        <span class="h5">Material</span>
+        {%- render 'icon', icon: 'caret' -%}
+      </button>
+      <div class="accordion-panel">
+        <div class="accordion-content">
+          <div class="accordion-body">
+            {{product.metafields.custom.material}}
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="accordion-item">
-    <button class="accordion-trigger" type="button" aria-expanded="false">
-      <span class="h5">Style details</span>
-      {%- render 'icon', icon: 'caret' -%}
-    </button>
-    <div class="accordion-panel">
-      <div class="accordion-content">
-        <div class="accordion-body">
-          {{product.metafields.custom.features_specifications}}
-        </div>
-      </div>
-    </div>
+  <div class="manufacture_info">
+      <p>Designed & Marketed by: Impulse International Pvt. Ltd.</p>
+      <p>Country of Origin: India</p>
   </div>
-
-  <div class="accordion-item">
-    <button class="accordion-trigger" type="button" aria-expanded="false">
-      <span class="h5">Material</span>
-      {%- render 'icon', icon: 'caret' -%}
-    </button>
-    <div class="accordion-panel">
-      <div class="accordion-content">
-        <div class="accordion-body">
-          {{product.metafields.custom.material}}
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="manufacture_info">
-    <p>Designed & Marketed by: Impulse International Pvt. Ltd.</p>
-    <p>Country of Origin: India</p>
 </div>
