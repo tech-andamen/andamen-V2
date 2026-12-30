@@ -722,7 +722,7 @@ h2, .h2 { font-size: calc(var(--fs-heading) * 0.8); }
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-2);
-  padding: var(--spacing-2) 0;
+  padding: var(--spacing-3) 0;
   background: none;
   border: none;
   cursor: pointer;
