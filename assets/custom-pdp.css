@@ -2337,14 +2337,14 @@ html.color-drawer-lock {
   margin: 0 0 var(--spacing-3);
 }
 
-.product-offers {
+.product-offers.offers {
     display: flex;
     overflow: hidden;
     overflow-x: scroll;
     gap: var(--spacing-2);
 }
 
-.product-offers > .offer {
+.product-offers.offers > .offer {
     min-width: 80%;
     border: 1px dashed #a7773730;
     background: #a7773705;
