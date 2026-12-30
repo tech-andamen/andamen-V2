@@ -1,66 +1,160 @@
-<div class="check_delivery pdd pdd--pdp" data-pdd>
-  <label class="pdd__label" for="pincode_text">Check delivery</label>
+<div
+  class="check_delivery pdd pdd--pdp"
+  data-pdd
+  data-default-sku="{{ product.selected_or_first_available_variant.sku | escape }}"
+  data-product-id="{{ product.id }}"
+>
+  <div class="pdd__card">
+    <div class="pdd__view pdd__view--form" data-pdd-form>
+      <label class="pdd__header-label" for="pdd-input-{{ product.id }}" data-pdd-label>
+        <svg class="pdd__icon pdd__icon--pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+          <circle cx="12" cy="9.5" r="2.5"/>
+        </svg>
+        <span>Deliver to Pincode</span>
+      </label>
 
-  <div class="pdd__row pdd__row--form" data-pdd-form>
-    <svg class="pdd__icon pdd__icon--pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
-      <circle cx="12" cy="9.5" r="2.5"/>
-    </svg>
-    <input
-      type="text"
-      inputmode="numeric"
-      name="pincode_text"
-      id="pincode_text"
-      class="pdd__input"
-      autocomplete="postal-code"
-      autocorrect="off"
-      autocapitalize="off"
-      spellcheck="false"
-      placeholder="Enter pin code to check delivery"
-      maxlength="6"
-      pattern="[0-9]{6}"
-      aria-describedby="pdd-status pdd-note"
-    >
-    <button type="button" name="checkPincode" id="checkPincode" class="pdd__action pdd__btn pdd__btn--check checkPincode">Check</button>
-    <div class="checkPincode_loader">
-      {%- render 'loading-spinner' -%}
-    </div>
-  </div>
+      <div class="pdd__form-row">
+        <div class="pdd__input-wrap">
+          <svg class="pdd__icon pdd__icon--input-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+            <circle cx="12" cy="9.5" r="2.5"/>
+          </svg>
 
-  <div aria-live="polite">
-    <div class="pdd__row pdd__row--result pdd__row--valid" data-pdd-success hidden>
-      <svg class="pdd__icon pdd__icon--state" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
-        <circle cx="11" cy="11" r="11" fill="#2F7D32"/>
-        <path d="M6.5 11.3l3 3 6-6.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <div class="pdd__text">
-        <p class="pdd__line1"><span data-pdd-prefix>Get it by</span> <strong data-pdd-date></strong></p>
-        <p class="pdd__line2">to <span data-pdd-pin></span></p>
+          <input
+            id="pdd-input-{{ product.id }}"
+            type="text"
+            inputmode="numeric"
+            name="pincode_text"
+            class="pdd__input"
+            data-pdd-input
+            autocomplete="postal-code"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Enter 6-digit pincode"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            aria-label="Enter 6-digit pincode"
+          >
+
+          <button
+            type="button"
+            class="pdd__clear"
+            data-pdd-clear
+            aria-label="Clear pincode"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="pdd__action pdd__btn pdd__btn--check checkPincode" data-pdd-check>
+          <span class="pdd__btn-text">Check</span>
+          <span class="checkPincode_loader pdd__loader" data-pdd-loader hidden aria-hidden="true">
+            {%- render 'loading-spinner' -%}
+          </span>
+        </button>
       </div>
-      <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">Change</button>
+
+      <p class="pdd__status" data-pdd-status role="status" aria-live="polite"></p>
+
+      <p class="pdd__note pdd__note--form" data-pdd-note>
+        <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+        <span class="text-sm">Order by <strong>2 pm</strong> for earliest delivery</span>
+      </p>
     </div>
-    <div class="pdd__row pdd__row--result pdd__row--error" data-pdd-fail hidden>
-      <svg class="pdd__icon pdd__icon--state" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
-        <circle cx="11" cy="11" r="11" fill="#B3261E"/>
-        <path d="M7.7 7.7l6.6 6.6M14.3 7.7l-6.6 6.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <div class="pdd__text">
-        <p class="pdd__line1" data-pdd-fail-msg></p>
-        <p class="pdd__line2">to <span data-pdd-fail-pin></span></p>
+
+    {%- comment -%} STATE 02: ACTIVE DELIVERY ESTIMATE (SUCCESS) {%- endcomment -%}
+    <div class="pdd__view pdd__view--result pdd__view--valid" data-pdd-success hidden aria-live="polite" aria-atomic="true">
+      <div class="pdd__result-top">
+        <div class="pdd__location">
+          <svg class="pdd__icon pdd__icon--pin-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+            <circle cx="12" cy="9.5" r="2.5"/>
+          </svg>
+          <span>Delivering to <strong data-pdd-pin></strong></span>
+        </div>
+
+        <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">
+          <svg class="pdd__icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          <span>Change</span>
+        </button>
       </div>
-      <button type="button" class="pdd__action pdd__btn pdd__btn--change" data-pdd-change aria-label="Change pin code">Change</button>
+
+      <div class="pdd__divider" aria-hidden="true"></div>
+
+      <div class="pdd__result-body">
+        <div class="pdd__badge-icon pdd__badge-icon--success" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <rect x="1" y="3" width="15" height="13" rx="1"/>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/>
+            <circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+
+        <div class="pdd__text">
+          <p class="pdd__line1">
+            <span data-pdd-prefix>Get it by</span>
+            <strong class="pdd__date" data-pdd-date></strong>
+            <span class="pdd__pill" data-pdd-badge>Guaranteed</span>
+          </p>
+          <p class="pdd__note pdd__note--inline">
+            <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+            <span class="text-sm">Order by <strong>2 pm</strong> for earliest delivery</span>
+          </p>
+        </div>
+      </div>
     </div>
-    <p class="pdd__status" id="pdd-status" data-pdd-status></p>
-  </div>
 
-  <p class="pdd__note" id="pdd-note">
-    <svg class="pdd__note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-    <span>Order by <strong>2 pm</strong> for earliest delivery</span>
-  </p>
+    {%- comment -%} STATE 03: ERROR / NON-SERVICEABLE {%- endcomment -%}
+    <div class="pdd__view pdd__view--result pdd__view--error" data-pdd-error-row hidden aria-live="polite" aria-atomic="true">
+      <div class="pdd__result-top">
+        <div class="pdd__location">
+          <svg class="pdd__icon pdd__icon--pin-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/>
+            <circle cx="12" cy="9.5" r="2.5"/>
+          </svg>
+          <span>Delivering to <strong data-pdd-error-pin></strong></span>
+        </div>
 
-  <div id="length_error"></div>
-  <div class="resultMessage" style="display: none">
-    <div id="tat_html"></div>
-    <div id="cod_html"></div>
+        <button type="button" class="pdd__action pdd__btn pdd__btn--change pdd__btn--change-error" data-pdd-change aria-label="Change pin code">
+          <svg class="pdd__icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          <span>Change</span>
+        </button>
+      </div>
+
+      <div class="pdd__divider" aria-hidden="true"></div>
+
+      <div class="pdd__result-body">
+        <div class="pdd__badge-icon pdd__badge-icon--error" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </div>
+
+        <div class="pdd__text">
+          <p class="pdd__line1 pdd__error-title" data-pdd-error-message></p>
+          <p class="pdd__error-sub">Please try another pincode</p>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
