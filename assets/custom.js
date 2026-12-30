@@ -22,17 +22,23 @@ document.querySelectorAll('.accordion').forEach((accordion) => {
 
 
 function copyCoupon(element) {
-  var copyText = element.dataset.code || element.innerText;
+  if (element.dataset.copying === 'true') return;
+
+  var copyText = (element.dataset.code || element.innerText).trim();
   var tempTextArea = document.createElement('textarea');
   tempTextArea.value = copyText;
   document.body.appendChild(tempTextArea);
   tempTextArea.select();
   document.execCommand('copy');
   document.body.removeChild(tempTextArea);
-  var originalText = element.innerText;
+
+  var originalHTML = element.innerHTML;
+  element.dataset.copying = 'true';
   element.innerText = 'Code Copied';
+
   setTimeout(() => {
-    element.innerText = originalText;
+    element.innerHTML = originalHTML;
+    element.dataset.copying = 'false';
   }, 2000);
 }
 
