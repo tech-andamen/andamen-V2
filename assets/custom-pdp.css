@@ -2224,3 +2224,7 @@ html.color-drawer-lock {
 
 
 
+.description a{
+  color: inherit;
+}
+
