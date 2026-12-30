@@ -2337,8 +2337,15 @@ html.color-drawer-lock {
   margin: 0 0 var(--spacing-3);
 }
 
+.product-offers {
+    display: flex;
+    overflow: hidden;
+    overflow-x: scroll;
+    gap: var(--spacing-2);
+}
 
-.offer {
+.product-offers > .offer {
+    min-width: 80%;
     border: 1px dashed #a7773730;
     background: #a7773705;
     border-radius: calc(var(--border-radius) * 2);
