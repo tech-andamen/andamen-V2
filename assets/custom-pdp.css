@@ -1784,7 +1784,7 @@ html.color-drawer-lock {
 
 @media screen and (min-width: 1024px) {
   row:has(> .product-gallery):has(> .product-details) {
-    align-items: flex-start;
+    //align-items: flex-start;
   }
 
   .product-details {
