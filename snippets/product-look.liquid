@@ -1,231 +1,164 @@
-{% if product.metafields.custom.complementary != blank %}
-
-{% style %}
-    quick-add-modal .shop-look-grid{
-        display: none !important;
-    }
-
-    .look__tabs__wrapper .tab-container {
-        width: 100%;
-        margin: 0 auto;
-        display: block;
-    }
-    
-    .look__tabs__wrapper .tabs {
-        display: flex;
-        gap: 3rem;
-        //justify-content: center;
-        margin-top: 3rem;
-    }
-
-    .look__tabs__wrapper .tab-button {
-        background-color: transparent;
-        border: none;
-        outline: none;
-        cursor: pointer;
-        transition: background-color 0.3s;
-        //border-bottom: 1px solid;
-        margin: 0;
-        letter-spacing: var(--ls);
-        padding: 0 0 0.4rem 0;
-        font-size: calc(var(--font-body-scale) * 1rem);
-        text-transform: uppercase;
-        letter-spacing: var(--lls) !important;
-        position: relative;
-        color: rgb(var(--color-foreground));
-    }
-
-    .look__tabs__wrapper .tab-button.active{
-        border-bottom: 1px solid rgb(var(--color-foreground));
-    }
-
-    
-    .look__tabs__wrapper .tab-button:after{
-        height: 1px;
-        width: 0%;
-        content: '';
-        position: absolute;
-        left: 0;
-        background: rgb(var(--color-foreground));
-        top: 1.9rem;
-        transition: width 0.4s ease;
-    }
-
-    .look__tabs__wrapper .tab-button:hover:after {
-        width: 100%;   
-    }
-
-    .look__tabs__wrapper .tab-content {
-        display: none;
-        margin: 3rem 0 0;
-        opacity: 0;
-        transition: opacity 0.5s ease-in-out;
-        overflow: hidden;
-        {%if product.metafields.custom.style_details != blank %}
-        /* overflow-x: scroll; */
-        {% endif %}
-    }
-
-    .look__tabs__wrapper .tab-content.active {
-        display: block;
-        opacity: 1;
-    }
-
-    .look__tabs__wrapper .tab-content h2 {
-        margin-top: 0;
-    }
-
-    .look__tabs__wrapper .tabs__title{
-        margin-bottom: 2rem;
-    }
-
-    .shop-look-grid{
-        display: flex;
-        //grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
-        overflow-x: scroll;
-    }
-
-    .shop-look-grid .grid__item{
-        max-width: 43%;
-        width: 43%;
-    }
-
-    .shop-look-grid .grid__item .card .card__content .card__information,
-    .recommended .grid__item .card .card__content .card__information{
-        padding: 0 0 0px !important;
-    }
-
-    .shop-look-grid .grid__item .card .card__content .card__information .price--on-sale .price-item--regular,
-    .recommended .grid__item .card .card__content .card__information .price--on-sale .price-item--regular{
-        font-size: 1rem !important;
-    }
-
-    .shop-look-grid .grid__item .card .card__content .card__information .card__heading,
-    .recommended .grid__item .card .card__content .card__information .card__heading{
-        font-size: calc(var(--font-body-scale) * 1.1rem);
-        line-height: 1.6;
-    }
-
-    .product__info-container .shop-look-grid .callout__info,
-    .product__info-container .recommended .callout__info{
-        display: none;
-    }
-
-    @media screen and (min-width: 769px) {
-        .recommended .grid__item .card .card__content .card__information {
-            display: grid;
-            grid-template-columns: 5fr 3fr;
-        }
-    }
-
-    @media screen and (max-width:768px){
-    }
-
-    .shop--similar{
-
-    }
-
-    @media screen and (min-width: 1200px) and (max-width: 1400px){
-        .shop--similar .recommended.slider{
-            scrollbar-width: auto !important;
-            scrollbar-color: inherit;
-        }
-
-        .shop--similar .recommended.slider::-webkit-scrollbar{
-            height: 0.5rem !important;
-            width: 100%;
-            display: inherit !important;
-        }
-
-        .shop--similar .recommended.slider::-webkit-scrollbar-track{
-            background-color: rgba(0, 0, 0, .1) !important;
-            border-radius: 0;
-        }
-
-        .shop--similar .recommended.slider::-webkit-scrollbar-thumb{
-            background-color: rgba(0, 0, 0, .2) !important;
-            border-radius: 0;
-        }
-    }
-{% endstyle %}
-
-
-{% comment %}
-<h6 class="quick-add-hidden">Shop the look</h6>
-<div class="shop-look-grid quick-add-hidden">
-    
-    <div class="grid__item">
-        {% if product.available %}
-            {% render 'card-product',
-                card_product: product,
-                media_aspect_ratio: 'adapt',
-                show_secondary_image: true,
-                lazy_load: lazy_load,
-                show_quick_add: true,
-                append_url: collection.url,
-                colors: false
-            %}
-        {% else %}
-            {% render 'card-product',
-                card_product: product,
-                media_aspect_ratio: 'adapt',
-                show_secondary_image: true,
-                lazy_load: lazy_load,
-                show_quick_add: false,
-                append_url: collection.url,
-                colors: false
-            %}
-        {% endif %}        
-    </div>
-
-    {% assign comp_product_handles = product.metafields.custom.complementary | split: ', ' %}
-
-    {% for product_handle in comp_product_handles %}
-        {% assign comp_product = all_products[product_handle] %}
-
-        {% if comp_product.available == true %}
-            <div class="grid__item">
-                {% render 'card-product',
-                    card_product: comp_product,
-                    media_aspect_ratio: 'adapt',
-                    show_secondary_image: true,
-                    show_quick_add: true,
-                    append_url: collection.url,
-                    colors: false
-                %}
-            </div>
-        {% else %}
-            <div class="grid__item">
-                {% render 'card-product',
-                    card_product: comp_product,
-                    media_aspect_ratio: 'adapt',
-                    show_secondary_image: true,
-                    show_quick_add: false,
-                    append_url: collection.url,
-                    colors: false
-                %}
-            </div>
-
-        {% endif %}
-    {% endfor %}
-</div>
-{% endcomment %}
-
-
-<style>
-  .shop-the-look-item--soldout { pointer-events: none; cursor: default; }
-  .shop-the-look-item--soldout .card__media,
-  .shop-the-look-item--soldout .card__inner img { opacity: 0.45; filter: grayscale(100%); }
-  .shop-the-look-item--soldout .card__content { opacity: 0.6; }
-  .shop-the-look-item--soldout .card__sold-out-button[disabled] { opacity: 1; background: #e6e6e6; color: #666; border-color: #e6e6e6; }
-</style>
-
 <div class="quick-add-hidden">
+    {% if product.metafields.custom.complementary != blank %}
 
-    <h3 class="title inline-richtext h4 tl">
-        {{ section.settings.title }}
-    </h3>
+    {% style %}
+        quick-add-modal .shop-look-grid{
+            display: none !important;
+        }
+
+        .look__tabs__wrapper .tab-container {
+            width: 100%;
+            margin: 0 auto;
+            display: block;
+        }
+        
+        .look__tabs__wrapper .tabs {
+            display: flex;
+            gap: 3rem;
+            //justify-content: center;
+            margin-top: 3rem;
+        }
+
+        .look__tabs__wrapper .tab-button {
+            background-color: transparent;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            //border-bottom: 1px solid;
+            margin: 0;
+            letter-spacing: var(--ls);
+            padding: 0 0 0.4rem 0;
+            font-size: calc(var(--font-body-scale) * 1rem);
+            text-transform: uppercase;
+            letter-spacing: var(--lls) !important;
+            position: relative;
+            color: rgb(var(--color-foreground));
+        }
+
+        .look__tabs__wrapper .tab-button.active{
+            border-bottom: 1px solid rgb(var(--color-foreground));
+        }
+
+        
+        .look__tabs__wrapper .tab-button:after{
+            height: 1px;
+            width: 0%;
+            content: '';
+            position: absolute;
+            left: 0;
+            background: rgb(var(--color-foreground));
+            top: 1.9rem;
+            transition: width 0.4s ease;
+        }
+
+        .look__tabs__wrapper .tab-button:hover:after {
+            width: 100%;   
+        }
+
+        .look__tabs__wrapper .tab-content {
+            display: none;
+            margin: 3rem 0 0;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            overflow: hidden;
+            {%if product.metafields.custom.style_details != blank %}
+            /* overflow-x: scroll; */
+            {% endif %}
+        }
+
+        .look__tabs__wrapper .tab-content.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .look__tabs__wrapper .tab-content h2 {
+            margin-top: 0;
+        }
+
+        .look__tabs__wrapper .tabs__title{
+            margin-bottom: 2rem;
+        }
+
+        .shop-look-grid{
+            display: flex;
+            //grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            overflow-x: scroll;
+        }
+
+        .shop-look-grid .grid__item{
+            max-width: 43%;
+            width: 43%;
+        }
+
+        .shop-look-grid .grid__item .card .card__content .card__information,
+        .recommended .grid__item .card .card__content .card__information{
+            padding: 0 0 0px !important;
+        }
+
+        .shop-look-grid .grid__item .card .card__content .card__information .price--on-sale .price-item--regular,
+        .recommended .grid__item .card .card__content .card__information .price--on-sale .price-item--regular{
+            font-size: 1rem !important;
+        }
+
+        .shop-look-grid .grid__item .card .card__content .card__information .card__heading,
+        .recommended .grid__item .card .card__content .card__information .card__heading{
+            font-size: calc(var(--font-body-scale) * 1.1rem);
+            line-height: 1.6;
+        }
+
+        .product__info-container .shop-look-grid .callout__info,
+        .product__info-container .recommended .callout__info{
+            display: none;
+        }
+
+        @media screen and (min-width: 769px) {
+            .recommended .grid__item .card .card__content .card__information {
+                display: grid;
+                grid-template-columns: 5fr 3fr;
+            }
+        }
+
+        @media screen and (max-width:768px){
+        }
+
+        .shop--similar{
+
+        }
+
+        @media screen and (min-width: 1200px) and (max-width: 1400px){
+            .shop--similar .recommended.slider{
+                scrollbar-width: auto !important;
+                scrollbar-color: inherit;
+            }
+
+            .shop--similar .recommended.slider::-webkit-scrollbar{
+                height: 0.5rem !important;
+                width: 100%;
+                display: inherit !important;
+            }
+
+            .shop--similar .recommended.slider::-webkit-scrollbar-track{
+                background-color: rgba(0, 0, 0, .1) !important;
+                border-radius: 0;
+            }
+
+            .shop--similar .recommended.slider::-webkit-scrollbar-thumb{
+                background-color: rgba(0, 0, 0, .2) !important;
+                border-radius: 0;
+            }
+        }
+
+        .shop-the-look-item--soldout { pointer-events: none; cursor: default; }
+        .shop-the-look-item--soldout .card__media,
+        .shop-the-look-item--soldout .card__inner img { opacity: 0.45; filter: grayscale(100%); }
+        .shop-the-look-item--soldout .card__content { opacity: 0.6; }
+        .shop-the-look-item--soldout .card__sold-out-button[disabled] { opacity: 1; background: #e6e6e6; color: #666; border-color: #e6e6e6; }
+    {% endstyle %}
+
+    <div class="h5">Shop the Look</div>
+
 
     <div class="look__tabs__wrapper">
         <div class="tab-container">
@@ -357,9 +290,6 @@
     </div>
 
 </div>
-
-<hr class="quick-add-hidden" style="margin-top: 0 !important;">
-
 
 
 <script type="text/javascript">
