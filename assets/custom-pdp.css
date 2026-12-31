@@ -1783,6 +1783,17 @@ html.color-drawer-lock {
 }
 
 @media screen and (min-width: 1024px) {
+  row:has(> .product-gallery):has(> .product-details) {
+    align-items: flex-start;
+  }
+
+  .product-details {
+    position: sticky;
+    top: var(--sticky-pdp-offset, 24px); /* set to your sticky header height + breathing room */
+    align-self: flex-start;
+    height: fit-content;
+  }
+  
   .product-details {
     padding-block: var(--grid-gutter-x);
     padding-inline: calc(var(--grid-gutter-x) * 3.5);
