@@ -2414,3 +2414,10 @@ html.color-drawer-lock {
     width: 12px;
     height: 12px;
 }
+
+@media screen and (max-width: 749px) {
+  .product-complete-look{
+    background: #a7773715;
+    padding-block: var(--spacing);
+  }
+}
