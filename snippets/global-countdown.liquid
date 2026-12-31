@@ -1,0 +1,28 @@
+{%- comment -%}
+  Reusable countdown. Use on any page:
+    {% render 'global-countdown', type: 'sale' %}
+    {% render 'global-countdown', type: 'happy', seconds: true %}
+  Optional start / end ("2027-01-15 18:00", store time zone) override the theme settings.
+{%- endcomment -%}
+{%- liquid
+  if type == 'happy'
+    assign enabled = settings.happy_hour_enable
+    assign from = start | default: settings.happy_start
+    assign to = end | default: settings.happy_end
+    assign daily = settings.happy_daily
+  else
+    assign enabled = settings.sale_countdown_enable
+    assign from = start | default: settings.sale_start
+    assign to = end | default: settings.sale_end
+    assign daily = false
+  endif
+-%}
+{%- if enabled and to != blank -%}
+  <global-countdown
+    data-start="{% if from != blank %}{{ from | date: '%s' }}{% endif %}"
+    data-end="{{ to | date: '%s' }}"
+    data-daily="{{ daily }}"
+    data-seconds="{{ seconds | default: false }}"
+  ></global-countdown>
+  <script src="{{ 'global-countdown.js' | asset_url }}" defer></script>
+{%- endif -%}
