@@ -1788,7 +1788,7 @@ html.color-drawer-lock {
     top: var(--sticky-pdp-offset, 24px);
     height: fit-content;
     padding-block: var(--grid-gutter-x);
-    padding-inline: calc(var(--grid-gutter-x) * 3.5);
+    padding-inline: calc(var(--grid-gutter-x) * 3);
   }
 
   .pg-thumbnail-wrapper {
