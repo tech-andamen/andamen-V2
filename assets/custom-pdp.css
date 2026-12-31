@@ -1790,6 +1790,7 @@ html.color-drawer-lock {
   .product-details {
     position: sticky;
     top: var(--sticky-pdp-offset, 24px);
+    height: fit-content;
   }
 
   .product-details {
