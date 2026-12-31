@@ -1789,11 +1789,9 @@ html.color-drawer-lock {
 
   .product-details {
     position: sticky;
-    top: var(--sticky-pdp-offset, 24px); /* set to your sticky header height + breathing room */
-    align-self: flex-start;
-    height: fit-content;
+    top: var(--sticky-pdp-offset, 24px);
   }
-  
+
   .product-details {
     padding-block: var(--grid-gutter-x);
     padding-inline: calc(var(--grid-gutter-x) * 3.5);
