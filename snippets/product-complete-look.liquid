@@ -58,10 +58,6 @@
 
       .stl-heading {
         margin: 0;
-        font-size: 15px;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-        color: var(--stl-text);
       }
 
       .stl-count {
@@ -458,7 +454,7 @@
       data-currency-symbol="{{ cart.currency.symbol | default: '₹' }}"
     >
       <div class="stl-header">
-        <h2 class="stl-heading">Shop the Look</h2>
+        <h5 class="h5 stl-heading">Shop the Look</h5>
         <span class="stl-count">{{ total_pieces }} {% if total_pieces == 1 %}Piece{% else %}Pieces{% endif %}</span>
       </div>
 
