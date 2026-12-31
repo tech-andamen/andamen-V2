@@ -85,6 +85,11 @@
               {%- endif -%}
             {%- endif -%}
 
+          {%- when 'look' -%}
+            {%- if show_block -%}              
+              {%- render 'product-look' -%}
+            {%- endif -%}
+
           {%- when 'wellkept' -%}
             {%- if show_block -%}
               {%- if product.available -%}
@@ -189,6 +194,11 @@
     {
       "type": "info",
       "name": "Product Information",
+      "limit": 1
+    },
+    {
+      "type": "look",
+      "name": "Shop the Look",
       "limit": 1
     },
   ],
