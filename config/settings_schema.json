@@ -1457,5 +1457,19 @@
         "label": "t:settings_schema.customer_accounts.settings.customer_account_menu.label"
       }
     ]
-  }
+  },
+  {
+  "name": "Countdown timers",
+  "settings": [
+    { "type": "header", "content": "Sale countdown" },
+    { "type": "checkbox", "id": "sale_countdown_enable", "label": "Enable sale countdown", "default": false },
+    { "type": "text", "id": "sale_start", "label": "Start", "info": "Format: 2027-01-15 00:00 (store time zone)" },
+    { "type": "text", "id": "sale_end", "label": "End", "info": "Format: 2027-01-20 23:59" },
+    { "type": "header", "content": "Happy Hours" },
+    { "type": "checkbox", "id": "happy_hour_enable", "label": "Enable Happy Hours", "default": false },
+    { "type": "text", "id": "happy_start", "label": "Start", "info": "Format: 2027-01-15 18:00" },
+    { "type": "text", "id": "happy_end", "label": "End", "info": "Format: 2027-01-20 21:00" },
+    { "type": "checkbox", "id": "happy_daily", "label": "Repeat daily", "info": "Runs between the two clock times on each day of the date range.", "default": true }
+  ]
+}
 ]
