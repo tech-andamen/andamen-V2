@@ -9,7 +9,6 @@
  */
 {
   "current": {
-    "logo_width": 90,
     "type_header_font": "assistant_n4",
     "heading_scale": 100,
     "type_body_font": "assistant_n4",
@@ -127,6 +126,10 @@
     "cart_drawer_collection": "",
     "cart_color_scheme": "scheme-1",
     "customer_account_menu": "customer-account-main-menu",
+    "sale_countdown_enable": true,
+    "sale_start": "2027-01-01 00:00",
+    "sale_end": "2027-01-10 23:59",
+    "logo_width": 90,
     "sections": {
       "main-password-header": {
         "type": "main-password-header",
