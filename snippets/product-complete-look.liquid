@@ -192,40 +192,23 @@
         text-underline-offset: 3px;
       }
 
-      .stl-price-row {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
+      .stl-price-wrap {
         margin-bottom: 12px;
       }
 
-      .stl-price {
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--stl-text);
+      .stl-price-slot {
+        display: none;
       }
 
-      .stl-compare-price {
-        font-size: 12px;
-        color: var(--stl-muted);
-        text-decoration: line-through;
+      .stl-price-slot.is-active {
+        display: block;
       }
 
-      /* Option Pickers (Size / Fit) */
+      /* Option Pickers (No Labels) */
       .stl-options {
         display: flex;
         flex-direction: column;
-        gap: 10px;
-      }
-
-      .stl-option-label {
-        display: block;
-        margin-bottom: 6px;
-        font-size: 10px;
-        font-weight: 600;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--stl-muted);
+        gap: 8px;
       }
 
       .stl-chips {
@@ -352,7 +335,6 @@
 
       {%- comment -%} Top Thumbnail Tabs {%- endcomment -%}
       <div class="stl-tabs" role="tablist" aria-label="Shop the Look pieces">
-        {%- comment -%} Piece 0: Current PDP Product {%- endcomment -%}
         <button
           type="button"
           class="stl-tab{% if default_active_index == 0 %} is-active{% endif %}{% unless product.available %} stl-tab--soldout{% endunless %}"
@@ -372,7 +354,6 @@
           <span class="stl-tab-badge">Viewing</span>
         </button>
 
-        {%- comment -%} Pieces 1 & 2: Complementary Products {%- endcomment -%}
         {%- for comp_handle in comp_list -%}
           {%- if comp_handle != blank -%}
             {%- assign comp_product = all_products[comp_handle] -%}
@@ -398,7 +379,7 @@
         {%- endfor -%}
       </div>
 
-      {%- comment -%} Active Product Detail Panel (hydrated by JS) {%- endcomment -%}
+      {%- comment -%} Active Product Detail Panel {%- endcomment -%}
       <div class="stl-panel" data-stl-panel>
         <div class="stl-detail-top">
           <a href="#" class="stl-detail-media" data-stl-link data-stl-media-link>
@@ -408,9 +389,27 @@
           <div class="stl-detail-info">
             <a href="#" class="stl-title" data-stl-link data-stl-title></a>
 
-            <div class="stl-price-row">
-              <span class="stl-price" data-stl-price></span>
-              <span class="stl-compare-price" data-stl-compare-price></span>
+            {%- comment -%} Pre-rendered Liquid product-price slots {%- endcomment -%}
+            <div class="stl-price-wrap">
+              <div
+                class="stl-price-slot{% if default_active_index == 0 %} is-active{% endif %}"
+                data-stl-price-index="0"
+              >
+                {%- render 'product-price', product: product -%}
+              </div>
+
+              {%- for comp_handle in comp_list -%}
+                {%- if comp_handle != blank -%}
+                  {%- assign comp_product = all_products[comp_handle] -%}
+                  {%- assign price_idx = forloop.index -%}
+                  <div
+                    class="stl-price-slot{% if default_active_index == price_idx %} is-active{% endif %}"
+                    data-stl-price-index="{{ price_idx }}"
+                  >
+                    {%- render 'product-price', product: comp_product -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
             </div>
 
             <div class="stl-options" data-stl-options></div>
@@ -434,7 +433,6 @@
       {%- comment -%} Serialized Product Data for Instant Switching {%- endcomment -%}
       <script type="application/json" data-stl-json>
         [
-          {%- assign all_items_index = 0 -%}
           {
             "id": {{ product.id | json }},
             "handle": {{ product.handle | json }},
@@ -458,9 +456,7 @@
                 {
                   "id": {{ variant.id | json }},
                   "available": {{ variant.available | json }},
-                  "price": {{ variant.price | money | json }},
                   "price_raw": {{ variant.price | divided_by: 100 | json }},
-                  "compare_at_price": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
                   "options": {{ variant.options | json }},
                   "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 400 | json }}{% else %}null{% endif %}
                 }{% unless forloop.last %},{% endunless %}
@@ -493,9 +489,7 @@
                     {
                       "id": {{ variant.id | json }},
                       "available": {{ variant.available | json }},
-                      "price": {{ variant.price | money | json }},
                       "price_raw": {{ variant.price | divided_by: 100 | json }},
-                      "compare_at_price": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
                       "options": {{ variant.options | json }},
                       "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 400 | json }}{% else %}null{% endif %}
                     }{% unless forloop.last %},{% endunless %}
@@ -518,11 +512,10 @@
         const dataEl = root.querySelector('[data-stl-json]');
         const products = JSON.parse(dataEl.textContent);
         const tabs = root.querySelectorAll('.stl-tab');
+        const priceSlots = root.querySelectorAll('[data-stl-price-index]');
         const imgEl = root.querySelector('[data-stl-img]');
         const titleEl = root.querySelector('[data-stl-title]');
         const linkEls = root.querySelectorAll('[data-stl-link]');
-        const priceEl = root.querySelector('[data-stl-price]');
-        const comparePriceEl = root.querySelector('[data-stl-compare-price]');
         const optionsContainer = root.querySelector('[data-stl-options]');
         const addBtn = root.querySelector('[data-stl-add]');
         const ctaTextEl = root.querySelector('[data-stl-cta-text]');
@@ -531,6 +524,13 @@
         let activeIndex = parseInt(root.dataset.defaultIndex, 10) || 0;
         let selectedOptions = [];
         let activeVariant = null;
+
+        function shouldHideOption(opt) {
+          const name = (opt.name || '').trim().toLowerCase();
+          if (name === 'color' || name === 'colour') return true;
+          if (name === 'fit' && opt.values.length <= 1) return true;
+          return false;
+        }
 
         function getInitialVariant(prod) {
           return prod.variants.find((v) => v.available) || prod.variants[0];
@@ -554,9 +554,6 @@
           errorEl.style.display = 'none';
 
           if (activeVariant) {
-            priceEl.textContent = activeVariant.price;
-            comparePriceEl.textContent = activeVariant.compare_at_price || '';
-            comparePriceEl.style.display = activeVariant.compare_at_price ? 'inline' : 'none';
             if (activeVariant.image) imgEl.src = activeVariant.image;
 
             if (activeVariant.available) {
@@ -577,16 +574,11 @@
           if (prod.has_only_default_variant) return;
 
           prod.options.forEach((opt, optIdx) => {
-            const group = document.createElement('div');
-            group.className = 'stl-option-group';
-
-            const label = document.createElement('span');
-            label.className = 'stl-option-label';
-            label.textContent = opt.name;
-            group.appendChild(label);
+            if (shouldHideOption(opt)) return;
 
             const chips = document.createElement('div');
             chips.className = 'stl-chips';
+            chips.setAttribute('aria-label', opt.name);
 
             opt.values.forEach((val) => {
               const btn = document.createElement('button');
@@ -603,12 +595,20 @@
               btn.addEventListener('click', () => {
                 selectedOptions[optIdx] = val;
 
-                // If chosen combination doesn't exist or is sold out, auto-pick first available match for this option
                 const exact = findMatchingVariant(prod, selectedOptions);
                 if (!exact || !exact.available) {
-                  const fallback = prod.variants.find(
-                    (v) => v.available && v.options[optIdx] === val
-                  );
+                  // Prefer a fallback that keeps hidden options (e.g. Color) locked
+                  const fallbackSameHidden = prod.variants.find((v) => {
+                    if (!v.available || v.options[optIdx] !== val) return false;
+                    return prod.options.every(
+                      (o, idx) => !shouldHideOption(o) || v.options[idx] === selectedOptions[idx]
+                    );
+                  });
+
+                  const fallback =
+                    fallbackSameHidden ||
+                    prod.variants.find((v) => v.available && v.options[optIdx] === val);
+
                   if (fallback) {
                     selectedOptions = [...fallback.options];
                   }
@@ -621,8 +621,7 @@
               chips.appendChild(btn);
             });
 
-            group.appendChild(chips);
-            optionsContainer.appendChild(group);
+            optionsContainer.appendChild(chips);
           });
         }
 
@@ -635,6 +634,11 @@
             const isActive = idx === index;
             tab.classList.toggle('is-active', isActive);
             tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          });
+
+          priceSlots.forEach((slot) => {
+            const slotIdx = parseInt(slot.dataset.stlPriceIndex, 10);
+            slot.classList.toggle('is-active', slotIdx === index);
           });
 
           const initialVariant = getInitialVariant(prod);
