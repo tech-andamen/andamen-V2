@@ -971,39 +971,79 @@
         }
 
         async function addItemsToCart(itemsPayload, analyticsItems) {
-          const cart = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
-          const body = { items: itemsPayload };
+            const cart =
+                document.querySelector('cart-drawer') ||
+                document.querySelector('cart-notification');
 
-          if (cart && typeof cart.getSectionsToRender === 'function') {
-            body.sections = cart.getSectionsToRender().map((s) => s.id).join(',');
-            body.sections_url = window.location.pathname;
-          }
+            const sectionIds =
+                cart && typeof cart.getSectionsToRender === 'function'
+                ? cart.getSectionsToRender().map((s) => s.id)
+                : [];
 
-          const res = await fetch(`${window.Shopify?.routes?.root || '/'}cart/add.js`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify(body)
-          });
+            const body = { items: itemsPayload };
+            if (sectionIds.length) {
+                body.sections = sectionIds.join(',');
+                body.sections_url = window.location.pathname;
+            }
 
-          const response = await res.json();
-          if (!res.ok) {
-            throw new Error(response.description || response.message || 'Could not add item to bag.');
-          }
-
-          analyticsItems.forEach((entry) => {
-            window.dataLayer.push({
-              event: 'shop_the_look_add_to_cart',
-              ...entry
+            const rootUrl = window.Shopify?.routes?.root || '/';
+            const res = await fetch(`${rootUrl}cart/add.js`, {
+                method: 'POST',
+                headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(body)
             });
-          });
 
-          if (cart && typeof cart.renderContents === 'function') {
-            cart.classList.remove('is-empty');
-            cart.renderContents(response);
-          }
+            const response = await res.json();
+            if (!res.ok) {
+                throw new Error(response.description || response.message || 'Could not add item to bag.');
+            }
+
+            analyticsItems.forEach((entry) => {
+                window.dataLayer.push({
+                event: 'shop_the_look_add_to_cart',
+                ...entry
+                });
+            });
+
+            // Normalize multi-item response so Dawn's cart-drawer / cart-notification finds id & key
+            if (Array.isArray(response.items) && response.items.length > 0) {
+                response.id = response.id || response.items[0].id;
+                response.key = response.key || response.items[0].key;
+            }
+
+            if (cart && typeof cart.renderContents === 'function') {
+                // Fallback fetch if /cart/add.js didn't return all required section HTML
+                if (sectionIds.length && (!response.sections || sectionIds.some((id) => !response.sections[id]))) {
+                const secRes = await fetch(`${rootUrl}?sections=${sectionIds.join(',')}`);
+                if (secRes.ok) {
+                    response.sections = await secRes.json();
+                }
+                }
+
+                try {
+                cart.classList.remove('is-empty');
+                cart.renderContents(response);
+                } catch (renderErr) {
+                // Safe fallback if a custom cart-drawer override still fails on renderContents
+                if (response.sections && sectionIds.length) {
+                    cart.getSectionsToRender().forEach((section) => {
+                    const html = response.sections[section.id];
+                    if (!html) return;
+                    const target = section.selector
+                        ? document.querySelector(section.selector)
+                        : document.getElementById(section.id);
+                    const parsed = new DOMParser()
+                        .parseFromString(html, 'text/html')
+                        .querySelector(section.selector || '.shopify-section');
+                    if (target && parsed) target.innerHTML = parsed.innerHTML;
+                    });
+                }
+                if (typeof cart.open === 'function') cart.open();
+                }
+            }
         }
 
         // Tab Switching
