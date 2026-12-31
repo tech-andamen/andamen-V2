@@ -1,459 +1,397 @@
 <div class="quick-add-hidden">
-    {% if product.metafields.custom.complementary != blank %}
 
-    {% style %}
-        quick-add-modal .shop-look-grid{
-            display: none !important;
-        }
+    {%- if product.metafields.custom.complementary != blank -%}
 
-        .look__tabs__wrapper .tab-container {
-            width: 100%;
-            margin: 0 auto;
-            display: block;
-        }
-        
-        .look__tabs__wrapper .tabs {
-            display: flex;
-            gap: 3rem;
-            //justify-content: center;
-            margin-top: 3rem;
-        }
-
-        .look__tabs__wrapper .tab-button {
-            background-color: transparent;
-            border: none;
-            outline: none;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            //border-bottom: 1px solid;
-            margin: 0;
-            letter-spacing: var(--ls);
-            padding: 0 0 0.4rem 0;
-            font-size: calc(var(--font-body-scale) * 1rem);
-            text-transform: uppercase;
-            letter-spacing: var(--lls) !important;
-            position: relative;
-            color: rgb(var(--color-foreground));
-        }
-
-        .look__tabs__wrapper .tab-button.active{
-            border-bottom: 1px solid rgb(var(--color-foreground));
-        }
-
-        
-        .look__tabs__wrapper .tab-button:after{
-            height: 1px;
-            width: 0%;
-            content: '';
-            position: absolute;
-            left: 0;
-            background: rgb(var(--color-foreground));
-            top: 1.9rem;
-            transition: width 0.4s ease;
-        }
-
-        .look__tabs__wrapper .tab-button:hover:after {
-            width: 100%;   
-        }
-
-        .look__tabs__wrapper .tab-content {
-            display: none;
-            margin: 3rem 0 0;
-            opacity: 0;
-            transition: opacity 0.5s ease-in-out;
-            overflow: hidden;
-            {%if product.metafields.custom.style_details != blank %}
-            /* overflow-x: scroll; */
-            {% endif %}
-        }
-
-        .look__tabs__wrapper .tab-content.active {
-            display: block;
-            opacity: 1;
-        }
-
-        .look__tabs__wrapper .tab-content h2 {
-            margin-top: 0;
-        }
-
-        .look__tabs__wrapper .tabs__title{
-            margin-bottom: 2rem;
-        }
-
-        .shop-look-grid{
-            display: flex;
-            //grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
-            overflow-x: scroll;
-        }
-
-        .shop-look-grid .grid__item{
-            max-width: 43%;
-            width: 43%;
-        }
-
-        .shop-look-grid .grid__item .card .card__content .card__information,
-        .recommended .grid__item .card .card__content .card__information{
-            padding: 0 0 0px !important;
-        }
-
-        .shop-look-grid .grid__item .card .card__content .card__information .price--on-sale .price-item--regular,
-        .recommended .grid__item .card .card__content .card__information .price--on-sale .price-item--regular{
-            font-size: 1rem !important;
-        }
-
-        .shop-look-grid .grid__item .card .card__content .card__information .card__heading,
-        .recommended .grid__item .card .card__content .card__information .card__heading{
-            font-size: calc(var(--font-body-scale) * 1.1rem);
-            line-height: 1.6;
-        }
-
-        .product__info-container .shop-look-grid .callout__info,
-        .product__info-container .recommended .callout__info{
-            display: none;
-        }
-
-        @media screen and (min-width: 769px) {
-            .recommended .grid__item .card .card__content .card__information {
-                display: grid;
-                grid-template-columns: 5fr 3fr;
-            }
-        }
-
-        @media screen and (max-width:768px){
-        }
-
-        .shop--similar{
-
-        }
-
-        @media screen and (min-width: 1200px) and (max-width: 1400px){
-            .shop--similar .recommended.slider{
-                scrollbar-width: auto !important;
-                scrollbar-color: inherit;
+        {% style %}
+            quick-add-modal .shop-look-grid{
+                display: none !important;
             }
 
-            .shop--similar .recommended.slider::-webkit-scrollbar{
-                height: 0.5rem !important;
+            .look__tabs__wrapper .tab-container {
                 width: 100%;
-                display: inherit !important;
+                margin: 0 auto;
+                display: block;
+            }
+            
+            .look__tabs__wrapper .tabs {
+                display: flex;
+                gap: 3rem;
+                //justify-content: center;
+                margin-top: 3rem;
             }
 
-            .shop--similar .recommended.slider::-webkit-scrollbar-track{
-                background-color: rgba(0, 0, 0, .1) !important;
-                border-radius: 0;
+            .look__tabs__wrapper .tab-button {
+                background-color: transparent;
+                border: none;
+                outline: none;
+                cursor: pointer;
+                transition: background-color 0.3s;
+                //border-bottom: 1px solid;
+                margin: 0;
+                letter-spacing: var(--ls);
+                padding: 0 0 0.4rem 0;
+                font-size: calc(var(--font-body-scale) * 1rem);
+                text-transform: uppercase;
+                letter-spacing: var(--lls) !important;
+                position: relative;
+                color: rgb(var(--color-foreground));
             }
 
-            .shop--similar .recommended.slider::-webkit-scrollbar-thumb{
-                background-color: rgba(0, 0, 0, .2) !important;
-                border-radius: 0;
+            .look__tabs__wrapper .tab-button.active{
+                border-bottom: 1px solid rgb(var(--color-foreground));
             }
+
+            
+            .look__tabs__wrapper .tab-button:after{
+                height: 1px;
+                width: 0%;
+                content: '';
+                position: absolute;
+                left: 0;
+                background: rgb(var(--color-foreground));
+                top: 1.9rem;
+                transition: width 0.4s ease;
+            }
+
+            .look__tabs__wrapper .tab-button:hover:after {
+                width: 100%;   
+            }
+
+            .look__tabs__wrapper .tab-content {
+                display: none;
+                margin: 3rem 0 0;
+                opacity: 0;
+                transition: opacity 0.5s ease-in-out;
+                overflow: hidden;
+                {%if product.metafields.custom.style_details != blank %}
+                /* overflow-x: scroll; */
+                {% endif %}
+            }
+
+            .look__tabs__wrapper .tab-content.active {
+                display: block;
+                opacity: 1;
+            }
+
+            .look__tabs__wrapper .tab-content h2 {
+                margin-top: 0;
+            }
+
+            .look__tabs__wrapper .tabs__title{
+                margin-bottom: 2rem;
+            }
+
+            .shop-look-grid{
+                display: flex;
+                //grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+                overflow-x: scroll;
+            }
+
+            .shop-look-grid .grid__item{
+                max-width: 43%;
+                width: 43%;
+            }
+
+            .shop-look-grid .grid__item .card .card__content .card__information,
+            .recommended .grid__item .card .card__content .card__information{
+                padding: 0 0 0px !important;
+            }
+
+            .shop-look-grid .grid__item .card .card__content .card__information .price--on-sale .price-item--regular,
+            .recommended .grid__item .card .card__content .card__information .price--on-sale .price-item--regular{
+                font-size: 1rem !important;
+            }
+
+            .shop-look-grid .grid__item .card .card__content .card__information .card__heading,
+            .recommended .grid__item .card .card__content .card__information .card__heading{
+                font-size: calc(var(--font-body-scale) * 1.1rem);
+                line-height: 1.6;
+            }
+
+            .product__info-container .shop-look-grid .callout__info,
+            .product__info-container .recommended .callout__info{
+                display: none;
+            }
+
+            @media screen and (min-width: 769px) {
+                .recommended .grid__item .card .card__content .card__information {
+                    display: grid;
+                    grid-template-columns: 5fr 3fr;
+                }
+            }
+
+            @media screen and (max-width:768px){
+            }
+
+            .shop--similar{
+
+            }
+
+            @media screen and (min-width: 1200px) and (max-width: 1400px){
+                .shop--similar .recommended.slider{
+                    scrollbar-width: auto !important;
+                    scrollbar-color: inherit;
+                }
+
+                .shop--similar .recommended.slider::-webkit-scrollbar{
+                    height: 0.5rem !important;
+                    width: 100%;
+                    display: inherit !important;
+                }
+
+                .shop--similar .recommended.slider::-webkit-scrollbar-track{
+                    background-color: rgba(0, 0, 0, .1) !important;
+                    border-radius: 0;
+                }
+
+                .shop--similar .recommended.slider::-webkit-scrollbar-thumb{
+                    background-color: rgba(0, 0, 0, .2) !important;
+                    border-radius: 0;
+                }
+            }
+
+            .shop-the-look-item--soldout { pointer-events: none; cursor: default; }
+            .shop-the-look-item--soldout .card__media,
+            .shop-the-look-item--soldout .card__inner img { opacity: 0.45; filter: grayscale(100%); }
+            .shop-the-look-item--soldout .card__content { opacity: 0.6; }
+            .shop-the-look-item--soldout .card__sold-out-button[disabled] { opacity: 1; background: #e6e6e6; color: #666; border-color: #e6e6e6; }
+        {% endstyle %}
+
+        <div class="h5">Shop the Look</div>
+
+
+        {% if product.available == true %}
+            {% render 'card-product',
+                card_product: product,
+                media_aspect_ratio: 'adapt',
+                show_secondary_image: true,
+                show_quick_add: true,
+                append_url: collection.url,
+                colors: false
+            %}
+        {% else %}
+            {% render 'card-product',
+                card_product: product,
+                media_aspect_ratio: 'adapt',
+                show_secondary_image: true,
+                show_quick_add: false,
+                disable_sold_out: true,
+                append_url: collection.url,
+                colors: false
+            %}
+        {% endif %}
+
+        {% assign comp_product_handles = product.metafields.custom.complementary | split: ', ' %}
+
+        {% for product_handle in comp_product_handles %}
+            {% assign comp_product = all_products[product_handle] %}
+
+            {% if comp_product.available == true %}
+                <div class="grid__item shop-the-look-item"
+                            data-look-product-handle="{{ product.handle }}"
+                            data-look-product-id="{{ product.id }}"
+                            data-look-product-title="{{ product.title | escape }}"
+                            data-look-product-price="{{ product.price | divided_by: 100 }}">
+
+                    {% render 'card-product',
+                        card_product: comp_product,
+                        media_aspect_ratio: 'adapt',
+                        show_secondary_image: true,
+                        show_quick_add: true,
+                        append_url: collection.url,
+                        colors: false
+                    %}
+                </div>
+            {% else %}
+                <div class="grid__item shop-the-look-item shop-the-look-item--soldout"
+                    data-look-product-handle="{{ product.handle }}"
+                    data-look-product-id="{{ product.id }}"
+                    data-look-product-title="{{ product.title | escape }}"
+                    data-look-product-price="{{ product.price | divided_by: 100 }}">
+
+                    {% render 'card-product',
+                        card_product: comp_product,
+                        media_aspect_ratio: 'adapt',
+                        show_secondary_image: true,
+                        show_quick_add: false,
+                    disable_sold_out: true,
+                        append_url: collection.url,
+                        colors: false
+                    %}
+                </div>
+
+            {% endif %}
+        {% endfor %}
+
+        {%- if product.metafields.custom.style_details != blank -%}
+            <p class="product-description"> <label style="text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; font-weight: 400; letter-spacing: var(--lls);">Style Tip:</label> {{ product.metafields.custom.style_details }}</p>
+        {%- endif -%}
+
+
+        <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const productRecommendationsSection = document.querySelector('.related-{{section.id}}');
+            if (!productRecommendationsSection) return;
+
+            const url = productRecommendationsSection.dataset.url;
+
+            fetch(url)
+            .then(response => response.text())
+            .then(text => {
+                const html = document.createElement('div');
+                html.innerHTML = text;
+
+                const recommendations = html.querySelector('.related-{{section.id}}');
+
+                if (recommendations && recommendations.innerHTML.trim().length > 0) {
+                productRecommendationsSection.innerHTML = recommendations.innerHTML;
+                }
+            })
+            .catch(e => console.error(e));
+        });
+        </script>
+
+        <!-- SHOP THE LOOK IMPRESSION TRACKING -->
+
+        <script>
+        /* =========================================================
+        SHOP THE LOOK — CLICK + ADD TO CART (FIXED MULTIPLE BUTTONS)
+        ========================================================= */
+
+        window.dataLayer = window.dataLayer || [];
+        window.shopTheLookClicked = null;
+
+        let lastAddToCartEventTime = 0;
+
+        /* ---------------------------------------------------------
+        1️⃣ SHOP THE LOOK — QUICK ADD BUTTON CLICK
+        ---------------------------------------------------------- */
+        document.addEventListener("click", function (e) {
+
+            const btn = e.target.closest(".quick-add__submit");
+            if (!btn) return;
+
+            // 🔒 IMPORTANT: scope everything to THIS button
+            const item = btn.closest(".shop-the-look-item");
+
+            // ✅ Always resolve handle from THIS button
+            const productUrl = btn.getAttribute("data-product-url") || "";
+            const handle = productUrl.replace("/products/", "");
+
+            window.shopTheLookClicked = {
+                product_handle: handle,
+                product_id: item?.dataset.lookProductId || "",
+                product_title: item?.dataset.lookProductTitle || "",
+                product_price: item?.dataset.lookProductPrice || ""
+            };
+
+            window.dataLayer.push({
+                event: "shop_the_look_quick_view",
+                ...window.shopTheLookClicked
+            });
+
+            console.log("SHOP THE LOOK CLICK →", window.shopTheLookClicked);
+        });
+
+        /* ---------------------------------------------------------
+        2️⃣ SHOP THE LOOK — ADD TO CART (QUICK ADD MODAL)
+        ---------------------------------------------------------- */
+        document.addEventListener("click", function (e) {
+
+            const addBtn = e.target.closest(".product-form__submit");
+            if (!addBtn) return;
+
+            if (!window.shopTheLookClicked) return;
+
+            const modal = addBtn.closest("quick-add-modal");
+            if (!modal) return;
+
+            // 🛑 Prevent double firing
+            const now = Date.now();
+            if (now - lastAddToCartEventTime < 300) return;
+            lastAddToCartEventTime = now;
+
+            const variantId =
+                modal.querySelector(".product-variant-id")?.value || null;
+
+            const eventData = {
+                event: "shop_the_look_add_to_cart",
+                ...window.shopTheLookClicked,
+                variant_id: variantId
+            };
+
+            window.dataLayer.push(eventData);
+
+            console.log("SHOP THE LOOK ADD TO CART →", eventData);
+        });
+        </script>
+
+        <script>
+        window.dataLayer = window.dataLayer || [];
+
+        document.addEventListener(
+        "pointerdown",
+        function (e) {
+
+            // 1️⃣ Catch ANY click inside Shop-the-Look card
+            const item = e.target.closest(".shop-the-look-item");
+            if (!item) return;
+
+            // 2️⃣ Resolve product link safely
+            const link = e.target.closest('a[href*="/products/"]');
+            if (!link) return;
+
+            const productUrl = link.getAttribute("href");
+            if (!productUrl) return;
+
+            const handle = productUrl.split("/products/")[1].split("?")[0];
+
+            const eventData = {
+            event: "shop_the_look_pdp_view",
+
+            product_handle: handle,
+            product_id: item.dataset.lookProductId || "",
+            product_title: item.dataset.lookProductTitle || "",
+            product_price: item.dataset.lookProductPrice || "",
+
+            page_url: window.location.href,
+            page_path: window.location.pathname,
+            page_title: document.title
+            };
+
+            window.dataLayer.push(eventData);
+
+            console.log("✅ SHOP THE LOOK PDP VIEW →", eventData);
+        },
+        true // 👈 CAPTURE PHASE (CRITICAL)
+        );
+        </script>
+
+
+        <script>
+        function openTab(evt, tabName) {
+            var i, tabContent, tabButtons;
+
+            tabContent = document.getElementsByClassName("tab-content");
+            tabButtons = document.getElementsByClassName("tab-button");
+
+            for (i = 0; i < tabContent.length; i++) {
+                tabContent[i].classList.remove("active");
+            }
+
+            for (i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].className = tabButtons[i].className.replace(" active", "");
+            }
+
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.className += " active";
         }
 
-        .shop-the-look-item--soldout { pointer-events: none; cursor: default; }
-        .shop-the-look-item--soldout .card__media,
-        .shop-the-look-item--soldout .card__inner img { opacity: 0.45; filter: grayscale(100%); }
-        .shop-the-look-item--soldout .card__content { opacity: 0.6; }
-        .shop-the-look-item--soldout .card__sold-out-button[disabled] { opacity: 1; background: #e6e6e6; color: #666; border-color: #e6e6e6; }
-    {% endstyle %}
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementsByClassName("tab-button")[0].click();
+        });
+        </script>
 
-    <div class="h5">Shop the Look</div>
-
-
-    <div class="look__tabs__wrapper">
-        <div class="tab-container">
-            <div class="tabs">
-                <button class="tab-button active" onclick="openTab(event, 'Tab1')">Shop the look</button>
-                {% comment %} <button class="tab-button" onclick="openTab(event, 'Tab2')">Discover More</button> {% endcomment %}
-            </div>
-
-            <div id="Tab1" class="tab-content active">
-                <div class="shop-look-grid">
-                    <div class="grid__item shop-the-look-item{% unless product.available %} shop-the-look-item--soldout{% endunless %}"
-                                data-look-product-handle="{{ product.handle }}"
-                                data-look-product-id="{{ product.id }}"
-                                data-look-product-title="{{ product.title | escape }}"
-                                data-look-product-price="{{ product.price | divided_by: 100 }}">
-
-                        {% if product.available == true %}
-                            {% render 'card-product',
-                                card_product: product,
-                                media_aspect_ratio: 'adapt',
-                                show_secondary_image: true,
-                                show_quick_add: true,
-                                append_url: collection.url,
-                                colors: false
-                            %}
-                        {% else %}
-                            {% render 'card-product',
-                                card_product: product,
-                                media_aspect_ratio: 'adapt',
-                                show_secondary_image: true,
-                                show_quick_add: false,
-                                disable_sold_out: true,
-                                append_url: collection.url,
-                                colors: false
-                            %}
-                        {% endif %}
-                    </div>
-
-                    {% assign comp_product_handles = product.metafields.custom.complementary | split: ', ' %}
-
-                    {% for product_handle in comp_product_handles %}
-                        {% assign comp_product = all_products[product_handle] %}
-
-                        {% if comp_product.available == true %}
-                            <div class="grid__item shop-the-look-item"
-                                        data-look-product-handle="{{ product.handle }}"
-                                        data-look-product-id="{{ product.id }}"
-                                        data-look-product-title="{{ product.title | escape }}"
-                                        data-look-product-price="{{ product.price | divided_by: 100 }}">
-
-                                {% render 'card-product',
-                                    card_product: comp_product,
-                                    media_aspect_ratio: 'adapt',
-                                    show_secondary_image: true,
-                                    show_quick_add: true,
-                                    append_url: collection.url,
-                                    colors: false
-                                %}
-                            </div>
-                        {% else %}
-                            <div class="grid__item shop-the-look-item shop-the-look-item--soldout"
-                                data-look-product-handle="{{ product.handle }}"
-                                data-look-product-id="{{ product.id }}"
-                                data-look-product-title="{{ product.title | escape }}"
-                                data-look-product-price="{{ product.price | divided_by: 100 }}">
-
-                                {% render 'card-product',
-                                    card_product: comp_product,
-                                    media_aspect_ratio: 'adapt',
-                                    show_secondary_image: true,
-                                    show_quick_add: false,
-                                disable_sold_out: true,
-                                    append_url: collection.url,
-                                    colors: false
-                                %}
-                            </div>
-
-                        {% endif %}
-                    {% endfor %}
-                </div>
-
-                {% if product.metafields.custom.style_details != blank %}
-                 <p class="product-description"> <label style="text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; font-weight: 400; letter-spacing: var(--lls);">Style Tip:</label> {{ product.metafields.custom.style_details }}</p>
-                {% endif %}
-                </div>
-
-            
-            
-            {% comment %} <div id="Tab2" class="tab-content">
-                <div class="netcore-similar-pdp shop--similar" id="netcore-similar-pdp"></div>
-            </div> {% endcomment %}
-            
-            
-            {% comment %}
-            <slider-component
-                id="Tab2"
-                class="tab-content related-{{section.id}} items__wrapper shop--similar"
-                data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit=20&intent=related"
-            >
-                {% assign recommendations.intent = recommendations.intent %}
-
-                {% if recommendations.performed? and recommendations.products_count > 0 %}
-
-                    <ul class="recommended grid grid--2-col-desktop grid--1-col-tablet-down slider slider--desktop slider--tablet visible--scrollbar">
-                        {%- for product in recommendations.products limit: 20 -%}
-                            {% assign exclude = product.id | escape %}
-
-                            {% if exclude != '8079340142805' %}
-                                <li class="grid__item">
-
-                                {% render 'card-product',
-                                    card_product: product,
-                                    media_aspect_ratio: 'adapt',
-                                    show_secondary_image: true,
-                                    show_quick_add: true,
-                                    append_url: append_url,
-                                    colors: false
-                                %}
-                                </li> 
-                            {% endif %}
-                        {%- endfor -%}
-                    </ul>
-
-                {% endif %}
-            </slider-component>
-            {% endcomment %}
-            
-        </div>
-    </div>
-
+    {% endif %}
 </div>
-
-
-<script type="text/javascript">
-document.addEventListener('DOMContentLoaded', function() {
-    const productRecommendationsSection = document.querySelector('.related-{{section.id}}');
-    if (!productRecommendationsSection) return;
-
-    const url = productRecommendationsSection.dataset.url;
-
-    fetch(url)
-      .then(response => response.text())
-      .then(text => {
-        const html = document.createElement('div');
-        html.innerHTML = text;
-
-        const recommendations = html.querySelector('.related-{{section.id}}');
-
-        if (recommendations && recommendations.innerHTML.trim().length > 0) {
-          productRecommendationsSection.innerHTML = recommendations.innerHTML;
-        }
-      })
-      .catch(e => console.error(e));
-});
-</script>
-
-<!-- SHOP THE LOOK IMPRESSION TRACKING -->
-
-<script>
-/* =========================================================
-   SHOP THE LOOK — CLICK + ADD TO CART (FIXED MULTIPLE BUTTONS)
-========================================================= */
-
-window.dataLayer = window.dataLayer || [];
-window.shopTheLookClicked = null;
-
-let lastAddToCartEventTime = 0;
-
-/* ---------------------------------------------------------
-   1️⃣ SHOP THE LOOK — QUICK ADD BUTTON CLICK
----------------------------------------------------------- */
-document.addEventListener("click", function (e) {
-
-    const btn = e.target.closest(".quick-add__submit");
-    if (!btn) return;
-
-    // 🔒 IMPORTANT: scope everything to THIS button
-    const item = btn.closest(".shop-the-look-item");
-
-    // ✅ Always resolve handle from THIS button
-    const productUrl = btn.getAttribute("data-product-url") || "";
-    const handle = productUrl.replace("/products/", "");
-
-    window.shopTheLookClicked = {
-        product_handle: handle,
-        product_id: item?.dataset.lookProductId || "",
-        product_title: item?.dataset.lookProductTitle || "",
-        product_price: item?.dataset.lookProductPrice || ""
-    };
-
-    window.dataLayer.push({
-        event: "shop_the_look_quick_view",
-        ...window.shopTheLookClicked
-    });
-
-    console.log("SHOP THE LOOK CLICK →", window.shopTheLookClicked);
-});
-
-/* ---------------------------------------------------------
-   2️⃣ SHOP THE LOOK — ADD TO CART (QUICK ADD MODAL)
----------------------------------------------------------- */
-document.addEventListener("click", function (e) {
-
-    const addBtn = e.target.closest(".product-form__submit");
-    if (!addBtn) return;
-
-    if (!window.shopTheLookClicked) return;
-
-    const modal = addBtn.closest("quick-add-modal");
-    if (!modal) return;
-
-    // 🛑 Prevent double firing
-    const now = Date.now();
-    if (now - lastAddToCartEventTime < 300) return;
-    lastAddToCartEventTime = now;
-
-    const variantId =
-        modal.querySelector(".product-variant-id")?.value || null;
-
-    const eventData = {
-        event: "shop_the_look_add_to_cart",
-        ...window.shopTheLookClicked,
-        variant_id: variantId
-    };
-
-    window.dataLayer.push(eventData);
-
-    console.log("SHOP THE LOOK ADD TO CART →", eventData);
-});
-</script>
-
-<script>
-window.dataLayer = window.dataLayer || [];
-
-document.addEventListener(
-  "pointerdown",
-  function (e) {
-
-    // 1️⃣ Catch ANY click inside Shop-the-Look card
-    const item = e.target.closest(".shop-the-look-item");
-    if (!item) return;
-
-    // 2️⃣ Resolve product link safely
-    const link = e.target.closest('a[href*="/products/"]');
-    if (!link) return;
-
-    const productUrl = link.getAttribute("href");
-    if (!productUrl) return;
-
-    const handle = productUrl.split("/products/")[1].split("?")[0];
-
-    const eventData = {
-      event: "shop_the_look_pdp_view",
-
-      product_handle: handle,
-      product_id: item.dataset.lookProductId || "",
-      product_title: item.dataset.lookProductTitle || "",
-      product_price: item.dataset.lookProductPrice || "",
-
-      page_url: window.location.href,
-      page_path: window.location.pathname,
-      page_title: document.title
-    };
-
-    window.dataLayer.push(eventData);
-
-    console.log("✅ SHOP THE LOOK PDP VIEW →", eventData);
-  },
-  true // 👈 CAPTURE PHASE (CRITICAL)
-);
-</script>
-
-
-<script>
-function openTab(evt, tabName) {
-    var i, tabContent, tabButtons;
-
-    tabContent = document.getElementsByClassName("tab-content");
-    tabButtons = document.getElementsByClassName("tab-button");
-
-    for (i = 0; i < tabContent.length; i++) {
-        tabContent[i].classList.remove("active");
-    }
-
-    for (i = 0; i < tabButtons.length; i++) {
-        tabButtons[i].className = tabButtons[i].className.replace(" active", "");
-    }
-
-    document.getElementById(tabName).classList.add("active");
-    evt.currentTarget.className += " active";
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-    document.getElementsByClassName("tab-button")[0].click();
-});
-</script>
-
-{% endif %}
