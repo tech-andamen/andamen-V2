@@ -1459,7 +1459,7 @@
     ]
   },
   {
-  "name": "Countdown timers",
+  "name": "Sale Settings",
   "settings": [
     { "type": "header", "content": "Sale countdown" },
     { "type": "checkbox", "id": "sale_countdown_enable", "label": "Enable sale countdown", "default": false },
