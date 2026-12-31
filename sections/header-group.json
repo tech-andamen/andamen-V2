@@ -47,6 +47,18 @@
     "announcement_bar_v2_FHXnx3": {
       "type": "announcement-bar-v2",
       "blocks": {
+        "sale_XBxrY7": {
+          "type": "sale",
+          "settings": {
+            "audience": "all",
+            "color_scheme": "scheme-4",
+            "start": "2027-01-01 00:00",
+            "end": "2027-01-10 23:59",
+            "link": "shopify://collections/winterwear",
+            "text_before": "Winter Wave Sale - Ends In:",
+            "text_after": "Shop Now"
+          }
+        },
         "coupon_wEUFXF": {
           "type": "coupon",
           "settings": {
@@ -62,6 +74,7 @@
         }
       },
       "block_order": [
+        "sale_XBxrY7",
         "coupon_wEUFXF"
       ],
       "name": "Announcement Bar 2.0",
