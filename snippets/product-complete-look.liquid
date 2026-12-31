@@ -1,10 +1,4 @@
-{%- comment -%}
-  Shop the Look — Piece Switcher (Dawn Theme)
-  Max-width: 400px | 2–3 products max | Default active: 2nd product
-  No auto-selected Size or multi-Fit | Guided Batch Add to Bag
-{%- endcomment -%}
-
-<div class="quick-add-hidden">
+<div class="product-complete-look quick-add-hidden">
   {%- if product.metafields.custom.complementary != blank -%}
     {%- assign raw_handles = product.metafields.custom.complementary | split: ',' -%}
     {%- assign valid_comp_handles = '' -%}
