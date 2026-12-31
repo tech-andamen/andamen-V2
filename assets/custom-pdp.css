@@ -1788,15 +1788,24 @@ html.color-drawer-lock {
 
 @media screen and (min-width: 1024px) {
   .product-details {
-    position: sticky;
-    top: var(--sticky-pdp-offset, 24px);
-    height: fit-content;
     padding-block: var(--grid-gutter-x);
     padding-inline: 0;
   }
 
   .product-details > *{
     padding-inline: calc(var(--grid-gutter-x) * 3);
+  }
+
+  .row:has(> .product-gallery):has(> .product-details) {
+    align-items: flex-start;
+  }
+
+  .product-gallery,
+  .product-details {
+    position: sticky;
+    top: var(--sticky-pdp-offset, 24px);
+    align-self: flex-start;
+    height: fit-content;
   }
 
   .pg-thumbnail-wrapper {
