@@ -2248,6 +2248,7 @@ html.color-drawer-lock {
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-2);
+  border-radius: var(--border-radius);
 }
 
 .returns svg{
