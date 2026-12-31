@@ -47,6 +47,18 @@
     "announcement_bar_v2_FHXnx3": {
       "type": "announcement-bar-v2",
       "blocks": {
+        "launch_ezfNgd": {
+          "type": "launch",
+          "settings": {
+            "audience": "all",
+            "color_scheme": "scheme-4",
+            "start": "",
+            "end": "",
+            "link": "shopify://collections/winterwear",
+            "text_before": "New In: Solstice – The Winter Edit:",
+            "text_after": "Shop Now"
+          }
+        },
         "sale_XBxrY7": {
           "type": "sale",
           "settings": {
@@ -74,6 +86,7 @@
         }
       },
       "block_order": [
+        "launch_ezfNgd",
         "sale_XBxrY7",
         "coupon_wEUFXF"
       ],
