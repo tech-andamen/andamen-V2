@@ -1,49 +1,51 @@
-{% liquid
-  assign fabric = product.metafields.custom.fabric.value | default: product.metafields.custom.fabric
-  assign fabric_icon = ''
+<div class="product-usp quick-add-hidden">
+  {% liquid
+    assign fabric = product.metafields.custom.fabric.value | default: product.metafields.custom.fabric
+    assign fabric_icon = ''
 
-  if fabric contains '100% European Linen'
-    assign fabric_icon = 'https://cdn.shopify.com/s/files/1/0618/3183/9957/files/European-linen_5d3b1926-8fe5-48bb-bba6-118cb459212d.png?v=1787229031'
-    assign fabric_icon_alt = '100% European Linen'
-  elsif fabric contains 'Supima Cotton'
-    assign fabric_icon = 'https://cdn.shopify.com/s/files/1/0618/3183/9957/files/Supima-cotton.png?v=1787229031'
-    assign fabric_icon_alt = 'Supima Cotton'
-  elsif fabric contains 'Egyptian Giza Cotton'
-    assign fabric_icon = 'https://cdn.shopify.com/s/files/1/0618/3183/9957/files/Egyption-giza-cotton.png?v=1787229032'
-    assign fabric_icon_alt = 'Egyptian Giza Cotton'
-  endif
-%}
+    if fabric contains '100% European Linen'
+      assign fabric_icon = 'https://cdn.shopify.com/s/files/1/0618/3183/9957/files/European-linen_5d3b1926-8fe5-48bb-bba6-118cb459212d.png?v=1787229031'
+      assign fabric_icon_alt = '100% European Linen'
+    elsif fabric contains 'Supima Cotton'
+      assign fabric_icon = 'https://cdn.shopify.com/s/files/1/0618/3183/9957/files/Supima-cotton.png?v=1787229031'
+      assign fabric_icon_alt = 'Supima Cotton'
+    elsif fabric contains 'Egyptian Giza Cotton'
+      assign fabric_icon = 'https://cdn.shopify.com/s/files/1/0618/3183/9957/files/Egyption-giza-cotton.png?v=1787229032'
+      assign fabric_icon_alt = 'Egyptian Giza Cotton'
+    endif
+  %}
 
-<div class="product-features quick-add-hidden flex flex-fill">
+  <div class="product-features flex flex-fill">
 
-  <div class="feature-block flex align-center my-3">
-    <div class="feature flex align-center">
-        {% if fabric_icon != blank %}
-        <img src="{{ fabric_icon }}" alt="{{ fabric_icon_alt }}" loading="lazy">
-        {% else %}
-        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/cotton-balls.png?v=1797487775" alt="{{ product.metafields.custom.filter_fabric }}" loading="lazy">
-        {% endif %}
+    <div class="feature-block flex align-center my-3">
+      <div class="feature flex align-center">
+          {% if fabric_icon != blank %}
+          <img src="{{ fabric_icon }}" alt="{{ fabric_icon_alt }}" loading="lazy">
+          {% else %}
+          <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/cotton-balls.png?v=1797487775" alt="{{ product.metafields.custom.filter_fabric }}" loading="lazy">
+          {% endif %}
 
-        {% if settings.product_features %}
-        {{ fabric }}
-        {% else %}
-        {{ product.metafields.custom.filter_fabric }}
-        {% endif %}
+          {% if settings.product_features %}
+          {{ fabric }}
+          {% else %}
+          {{ product.metafields.custom.filter_fabric }}
+          {% endif %}
+      </div>
     </div>
-  </div>
 
-  <div class="feature-block flex align-center my-3">
-    <div class="feature flex align-center">
-        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/blazer.png?v=1797487774" alt="{{ product.metafields.custom.life_occasion }}" loading="lazy">
-        {{ product.metafields.custom.life_occasion }}
+    <div class="feature-block flex align-center my-3">
+      <div class="feature flex align-center">
+          <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/blazer.png?v=1797487774" alt="{{ product.metafields.custom.life_occasion }}" loading="lazy">
+          {{ product.metafields.custom.life_occasion }}
+      </div>
     </div>
-  </div>
 
-  <div class="feature-block flex align-center my-3">
-    <div class="feature flex align-center">
-        <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/feathers.png" alt="{{ product.metafields.custom.weight }}" loading="lazy">
-        {{ product.metafields.custom.weight }}
+    <div class="feature-block flex align-center my-3">
+      <div class="feature flex align-center">
+          <img src="https://cdn.shopify.com/s/files/1/0618/3183/9957/files/feathers.png" alt="{{ product.metafields.custom.weight }}" loading="lazy">
+          {{ product.metafields.custom.weight }}
+      </div>
     </div>
-  </div>
 
+  </div>
 </div>
