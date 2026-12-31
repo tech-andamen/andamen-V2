@@ -33,12 +33,43 @@
         "announcement_WtpJ8m",
         "announcement-bar-0"
       ],
+      "disabled": true,
       "settings": {
         "auto_rotate": true,
         "change_slides_speed": 5,
         "color_scheme": "scheme-1",
         "show_line_separator": true,
         "show_social": false,
+        "enable_country_selector": false,
+        "enable_language_selector": false
+      }
+    },
+    "announcement_bar_v2_FHXnx3": {
+      "type": "announcement-bar-v2",
+      "blocks": {
+        "coupon_wEUFXF": {
+          "type": "coupon",
+          "settings": {
+            "audience": "all",
+            "color_scheme": "",
+            "start": "",
+            "end": "",
+            "link": "",
+            "text_before": "₹850 off when you spend ₹10k+ with",
+            "text_after": "",
+            "code": "CURATEDSTYLE"
+          }
+        }
+      },
+      "block_order": [
+        "coupon_wEUFXF"
+      ],
+      "name": "Announcement Bar 2.0",
+      "settings": {
+        "color_scheme": "",
+        "show_social": false,
+        "auto_rotate": true,
+        "speed": 5,
         "enable_country_selector": false,
         "enable_language_selector": false
       }
@@ -64,6 +95,7 @@
   },
   "order": [
     "announcement-bar",
+    "announcement_bar_v2_FHXnx3",
     "header"
   ]
 }
