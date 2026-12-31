@@ -1,0 +1,749 @@
+{%- comment -%}
+  Shop the Look — Piece Switcher (Dawn Theme)
+  Max-width: 400px | 2–3 products max | Default active: 2nd product
+{%- endcomment -%}
+
+<div class="quick-add-hidden">
+  {%- if product.metafields.custom.complementary != blank -%}
+    {%- assign raw_handles = product.metafields.custom.complementary | split: ',' -%}
+    {%- assign valid_comp_handles = '' -%}
+    {%- assign comp_count = 0 -%}
+
+    {%- for raw_handle in raw_handles -%}
+      {%- assign clean_handle = raw_handle | strip -%}
+      {%- if clean_handle != blank and comp_count < 2 -%}
+        {%- assign check_prod = all_products[clean_handle] -%}
+        {%- if check_prod != blank and check_prod.id != blank -%}
+          {%- assign valid_comp_handles = valid_comp_handles | append: clean_handle | append: '|' -%}
+          {%- assign comp_count = comp_count | plus: 1 -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- assign comp_list = valid_comp_handles | split: '|' -%}
+    {%- assign total_pieces = comp_count | plus: 1 -%}
+    {%- assign default_active_index = 1 -%}
+    {%- if comp_count == 0 -%}
+      {%- assign default_active_index = 0 -%}
+    {%- endif -%}
+
+    {% style %}
+      quick-add-modal .stl-switcher {
+        display: none !important;
+      }
+
+      .stl-switcher {
+        --stl-bg: #ffffff;
+        --stl-surface: #f7f6f4;
+        --stl-border: #e5e5e3;
+        --stl-text: #111111;
+        --stl-muted: #6b6b6b;
+        --stl-accent: #111111;
+        --stl-radius: 10px;
+        --stl-radius-sm: 6px;
+        width: 100%;
+        max-width: 400px;
+        margin: 24px 0;
+        color: var(--stl-text);
+      }
+
+      .stl-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+
+      .stl-heading {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--stl-text);
+      }
+
+      .stl-count {
+        font-size: 12px;
+        color: var(--stl-muted);
+        letter-spacing: 0.03em;
+      }
+
+      /* Thumbnail Tabs */
+      .stl-tabs {
+        display: grid;
+        grid-template-columns: repeat({{ total_pieces }}, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .stl-tab {
+        position: relative;
+        padding: 0;
+        background: var(--stl-surface);
+        border: 1.5px solid transparent;
+        border-radius: var(--stl-radius);
+        overflow: hidden;
+        cursor: pointer;
+        aspect-ratio: 3 / 4;
+        transition: border-color 0.2s ease, opacity 0.2s ease;
+      }
+
+      .stl-tab::after {
+        content: '';
+        position: absolute;
+        left: 14%;
+        right: 14%;
+        bottom: 0;
+        height: 2px;
+        background: var(--stl-accent);
+        transform: scaleX(0);
+        transition: transform 0.25s ease;
+      }
+
+      .stl-tab.is-active {
+        border-color: var(--stl-accent);
+      }
+
+      .stl-tab.is-active::after {
+        transform: scaleX(1);
+      }
+
+      .stl-tab:not(.is-active) img {
+        opacity: 0.78;
+      }
+
+      .stl-tab:hover img {
+        opacity: 1;
+      }
+
+      .stl-tab img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: opacity 0.2s ease;
+      }
+
+      .stl-tab--soldout img {
+        opacity: 0.45 !important;
+        filter: grayscale(100%);
+      }
+
+      .stl-tab-badge {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        padding: 2px 6px;
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--stl-text);
+        border-radius: 4px;
+        pointer-events: none;
+      }
+
+      /* Active Product Panel */
+      .stl-panel {
+        border-top: 1px solid var(--stl-border);
+        padding-top: 16px;
+      }
+
+      .stl-detail-top {
+        display: grid;
+        grid-template-columns: 88px 1fr;
+        gap: 14px;
+        align-items: start;
+      }
+
+      .stl-detail-media {
+        display: block;
+        width: 88px;
+        aspect-ratio: 3 / 4;
+        border-radius: var(--stl-radius-sm);
+        overflow: hidden;
+        background: var(--stl-surface);
+      }
+
+      .stl-detail-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .stl-detail-info {
+        min-width: 0;
+      }
+
+      .stl-title {
+        display: block;
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--stl-text);
+        text-decoration: none;
+      }
+
+      .stl-title:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .stl-price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .stl-price {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--stl-text);
+      }
+
+      .stl-compare-price {
+        font-size: 12px;
+        color: var(--stl-muted);
+        text-decoration: line-through;
+      }
+
+      /* Option Pickers (Size / Fit) */
+      .stl-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .stl-option-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--stl-muted);
+      }
+
+      .stl-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .stl-chip {
+        min-width: 34px;
+        height: 30px;
+        padding: 0 10px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--stl-text);
+        background: var(--stl-bg);
+        border: 1px solid var(--stl-border);
+        border-radius: var(--stl-radius-sm);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .stl-chip:hover:not(:disabled) {
+        border-color: var(--stl-accent);
+      }
+
+      .stl-chip.is-selected {
+        background: var(--stl-accent);
+        color: #ffffff;
+        border-color: var(--stl-accent);
+      }
+
+      .stl-chip.is-unavailable {
+        color: #b0b0b0;
+        border-color: #ececec;
+        text-decoration: line-through;
+        opacity: 0.65;
+      }
+
+      /* Add to Bag CTA */
+      .stl-cta {
+        width: 100%;
+        height: 44px;
+        margin-top: 16px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--stl-accent);
+        color: #ffffff;
+        border: 1px solid var(--stl-accent);
+        border-radius: var(--stl-radius-sm);
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        transition: opacity 0.2s ease, background-color 0.2s ease;
+      }
+
+      .stl-cta:hover:not(:disabled) {
+        opacity: 0.9;
+      }
+
+      .stl-cta:disabled {
+        background: #e6e6e6;
+        border-color: #e6e6e6;
+        color: #767676;
+        cursor: not-allowed;
+      }
+
+      .stl-spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #ffffff;
+        border-radius: 50%;
+        animation: stlSpin 0.65s linear infinite;
+        display: none;
+      }
+
+      .stl-cta.is-loading .stl-spinner {
+        display: inline-block;
+      }
+
+      @keyframes stlSpin {
+        to { transform: rotate(360deg); }
+      }
+
+      .stl-error {
+        margin: 8px 0 0;
+        font-size: 12px;
+        color: #b91c1c;
+        display: none;
+      }
+
+      .stl-style-tip {
+        margin-top: 16px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--stl-muted);
+      }
+
+      .stl-style-tip-label {
+        text-transform: uppercase;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        font-weight: 500;
+        color: var(--stl-text);
+        letter-spacing: var(--lls, 0.06em);
+        margin-right: 4px;
+      }
+    {% endstyle %}
+
+    <div
+      class="stl-switcher"
+      id="stl-switcher-{{ section.id }}"
+      data-default-index="{{ default_active_index }}"
+    >
+      <div class="stl-header">
+        <h2 class="stl-heading">Shop the Look</h2>
+        <span class="stl-count">{{ total_pieces }} {% if total_pieces == 1 %}Piece{% else %}Pieces{% endif %}</span>
+      </div>
+
+      {%- comment -%} Top Thumbnail Tabs {%- endcomment -%}
+      <div class="stl-tabs" role="tablist" aria-label="Shop the Look pieces">
+        {%- comment -%} Piece 0: Current PDP Product {%- endcomment -%}
+        <button
+          type="button"
+          class="stl-tab{% if default_active_index == 0 %} is-active{% endif %}{% unless product.available %} stl-tab--soldout{% endunless %}"
+          role="tab"
+          aria-selected="{% if default_active_index == 0 %}true{% else %}false{% endif %}"
+          data-stl-index="0"
+        >
+          {%- if product.featured_image -%}
+            <img
+              src="{{ product.featured_image | image_url: width: 320 }}"
+              alt="{{ product.title | escape }}"
+              loading="lazy"
+              width="160"
+              height="213"
+            >
+          {%- endif -%}
+          <span class="stl-tab-badge">Viewing</span>
+        </button>
+
+        {%- comment -%} Pieces 1 & 2: Complementary Products {%- endcomment -%}
+        {%- for comp_handle in comp_list -%}
+          {%- if comp_handle != blank -%}
+            {%- assign comp_product = all_products[comp_handle] -%}
+            {%- assign tab_idx = forloop.index -%}
+            <button
+              type="button"
+              class="stl-tab{% if default_active_index == tab_idx %} is-active{% endif %}{% unless comp_product.available %} stl-tab--soldout{% endunless %}"
+              role="tab"
+              aria-selected="{% if default_active_index == tab_idx %}true{% else %}false{% endif %}"
+              data-stl-index="{{ tab_idx }}"
+            >
+              {%- if comp_product.featured_image -%}
+                <img
+                  src="{{ comp_product.featured_image | image_url: width: 320 }}"
+                  alt="{{ comp_product.title | escape }}"
+                  loading="lazy"
+                  width="160"
+                  height="213"
+                >
+              {%- endif -%}
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- comment -%} Active Product Detail Panel (hydrated by JS) {%- endcomment -%}
+      <div class="stl-panel" data-stl-panel>
+        <div class="stl-detail-top">
+          <a href="#" class="stl-detail-media" data-stl-link data-stl-media-link>
+            <img src="" alt="" data-stl-img width="176" height="235">
+          </a>
+
+          <div class="stl-detail-info">
+            <a href="#" class="stl-title" data-stl-link data-stl-title></a>
+
+            <div class="stl-price-row">
+              <span class="stl-price" data-stl-price></span>
+              <span class="stl-compare-price" data-stl-compare-price></span>
+            </div>
+
+            <div class="stl-options" data-stl-options></div>
+          </div>
+        </div>
+
+        <button type="button" class="stl-cta" data-stl-add>
+          <span class="stl-spinner" aria-hidden="true"></span>
+          <span data-stl-cta-text>Add to Bag</span>
+        </button>
+        <p class="stl-error" data-stl-error role="alert"></p>
+      </div>
+
+      {%- if product.metafields.custom.style_details != blank -%}
+        <p class="stl-style-tip">
+          <span class="stl-style-tip-label">Style Tip:</span>
+          {{ product.metafields.custom.style_details }}
+        </p>
+      {%- endif -%}
+
+      {%- comment -%} Serialized Product Data for Instant Switching {%- endcomment -%}
+      <script type="application/json" data-stl-json>
+        [
+          {%- assign all_items_index = 0 -%}
+          {
+            "id": {{ product.id | json }},
+            "handle": {{ product.handle | json }},
+            "title": {{ product.title | json }},
+            "url": {{ product.url | json }},
+            "available": {{ product.available | json }},
+            "price_raw": {{ product.price | divided_by: 100 | json }},
+            "image": {{ product.featured_image | image_url: width: 400 | json }},
+            "has_only_default_variant": {{ product.has_only_default_variant | json }},
+            "options": [
+              {%- for option in product.options_with_values -%}
+                {
+                  "name": {{ option.name | json }},
+                  "position": {{ option.position | json }},
+                  "values": {{ option.values | json }}
+                }{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            ],
+            "variants": [
+              {%- for variant in product.variants -%}
+                {
+                  "id": {{ variant.id | json }},
+                  "available": {{ variant.available | json }},
+                  "price": {{ variant.price | money | json }},
+                  "price_raw": {{ variant.price | divided_by: 100 | json }},
+                  "compare_at_price": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+                  "options": {{ variant.options | json }},
+                  "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 400 | json }}{% else %}null{% endif %}
+                }{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            ]
+          }
+          {%- for comp_handle in comp_list -%}
+            {%- if comp_handle != blank -%}
+              {%- assign item = all_products[comp_handle] -%}
+              ,{
+                "id": {{ item.id | json }},
+                "handle": {{ item.handle | json }},
+                "title": {{ item.title | json }},
+                "url": {{ item.url | json }},
+                "available": {{ item.available | json }},
+                "price_raw": {{ item.price | divided_by: 100 | json }},
+                "image": {{ item.featured_image | image_url: width: 400 | json }},
+                "has_only_default_variant": {{ item.has_only_default_variant | json }},
+                "options": [
+                  {%- for option in item.options_with_values -%}
+                    {
+                      "name": {{ option.name | json }},
+                      "position": {{ option.position | json }},
+                      "values": {{ option.values | json }}
+                    }{% unless forloop.last %},{% endunless %}
+                  {%- endfor -%}
+                ],
+                "variants": [
+                  {%- for variant in item.variants -%}
+                    {
+                      "id": {{ variant.id | json }},
+                      "available": {{ variant.available | json }},
+                      "price": {{ variant.price | money | json }},
+                      "price_raw": {{ variant.price | divided_by: 100 | json }},
+                      "compare_at_price": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}null{% endif %},
+                      "options": {{ variant.options | json }},
+                      "image": {% if variant.featured_image %}{{ variant.featured_image | image_url: width: 400 | json }}{% else %}null{% endif %}
+                    }{% unless forloop.last %},{% endunless %}
+                  {%- endfor -%}
+                ]
+              }
+            {%- endif -%}
+          {%- endfor -%}
+        ]
+      </script>
+    </div>
+
+    <script>
+      (function () {
+        const root = document.getElementById('stl-switcher-{{ section.id }}');
+        if (!root) return;
+
+        window.dataLayer = window.dataLayer || [];
+
+        const dataEl = root.querySelector('[data-stl-json]');
+        const products = JSON.parse(dataEl.textContent);
+        const tabs = root.querySelectorAll('.stl-tab');
+        const imgEl = root.querySelector('[data-stl-img]');
+        const titleEl = root.querySelector('[data-stl-title]');
+        const linkEls = root.querySelectorAll('[data-stl-link]');
+        const priceEl = root.querySelector('[data-stl-price]');
+        const comparePriceEl = root.querySelector('[data-stl-compare-price]');
+        const optionsContainer = root.querySelector('[data-stl-options]');
+        const addBtn = root.querySelector('[data-stl-add]');
+        const ctaTextEl = root.querySelector('[data-stl-cta-text]');
+        const errorEl = root.querySelector('[data-stl-error]');
+
+        let activeIndex = parseInt(root.dataset.defaultIndex, 10) || 0;
+        let selectedOptions = [];
+        let activeVariant = null;
+
+        function getInitialVariant(prod) {
+          return prod.variants.find((v) => v.available) || prod.variants[0];
+        }
+
+        function findMatchingVariant(prod, opts) {
+          return prod.variants.find((v) =>
+            v.options.every((val, idx) => val === opts[idx])
+          );
+        }
+
+        function isOptionValueAvailable(prod, optIdx, value) {
+          return prod.variants.some((v) => {
+            if (!v.available || v.options[optIdx] !== value) return false;
+            return selectedOptions.every((sel, idx) => idx === optIdx || v.options[idx] === sel);
+          });
+        }
+
+        function updateVariantUI(prod) {
+          activeVariant = findMatchingVariant(prod, selectedOptions);
+          errorEl.style.display = 'none';
+
+          if (activeVariant) {
+            priceEl.textContent = activeVariant.price;
+            comparePriceEl.textContent = activeVariant.compare_at_price || '';
+            comparePriceEl.style.display = activeVariant.compare_at_price ? 'inline' : 'none';
+            if (activeVariant.image) imgEl.src = activeVariant.image;
+
+            if (activeVariant.available) {
+              addBtn.disabled = false;
+              ctaTextEl.textContent = 'Add to Bag';
+            } else {
+              addBtn.disabled = true;
+              ctaTextEl.textContent = 'Sold Out';
+            }
+          } else {
+            addBtn.disabled = true;
+            ctaTextEl.textContent = 'Unavailable';
+          }
+        }
+
+        function renderOptions(prod) {
+          optionsContainer.innerHTML = '';
+          if (prod.has_only_default_variant) return;
+
+          prod.options.forEach((opt, optIdx) => {
+            const group = document.createElement('div');
+            group.className = 'stl-option-group';
+
+            const label = document.createElement('span');
+            label.className = 'stl-option-label';
+            label.textContent = opt.name;
+            group.appendChild(label);
+
+            const chips = document.createElement('div');
+            chips.className = 'stl-chips';
+
+            opt.values.forEach((val) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'stl-chip';
+              btn.textContent = val;
+
+              const isSelected = selectedOptions[optIdx] === val;
+              const isAvail = isOptionValueAvailable(prod, optIdx, val);
+
+              if (isSelected) btn.classList.add('is-selected');
+              if (!isAvail) btn.classList.add('is-unavailable');
+
+              btn.addEventListener('click', () => {
+                selectedOptions[optIdx] = val;
+
+                // If chosen combination doesn't exist or is sold out, auto-pick first available match for this option
+                const exact = findMatchingVariant(prod, selectedOptions);
+                if (!exact || !exact.available) {
+                  const fallback = prod.variants.find(
+                    (v) => v.available && v.options[optIdx] === val
+                  );
+                  if (fallback) {
+                    selectedOptions = [...fallback.options];
+                  }
+                }
+
+                renderOptions(prod);
+                updateVariantUI(prod);
+              });
+
+              chips.appendChild(btn);
+            });
+
+            group.appendChild(chips);
+            optionsContainer.appendChild(group);
+          });
+        }
+
+        function renderProduct(index) {
+          const prod = products[index];
+          if (!prod) return;
+          activeIndex = index;
+
+          tabs.forEach((tab, idx) => {
+            const isActive = idx === index;
+            tab.classList.toggle('is-active', isActive);
+            tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          });
+
+          const initialVariant = getInitialVariant(prod);
+          selectedOptions = initialVariant ? [...initialVariant.options] : [];
+
+          imgEl.src = (initialVariant && initialVariant.image) || prod.image || '';
+          imgEl.alt = prod.title;
+          titleEl.textContent = prod.title;
+          linkEls.forEach((el) => {
+            el.href = prod.url;
+          });
+
+          renderOptions(prod);
+          updateVariantUI(prod);
+        }
+
+        // Tab Switching
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const idx = parseInt(tab.dataset.stlIndex, 10);
+            if (idx !== activeIndex) renderProduct(idx);
+          });
+        });
+
+        // PDP Click Analytics
+        linkEls.forEach((link) => {
+          link.addEventListener('pointerdown', () => {
+            const prod = products[activeIndex];
+            if (!prod) return;
+            window.dataLayer.push({
+              event: 'shop_the_look_pdp_view',
+              product_handle: prod.handle,
+              product_id: String(prod.id),
+              product_title: prod.title,
+              product_price: prod.price_raw,
+              page_url: window.location.href,
+              page_path: window.location.pathname,
+              page_title: document.title
+            });
+          });
+        });
+
+        // Add to Bag (Dawn Cart Drawer / Notification Compatible)
+        addBtn.addEventListener('click', async () => {
+          const prod = products[activeIndex];
+          if (!prod || !activeVariant || !activeVariant.available) return;
+
+          addBtn.disabled = true;
+          addBtn.classList.add('is-loading');
+          ctaTextEl.textContent = 'Adding...';
+          errorEl.style.display = 'none';
+
+          const cart = document.querySelector('cart-notification') || document.querySelector('cart-drawer');
+          const formData = new FormData();
+          formData.append('id', activeVariant.id);
+          formData.append('quantity', 1);
+
+          if (cart && typeof cart.getSectionsToRender === 'function') {
+            formData.append(
+              'sections',
+              cart.getSectionsToRender().map((s) => s.id).join(',')
+            );
+            formData.append('sections_url', window.location.pathname);
+          }
+
+          try {
+            const res = await fetch(`${window.Shopify?.routes?.root || '/'}cart/add.js`, {
+              method: 'POST',
+              headers: { 'X-Requested-With': 'XMLHttpRequest' },
+              body: formData
+            });
+
+            const response = await res.json();
+            if (!res.ok) {
+              throw new Error(response.description || response.message || 'Could not add item to bag.');
+            }
+
+            window.dataLayer.push({
+              event: 'shop_the_look_add_to_cart',
+              product_handle: prod.handle,
+              product_id: String(prod.id),
+              product_title: prod.title,
+              product_price: activeVariant.price_raw,
+              variant_id: activeVariant.id
+            });
+
+            if (cart && typeof cart.renderContents === 'function') {
+              cart.classList.remove('is-empty');
+              cart.renderContents(response);
+            }
+
+            ctaTextEl.textContent = 'Added to Bag';
+            setTimeout(() => {
+              ctaTextEl.textContent = 'Add to Bag';
+              addBtn.disabled = false;
+            }, 1400);
+          } catch (err) {
+            errorEl.textContent = err.message;
+            errorEl.style.display = 'block';
+            ctaTextEl.textContent = 'Add to Bag';
+            addBtn.disabled = false;
+          } finally {
+            addBtn.classList.remove('is-loading');
+          }
+        });
+
+        // Initialize with default active product (2nd product if available)
+        renderProduct(activeIndex);
+      })();
+    </script>
+  {%- endif -%}
+</div>
